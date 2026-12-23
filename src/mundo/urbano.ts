@@ -4,6 +4,7 @@ import { azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { mallaDeportes } from './deportes';
+import { mallaPlaza } from './plaza';
 import { type Segmento } from './edificios';
 
 const CALLES_CASCO = new Set(['residential', 'living_street', 'pedestrian', 'service', 'tertiary', 'unclassified', 'primary']);
@@ -153,33 +154,20 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   const libreDe = (x: number, z: number, r: number) => puestos.every(([px, pz]) => Math.hypot(px - x, pz - z) > r);
   for (const c of delCasco) {
     const pts = pares(c.p.filter((_, k) => k % 3 !== 1));
-    let acc = azar(c.id) * 20, lado = azar(c.id + 1) < 0.5 ? 1 : -1, nCable = azar(c.id + 2) * 30;
+    let acc = azar(c.id) * 20, lado = azar(c.id + 1) < 0.5 ? 1 : -1;
     for (let k = 0; k + 1 < pts.length; k++) {
       const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L = Math.hypot(bx - ax, bz - az);
       if (L < 0.1) continue;
       const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz, nz = ux;
       for (let s = 0; s < L; s += 2) {
         const x = ax + ux * s, z = az + uz * s;
-        acc += 2; nCable -= 2;
+        acc += 2;
         const lejos = c.ancho / 2 + 4;
         if (acc >= 22) {
           const f = fachadaHacia(x + nx * lado * 0.5, z + nz * lado * 0.5, lejos) ?? fachadaHacia(x - nx * lado * 0.5, z - nz * lado * 0.5, lejos);
           if (f) {
             const [fx, , fz] = f.w.p.en(f.s, 0, 0);
             if (libreDe(fx, fz, 12)) { farola(f.w.p, f.s, suelo(fx, fz)); puestos.push([fx, fz]); acc = 0; lado = -lado; }
-          }
-        }
-        if (nCable <= 0) {
-          const i = fachadaHacia(x + nx, z + nz, lejos + 2), o = fachadaHacia(x - nx, z - nz, lejos + 2);
-          if (i && o) {
-            const [x0, , z0] = i.w.p.en(i.s, 0, 0.05), [x1, , z1] = o.w.p.en(o.s, 0, 0.05);
-            const y0 = suelo(x0, z0) + 5.4 + azar(x) * 0.6, y1 = suelo(x1, z1) + 5.3 + azar(z) * 0.6;
-            const N = 8, comba = 0.25 + Math.hypot(x1 - x0, z1 - z0) * 0.02;
-            for (let t = 0; t < N; t++) {
-              const p = (u: number): V3 => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - comba * 4 * u * (1 - u), z0 + (z1 - z0) * u];
-              cables.push(...p(t / N), ...p((t + 1) / N));
-            }
-            nCable = 24 + azar(x + z * 5) * 16;
           }
         }
       }
@@ -189,6 +177,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   const recinto = d.zonas.find((z) => z.nombre === 'Piscina Municipal');
   if (recinto) seto(m, pares(recinto.p), suelo, enCasa, segmentos, d.calles);
   mallaDeportes(d, suelo, m, segmentos);
+  mallaPlaza(d, suelo, m, segmentos);
 
   return { malla: m, segmentos, cables };
 }

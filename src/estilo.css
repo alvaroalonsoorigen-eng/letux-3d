@@ -42,7 +42,7 @@ kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; display: inline-block; pa
 .mandos button[aria-pressed='true'] { background: var(--gules); color: #fff; }
 .mandos button[aria-pressed='true'] kbd { color: var(--tinta); }
 
-.velo { position: fixed; inset: 0; z-index: 28; display: grid; place-items: center; padding: var(--arr) var(--der) var(--aba) var(--izq); background: rgba(28, 22, 18, 0.45); }
+.velo { position: fixed; inset: 0; z-index: 34; display: grid; place-items: center; padding: var(--arr) var(--der) var(--aba) var(--izq); background: rgba(28, 22, 18, 0.45); }
 .panel { width: min(440px, 100%); max-height: 100%; overflow-y: auto; background: var(--cal); border-top: 6px solid var(--gules); border-radius: 4px 4px 14px 14px; padding: 14px 18px 18px; }
 .panel header { display: flex; align-items: center; justify-content: space-between; }
 .panel h2 { margin: 0; font-size: 21px; letter-spacing: -0.3px; }
@@ -54,6 +54,12 @@ kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; display: inline-block; pa
 .panel footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .panel footer button { min-height: 46px; border: 1px solid #d9d0c2; border-radius: 8px; background: #fff; font-size: 14.5px; font-weight: 600; }
 
+
+.como { margin: 14px 0 0; padding: 8px 14px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--gules); text-decoration: underline; text-underline-offset: 3px; }
+.pasos { margin: 4px 0 14px; } .pasos > div { padding: 9px 0; border-top: 1px solid #e4dccf; }
+.pasos dt { font-weight: 700; font-size: 15.5px; } .pasos dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--gris); }
+.alterna { width: 100%; min-height: 44px; margin-bottom: 8px; border: 1px solid #d9d0c2; border-radius: 8px; background: #fff; font-size: 14.5px; font-weight: 600; }
+
 .creditos { position: fixed; right: var(--der); bottom: max(6px, env(safe-area-inset-bottom)); max-width: min(480px, calc(100vw - 24px)); font-size: 13px; line-height: 1.45; z-index: 32; display: flex; flex-direction: column-reverse; align-items: flex-end; }
 .creditos > button { border: 0; border-radius: 5px; padding: 5px 9px; font-size: 11.5px; background: rgba(251, 248, 241, 0.8); }
 .creditos > div { margin-bottom: 6px; padding: 12px 16px; background: var(--cal); border-radius: 8px; box-shadow: 0 6px 24px rgba(20, 14, 10, 0.3); user-select: text; -webkit-user-select: text; }
@@ -61,7 +67,7 @@ kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; display: inline-block; pa
 
 .tactil { position: fixed; inset: 0; touch-action: none; z-index: 5; }
 .joy { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; background: rgba(251, 248, 241, 0.2); border: 2px solid rgba(251, 248, 241, 0.75); box-shadow: 0 0 0 1px rgba(20, 14, 10, 0.18); pointer-events: none; }
-.joy.fantasma { left: calc(var(--izq) + 18px); top: auto; bottom: calc(var(--aba) + 40px); margin: 0; opacity: 0.75; }
+.joy.fantasma { left: auto; right: calc(var(--der) + 18px); top: auto; bottom: calc(var(--aba) + 40px); margin: 0; opacity: 0.75; }
 .pomo { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(251, 248, 241, 0.92); }
 .ayuda { position: fixed; inset: auto 0 calc(var(--aba) + 168px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 12px; pointer-events: none; animation: vase 6s forwards; }
 .ayuda span { justify-self: center; text-align: center; background: rgba(43, 35, 32, 0.86); color: #fff; border-radius: 8px; padding: 9px 12px; font-size: 14.5px; font-weight: 600; }
@@ -70,22 +76,29 @@ kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; display: inline-block; pa
 
 /* Móvil en vertical */
 @media (max-width: 640px) {
-  .mapa:not(.grande) { width: 112px; height: 112px; }
-  .mandos { top: calc(var(--arr) + 122px); width: 112px; }
-  .mandos button { min-height: 44px; justify-content: center; padding: 4px 6px; font-size: 14px; }
-  .rotulo { max-width: calc(100vw - 150px); font-size: 15px; }
+  .mapa:not(.grande) { width: 96px; height: 96px; }
+  .mandos { top: calc(var(--arr) + 104px); width: 96px; gap: 5px; }
+  .rotulo { max-width: calc(100vw - 134px); }
   .tarjeta { padding: 18px 20px; } .tarjeta h1 { font-size: 34px; }
 }
 /* Móvil en horizontal: poca altura */
 @media (max-height: 480px) {
-  .mapa:not(.grande) { width: 92px; height: 92px; }
-  .mandos { top: calc(var(--arr) + 100px); width: 112px; }
-  .mandos button { min-height: 40px; justify-content: center; padding: 2px 6px; font-size: 13.5px; }
-  .tarjeta { width: min(640px, 100%); padding: 12px 20px; } .escudo { width: 38px; height: auto; margin-bottom: 2px; }
-  .tarjeta h1 { font-size: 26px; } .tarjeta .sub { margin: 0 0 6px; } .tarjeta .intro { margin: 0 0 8px; font-size: 14.5px; } .principal { min-height: 44px; }
-  .empieza { margin: 8px 0 6px; } .lugares { grid-template-columns: repeat(4, 1fr); } .tarjeta .nota { margin-top: 8px; }
-  .panel ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; } .panel li button { min-height: 46px; }
-  .joy.fantasma { bottom: calc(var(--aba) + 16px); } .ayuda { bottom: calc(var(--aba) + 136px); padding-right: 140px; }
+  .mapa:not(.grande) { width: 76px; height: 76px; }
+  .mandos { top: var(--arr); right: calc(var(--der) + 84px); width: 92px; gap: 4px; }
+  .rotulo { max-width: 40vw; }
+  .tarjeta { width: min(640px, 100%); padding: 10px 20px; } .escudo { width: 32px; height: auto; margin-bottom: 0; }
+  .tarjeta h1 { font-size: 24px; } .tarjeta .sub { margin: 0 0 4px; font-size: 13.5px; } .tarjeta .intro { margin: 0 0 6px; font-size: 14px; } .principal { min-height: 44px; }
+  .empieza { margin: 6px 0 4px; } .lugares { grid-template-columns: repeat(4, 1fr); } .como { margin-top: 4px; padding: 6px 14px; } .tarjeta .nota { margin-top: 2px; }
+  .panel ul, .pasos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; } .panel li button { min-height: 46px; }
+  .joy.fantasma { bottom: calc(var(--aba) + 16px); } .ayuda { bottom: calc(var(--aba) + 136px); }
+}
+/* Cualquier móvil: rótulos y botones pequeños, y créditos mínimos lejos del mando de andar */
+@media (max-width: 640px), (max-height: 480px) {
+  .mandos button { min-height: 32px; justify-content: center; padding: 2px 4px; font-size: 12px; border-radius: 7px; }
+  .rotulo { padding: 5px 10px 5px 8px; border-left-width: 4px; font-size: 13px; }
+  .creditos { right: auto; left: var(--izq); bottom: max(3px, env(safe-area-inset-bottom)); align-items: flex-start; font-size: 12.5px; }
+  .creditos > button { padding: 2px 5px; font-size: 8px; line-height: 1.3; background: rgba(251, 248, 241, 0.6); }
+  .creditos.abierto > button { padding: 6px 10px; font-size: 12px; background: var(--cal); }
 }
 @media (prefers-reduced-motion: reduce) { .ayuda { animation: none; } }
 .foto #root > :not(:first-child) { display: none; }

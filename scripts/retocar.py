@@ -69,6 +69,12 @@ for ref, ix in grupos.items():
             if h: eds[i]['fachada']['h'] = h
             mov += 1
         if n and n not in ('0', 'S/N') and n.isdigit(): eds[i]['fachada']['no'] = int(n); num += 1
+# En Santiago Mínguez el mazo de cables corre por casi todas las fachadas de dos o más plantas (Street View).
+for ref, ix in grupos.items():
+    if 'nguez' in (calle_de(ref)[0] or ''):
+        for i in ix:
+            f = eds[i].get('fachada') or {}
+            if f.get('frente') and (eds[i].get('plantas') or 1) >= 2: f.setdefault('cb', 3.05)
 sv = json.load(open(R + '/scripts/street_view.json'))
 n = 0
 solares = [e['p'] for e in eds if (sv.get(e['id'][:7]) or {}).get('solar')]

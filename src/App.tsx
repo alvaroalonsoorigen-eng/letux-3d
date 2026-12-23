@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { cargarDatos, type Datos } from './datos';
-import { LUGARES, type Lugar, SENS_DEDO, SENS_RATON, TACTIL, URL_, abrirMenu, capturarRaton, entrada, getUi, girar, irA, setUi, useUi, ventanaAbierta } from './entrada';
+import { LUGARES, type Lugar, SENS_RATON, TACTIL, URL_, abrirAyuda, abrirMenu, arrastrar, capturarRaton, entrada, getUi, girar, invertirGiro, irA, setUi, useUi, ventanaAbierta } from './entrada';
 import { Mundo } from './mundo/Mundo';
 import { cargarMateriales, type Materiales } from './mundo/aparejo';
 import { Mapa } from './ui/Mapa';
@@ -30,6 +30,7 @@ export default function App() {
       {datos && <Mapa datos={datos} />}
       {datos && <Creditos texto={datos.attribution.texto} />}
       <Menu />
+      <ComoJugar />
       <Entrada />
     </>
   );
@@ -62,8 +63,9 @@ function Entrada() {
           <p className="empieza">o empieza en</p>
           <div className="lugares">{LUGARES.slice(1, 5).map((l) => <button key={l.nombre} disabled={!cargado} onClick={() => entrar(l)}>{l.nombre}</button>)}</div>
         </>}
+        <button className="como" onClick={() => abrirAyuda(true)}>Cómo jugar</button>
         <p className="nota">{TACTIL
-          ? 'Pulgar izquierdo para andar, pulgar derecho para mirar.'
+          ? 'Pulgar derecho para andar, pulgar izquierdo para mirar.'
           : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para andar, ratón para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>
       </div>
     </main>
@@ -96,8 +98,38 @@ function Menu() {
   );
 }
 
+function ComoJugar() {
+  const ayuda = useUi((u) => u.ayuda), invertido = useUi((u) => u.invertido);
+  if (!ayuda) return null;
+  const pasos: [string, string][] = TACTIL ? [
+    ['Andar', 'Pulgar derecho: arrastra en la mitad derecha de la pantalla. Cuanto más lejos, más rápido.'],
+    ['Mirar', 'Pulgar izquierdo: arrastra en la mitad izquierda para girar la vista.'],
+    ['Lugares', 'Salta directamente a la plaza, la iglesia, la ermita y otras calles.'],
+    ['Vista aérea', 'Sube por encima de los tejados. Pulsa «Bajar» para volver a la calle.'],
+    ['Ir rápido', 'Recorre el pueblo a más velocidad.'],
+    ['Mapa', 'Toca el círculo para verlo entero.'],
+  ] : [
+    ['Andar', 'Teclas W, A, S, D o flechas. Con Mayús, corres.'],
+    ['Mirar', 'Mueve el ratón. Con Esc lo sueltas.'],
+    ['Lugares', 'Tecla L: salta a la plaza, la iglesia, la ermita y otras calles.'],
+    ['Vista aérea', 'Tecla V: sube por encima de los tejados y vuelve a bajar.'],
+    ['Ir rápido', 'Tecla R: recorre el pueblo a más velocidad.'],
+    ['Mapa', 'Tecla M: lo abre entero.'],
+  ];
+  return (
+    <div className="velo" onClick={() => abrirAyuda(false)}>
+      <div className="panel" role="dialog" aria-modal="true" aria-label="Cómo jugar" onClick={(e) => e.stopPropagation()}>
+        <header><h2>Cómo jugar</h2><button className="cierra" aria-label="Cerrar" autoFocus onClick={() => abrirAyuda(false)}>×</button></header>
+        <dl className="pasos">{pasos.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        {TACTIL && <button className="alterna" aria-pressed={invertido} onClick={invertirGiro}>Invertir el giro: {invertido ? 'sí' : 'no'}</button>}
+        <button className="principal" onClick={() => abrirAyuda(false)}>Entendido</button>
+      </div>
+    </div>
+  );
+}
+
 function RatonEscritorio() {
-  const dentro = useUi((u) => u.dentro), raton = useUi((u) => u.raton), ventana = useUi((u) => u.menu || u.mapa);
+  const dentro = useUi((u) => u.dentro), raton = useUi((u) => u.raton), ventana = useUi((u) => u.menu || u.mapa || u.ayuda);
   useEffect(() => {
     const mover = (e: MouseEvent) => { if (document.pointerLockElement) girar(e.movementX, e.movementY, SENS_RATON); };
     const cambio = () => {
@@ -126,7 +158,7 @@ function MandosTactiles() {
   if (!dentro) return null;
   const abajo = (e: React.PointerEvent) => {
     (e.target as Element).setPointerCapture(e.pointerId);
-    if (e.clientX < innerWidth * 0.45 && !joy.current) {
+    if (e.clientX > innerWidth * 0.55 && !joy.current) {
       joy.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
       setPomo({ x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
     } else if (!mira.current) mira.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -140,7 +172,7 @@ function MandosTactiles() {
       entrada.joyX = dx / R; entrada.joyY = dy / R;
       setPomo({ x: j.x, y: j.y, dx, dy });
     } else if (m && e.pointerId === m.id) {
-      girar(e.clientX - m.x, e.clientY - m.y, SENS_DEDO);
+      arrastrar(e.clientX - m.x, e.clientY - m.y);
       m.x = e.clientX; m.y = e.clientY;
     }
   };
@@ -162,7 +194,7 @@ function MandosTactiles() {
 function Ayuda() {
   const [ver, setVer] = useState(() => !URL_.has('foto'));
   useEffect(() => { const t = setTimeout(() => setVer(false), 6000); return () => clearTimeout(t); }, []);
-  return ver ? <div className="ayuda" aria-hidden="true"><span>Arrastra aquí para andar</span><span>Arrastra aquí para mirar</span></div> : null;
+  return ver ? <div className="ayuda" aria-hidden="true"><span>Arrastra aquí para mirar</span><span>Arrastra aquí para andar</span></div> : null;
 }
 
 function Rotulo() {

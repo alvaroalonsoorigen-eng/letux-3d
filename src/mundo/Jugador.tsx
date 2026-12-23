@@ -94,7 +94,7 @@ export function Jugador({ datos, paredes, libre, sol }: {
     entrada.yaw = URL_.has('yaw') ? (Number(URL_.get('yaw')) * Math.PI) / 180 : p ? 0 : ini.yaw;
     entrada.pitch = URL_.has('pitch') ? (Number(URL_.get('pitch')) * Math.PI) / 180 : p ? 0 : ini.pitch;
     camera.rotation.order = 'YXZ';
-    if (URL_.has('go')) Object.assign(window, { __jugador: pos.current, __entrada: entrada });
+    if (URL_.has('go') || URL_.has('perf')) Object.assign(window, { __jugador: pos.current, __entrada: entrada });
   }, [datos, libre, camera]);
 
   useFrame((_, dtReal) => {

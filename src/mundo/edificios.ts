@@ -4,7 +4,7 @@ import { azar, caja, dentro, registrarSuelo, type Datos, type Edificio, type Fac
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { esMonumento, mallaMonumentos } from './monumentos';
-import { antena, bajante, balconR, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
+import { antena, balconR, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
 /** Casas hechas a mano: levantan ellas mismas su fachada principal. */
 type Casa = { id: string; fachada: (m: Malla, P: Pared, o: { g: (s: number) => number; ale: number }) => void; alero: (m: Malla, P: Pared, o: { ale: number; vuelo: number; pendiente: number }) => void };
@@ -296,17 +296,17 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         else if (conFachada) fachada(dm, P, ctx, a === principal);
         if (conFachada && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
           const gm = suelo(p[0] + ux * L / 2 + uz * 0.6, p[1] + uz * L / 2 - ux * 0.6);
-          if ((e.plantas ?? 1) >= 2 && a === principal) {
-            const yc = gm + (f.cb ?? 3.05);
+          // El mazo de cables solo va donde se ve en Street View (ficha `cb`).
+          if (f.cb && a === principal) {
+            const yc = gm + f.cb;
             if (!ctx.cortes.some((h) => h.y0 < yc + 0.1 && h.y1 > yc - 0.1)) cables(dm, P, yc, rnd('cb') * 99);
           }
           for (const [s0, y] of ctx.cont) for (const sv of [s0, s0 + 0.5, s0 - 0.5, s0 + 0.9, s0 - 0.9]) {
             if (sv < 0.25 || sv > L - 0.25 || ctx.cortes.some((h) => h.a < sv + 0.22 && h.b > sv - 0.22 && h.y0 < y + 0.5 && h.y1 > y - 0.05)) continue;
             contador(dm, P, sv, y, rnd('ct')); break;
           }
-          if (a === principal && f.ac) aire(dm, P, gm + (f.cb ?? 3.05) + 0.45);
-          if (a === principal && f.no) placa(dm, P, ctx.cortes, f.no, gm, (e.plantas ?? 1) >= 2 ? gm + (f.cb ?? 3.05) : undefined);
-          if (a === principal && rnd('bj') < 0.55) bajante(dm, P, 0.09, gm + 0.1, ale - 0.12, rnd('bjc') < 0.5 ? '#d9d6cd' : '#8d8f90');
+          if (a === principal && f.ac) aire(dm, P, gm + (f.ac === 2 ? ale - gm - 1.95 : (f.cb ?? 3.05) + 0.45));
+          if (a === principal && f.no) placa(dm, P, ctx.cortes, f.no, gm, f.cb ? gm + f.cb : undefined);
         }
         const hq = (ctx.hueco ?? (anillo === ext ? paso(p, q) : null)) as { s0: number; s1: number; y: number; y0?: number } | null;
         if (hq) {
@@ -516,7 +516,7 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         return;
       }
       const y = yB + (k - 1) * hq;
-      if (t === 'B' && hq >= 2.3) {
+      if (t === 'B' && hq >= 1.7) {
         ventana(m, P, s, y + 0.02, y + 2.1 * fk, Math.min(0.95, w), c, { persiana: true, alfeizar: false });
         if (corrido && k === 1) balcones.push(s); else balcon(m, P, s - 0.5, s + 0.5, y, c.mm);
       } else if (t === 'M' && hq >= 2.3) mirador_(m, P, s, y, c);
@@ -566,7 +566,7 @@ function puertaCasa(m: Malla, P: Pared, s: number, g: number, c: Ctx, arco: bool
   const rc = c.f.rc ? (c.f.rc === 'piedra' ? SILLAR_CLARO : c.f.rc) : c.piedra ? SILLAR_CLARO : '';
   if (rc) recercado(m, P, h, 0.17, rc, true);
   const tp = c.f.pt ?? (c.f.e === 'mal' ? 1 : k < 0.45 ? 0 : k < 0.62 ? 1 : k < 0.85 ? 2 : 3);
-  puertaR(c.mm, m, P, h, tp, c.puerta, rc ? new Color(rc) : c.pared.clone(), P.x + s * 3);
+  puertaR(c.mm, m, P, h, tp, c.puerta, rc ? new Color(rc) : c.pared.clone(), P.x + s * 3, c.f.kc);
   const xc = s + (c.rnd('ld') < 0.5 ? -1 : 1) * (w / 2 + 0.42);
   c.cont.push([xc, g + 1.35]);
 }

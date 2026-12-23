@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Datos } from '../datos';
-import { TACTIL, abrirMenu, alternarAereo, alternarRapido, capturarRaton, entrada, setUi, useUi } from '../entrada';
+import { TACTIL, abrirAyuda, abrirMenu, alternarAereo, alternarRapido, capturarRaton, entrada, setUi, useUi } from '../entrada';
 
 const ZONAS: Record<string, string> = {
   verde: '#9bb36e', bosque: '#7d9460', piscina: '#6cc3e3', deporte: '#c9c2b0', plaza: '#e3d6b8',
@@ -98,6 +98,7 @@ export function Mapa({ datos }: { datos: Datos }) {
         <button onClick={() => abrirMenu(true)}>Lugares{TACTIL ? '' : <kbd>L</kbd>}</button>
         <button aria-pressed={aereo} onClick={alternarAereo}>{aereo ? 'Bajar' : 'Vista aérea'}{TACTIL ? '' : <kbd>V</kbd>}</button>
         <button aria-pressed={rapido} onClick={alternarRapido}>{rapido ? 'Andar' : 'Ir rápido'}{TACTIL ? '' : <kbd>R</kbd>}</button>
+        <button onClick={() => abrirAyuda(true)}>Cómo jugar{TACTIL ? '' : <kbd>H</kbd>}</button>
       </nav>
     </>
   );

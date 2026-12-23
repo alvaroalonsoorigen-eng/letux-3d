@@ -1,13 +1,15 @@
 // Frontón y piscinas municipales. El frontón sigue Street View (enero de 2025); las piscinas, la foto aérea del IGN
 // y lo que se ve desde la carretera: dentro del recinto no hay Street View.
 import { Color } from 'three';
-import { azar, dentro, registrarSuelo, type Datos } from '../datos';
+import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { losa, poste, prisma, type Suelo } from './piezas';
 
 type Segmento = [number, number, number, number];
 type P2 = [number, number];
+// Trazos de cada cifra: arriba, medio, abajo y los cuatro laterales.
+const SEG = ['1011111', '0001010', '1111001', '1111010', '0101110', '1110110', '1110111', '1001010'].map((q) => [...q].map((v) => v === '1'));
 const ARRIBA: V3 = [0, 1, 0];
 
 /** Pared entre a y b cuya cara buena mira hacia h. */
@@ -57,8 +59,10 @@ function fronton(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
   for (let i = 1; i <= 7; i++) {
     const s = (A.L * i) / 8;
     A.plano(m, s - 0.035, s + 0.035, g + 0.1, alto(s) - 0.5, 0.127, LINEA);
-    A.plano(m, s + 0.12, s + 0.34, g + 1.6, g + 1.66, 0.127, LINEA); // número de cuadro, a trazos
-    A.plano(m, s + 0.28, s + 0.34, g + 1.66, g + 2.0, 0.127, LINEA);
+    // Número de cuadro, contado desde el frontis.
+    const q = SEG[desde ? i : 8 - i], x = s + 0.32, y = g + 1.8, f = (a: number, b: number, c: number, e: number) => A.plano(m, x - b, x - a, y + c, y + e, 0.127, LINEA);
+    if (q[0]) f(-0.12, 0.12, 0.19, 0.24); if (q[1]) f(-0.12, 0.12, -0.025, 0.025); if (q[2]) f(-0.12, 0.12, -0.24, -0.19);
+    if (q[3]) f(0.08, 0.12, 0, 0.24); if (q[4]) f(-0.12, -0.08, 0, 0.24); if (q[5]) f(0.08, 0.12, -0.24, 0); if (q[6]) f(-0.12, -0.08, -0.24, 0);
   }
   red(m, A, alto, 1.4, -0.04);
 
@@ -169,6 +173,6 @@ function trasera17(d: Datos, suelo: Suelo, m: Malla) {
 
 export function mallaDeportes(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
   fronton(d, suelo, m, segs);
-  piscinas(d, suelo, m, segs);
+  piscinas(d, (x, z) => alturaTerreno(d, x, z), m, segs);
   trasera17(d, suelo, m);
 }

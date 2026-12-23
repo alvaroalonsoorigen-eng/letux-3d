@@ -4,12 +4,13 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 function firme(c: Calle): { color: string; sobre: number; mat: number } {
   // Fueros de Aragón y Constitución están asfaltadas en las fotos de fachada.
   if (/Fueros de Arag|Constituci/.test(c.nombre ?? '') || c.firme === 'asphalt' || c.tipo === 'primary' || c.tipo === 'tertiary') return { color: '#6f6b66', sobre: c.tipo === 'primary' || c.tipo === 'tertiary' ? 0.19 : 0.16, mat: MAT.asfalto };
+  if (c.nombre === 'Plaza de España') return { color: '#b9ae9b', sobre: 0.13, mat: MAT.hormigon };
   if (c.tipo === 'residential' || c.tipo === 'living_street' || c.tipo === 'pedestrian') return { color: '#cbc7be', sobre: 0.13, mat: MAT.hormigon };
   if (c.tipo === 'service') return { color: '#a39985', sobre: 0.11, mat: MAT.hormigon };
   return { color: '#bfa780', sobre: 0.09, mat: MAT.tierra };
 }
 
-const ENLOSADA = /Iglesia|Plaza/;
+const ENLOSADA = /Iglesia/;
 
 export function mallaCalles(d: Datos): Malla {
   const m = new Malla();
