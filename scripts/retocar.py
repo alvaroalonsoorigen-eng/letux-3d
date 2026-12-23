@@ -115,6 +115,17 @@ n = 0
 es_solar = lambda e: (sv.get(e['id'][:7]) or {}).get('solar') or (sv.get(e['id']) or {}).get('solar')
 solares = [e['p'] for e in eds if es_solar(e)]
 d['edificios'] = eds = [e for e in eds if not es_solar(e)]
+# Medianeras afinadas con Street View: el Catastro parte dos fachadas que en la calle son una sola.
+for viejo, nuevo, refs in [((105.2, 1.4), (105.4, 1.88), ('4196612', '4196613')), ((114.2, 14.8), (114.48, 15.16), ('4196615', '4196616')), ((34.8, 101.2), (34.97, 101.08), ('4195811',))]:
+    for e in eds:
+        if e['id'][:7] not in refs: continue
+        q = e['p']
+        for i in range(0, len(q), 2):
+            if math.dist(q[i:i + 2], viejo) < .05: q[i:i + 2] = nuevo
+# El costado del Casino Agrícola solo es fachada hasta donde arranca la casa 49.
+for e in eds:
+    if e['id'] == '4195810XL8649E_part3' and [34.97, 101.08] not in [e['p'][i:i + 2] for i in range(0, len(e['p']), 2)]:
+        i = next(i for i in range(0, len(e['p']), 2) if math.dist(e['p'][i:i + 2], (32.8, 98.2)) < .05); e['p'][i:i] = [34.97, 101.08]
 for e in eds:
     ref = e['id'].split('_')[0]
     if ref == 'fundir': continue
@@ -237,6 +248,8 @@ d['sinContencion'] = [q for q in d.get('sinContencion') or [] if len(q) < 4] + [
 tt = d.get('tapiaTipos') or [{} for _ in d['tapias']]
 antes = len(d['tapias'])
 par = [q for a, b in zip(d['tapias'], tt) if not b.get('sv') and not en_solar(a) for q in limpia(a, b)] + [(a, dict(b, sv=1)) for a, b in MUROS]
+# Esta tapia tapaba el rincón del Casino Agrícola y no existe.
+par = [q for q in par if math.dist(q[0][:2], (33.7, 99.7)) > .3]
 d['tapias'], d['tapiaTipos'] = [a for a, _ in par], [b for _, b in par]
 print(f'tapias: {antes} antes, {len(par)} ahora')
 # Los dos árboles de la acera este de la plaza.

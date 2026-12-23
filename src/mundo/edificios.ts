@@ -3,6 +3,7 @@ import { fachadaAyuntamiento } from './casas/ayuntamiento';
 import { azar, caja, dentro, registrarSuelo, type Datos, type Edificio, type Fachada } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
+import { detallar } from './casas/detalle';
 import { esMonumento, mallaMonumentos } from './monumentos';
 import { antena, pintarForja, elegirCochera, balconR, caja_, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
@@ -475,9 +476,10 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
 
 function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean) {
   const { f } = c, L = P.L;
-  if (L < 1.4) return;
+  if (L < 0.9) return;
   const g = (s: number) => c.suelo(...(P.en(s, 0, 0.6).filter((_, i) => i !== 1) as [number, number]));
 
+  if (detallar(c.e.id, m, P, c, g) || L < 1.4) return;
   if (f.pu === 'ciega') return;
   if (principal && f.h) { compuesta(m, P, c, f.h, g); return; }
   for (const o of f.otras ?? []) {

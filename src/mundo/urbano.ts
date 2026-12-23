@@ -85,7 +85,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     for (let i = 0; i < r.length; i++) {
       const [ax, az] = r[i], [bx, bz] = r[(i + 1) % r.length];
       const L = Math.hypot(bx - ax, bz - az);
-      if (L < 1.5) continue;
+      if (L < 1) continue;
       const ux = (bx - ax) / L, uz = (bz - az) / L;
       let p = new Pared(ax, az, ux, uz, L);
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
@@ -135,6 +135,14 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     m.mat = MAT.liso;
   }
 
+  // Rincón del Casino Agrícola: el ladrillo llega de pared a pared, no solo en la franja de la fachada.
+  m.giro = 0.7;
+  m.con(MAT.adoquin, () => {
+    const A = [41.7, 95.5], B = [34.97, 101.08], C = [32.8, 98.2], D = [40.2, 93.9], N = 6;
+    const e = (i: number, j: number): V3 => { const u = i / N, v = j / N, x = (A[0] * (1 - u) + B[0] * u) * (1 - v) + (D[0] * (1 - u) + C[0] * u) * v, z = (A[1] * (1 - u) + B[1] * u) * (1 - v) + (D[1] * (1 - u) + C[1] * u) * v; return [x, suelo(x, z) + 0.15, z]; };
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) m.quad(e(i, j), e(i + 1, j), e(i + 1, j + 1), e(i, j + 1), matiz('#b39a8c', azar(i * 7 + j), 0.05), ARRIBA);
+  });
+
   // Farol de forja sobre brazo de pared, como los de las calles de Letux.
   const farola = (P: Pared, s: number, g: number) => {
     const y = g + 3.9, D = 0.72;
@@ -155,6 +163,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     tr(y + 0.35, 0.18, y + 0.39, 0.18, FORJA, MAT.metal); tr(y + 0.39, 0.18, y + 0.52, 0.05, FORJA, MAT.metal); tr(y + 0.52, 0.05, y + 0.6, 0.012, FORJA, MAT.metal);
   };
   const puestos: [number, number][] = (d.mobiliario ?? []).filter((p) => FAROLAS.has(p.t)).map((p) => [p.x, p.z]);
+  puestos.push([103.6, -0.8], [30.6, 99.1]); // las dos fernandinas de casas/detalle.ts
   const libreDe = (x: number, z: number, r: number) => puestos.every(([px, pz]) => Math.hypot(px - x, pz - z) > r);
   for (const c of delCasco) {
     const pts = pares(c.p.filter((_, k) => k % 3 !== 1));

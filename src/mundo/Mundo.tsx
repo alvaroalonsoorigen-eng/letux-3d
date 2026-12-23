@@ -123,7 +123,7 @@ function Medidor({ montaje }: { montaje: number }) {
 
 /** Zonas en alta definición: Santiago Mínguez y la plaza de España. */
 function AltaDefinicion({ datos }: { datos: Datos }) {
-  const puntos = useMemo(() => [[-6, -8], ...datos.calles.filter((c) => /Santiago Mínguez/.test(c.nombre ?? '')).flatMap((c) => { const r: number[][] = []; for (let k = 0; k < c.p.length; k += 3) r.push([c.p[k], c.p[k + 2]]); return r; })], [datos]);
+  const puntos = useMemo(() => [[-6, -8], [106.5, 8.8], [86.4, -19.9], ...datos.calles.filter((c) => /Santiago Mínguez/.test(c.nombre ?? '')).flatMap((c) => { const r: number[][] = []; for (let k = 0; k < c.p.length; k += 3) r.push([c.p[k], c.p[k + 2]]); return r; })], [datos]);
   const t = useRef(0);
   useFrame(({ camera }, dt) => {
     comunes.uT.value = (comunes.uT.value + Math.min(dt, 0.1)) % 600;
