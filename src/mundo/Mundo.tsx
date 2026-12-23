@@ -1,22 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, type Material, Mesh as MeshCls, type Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture } from 'three';
+import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, Group, type Material, Mesh as MeshCls, type Mesh, MeshStandardMaterial, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture } from 'three';
 import { alturaSuelo, caja, dentro, type Datos } from '../datos';
-import { TACTIL } from '../entrada';
-import { mallaCalles } from './calles';
+import { TACTIL, URL_, getUi } from '../entrada';
 import { Paredes } from './colision';
 import { Arboles } from './Arboles';
-import { materialMuros, type Materiales } from './aparejo';
-import { mallaEdificios, SALAS, TROZO } from './edificios';
-import { mallaTapias } from './tapias';
-import { mallaUrbano } from './urbano';
-import { mallaRio } from './rio';
-import { mallaMobiliario } from './mobiliario';
+import { cargarFina, comunes, materialMuros, type Materiales } from './aparejo';
+import type { Segmento } from './edificios';
+import { cargarCelda, malla, type Pieza, type Pueblo } from './cocido';
 import { Jugador } from './Jugador';
 import { Matas } from './Matas';
-import { Efectos } from './Efectos';
-import { URL_ } from '../entrada';
-import { mallaCasco, mallaEntorno } from './terreno';
+
+const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos })));
+const FINO = 32;
 
 export const HORIZONTE = '#c3d0dc';
 
@@ -56,31 +52,47 @@ function Cielo({ mats }: { mats: Materiales }) {
   return <mesh ref={ref} material={mat} renderOrder={-1} frustumCulled={false}><sphereGeometry args={[5000, 48, 24]} /></mesh>;
 }
 
-function lineas(v: number[]) {
-  const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute(v, 3));
-  return g;
-}
+/** Distancias en metros: hasta dónde se cargan los detalles y desde dónde basta con las piezas medianas y las grandes. */
+const CERCA = TACTIL ? 60 : 100, MEDIO = TACTIL ? 14 : 26, POCO = TACTIL ? 32 : 58, SOMBRA = TACTIL ? 18 : 34, ALCANCE = TACTIL ? 34 : 56;
 
-const CERCA = TACTIL ? 45 : 90, ALCANCE = TACTIL ? 36 : 60;
-
-function Detalles({ trozos, sombras, mat }: { trozos: { x: number; z: number; g: BufferGeometry }[]; sombras: boolean; mat: Material }) {
-  const refs = useRef<(Mesh | null)[]>([]);
-  useFrame(({ camera }) => {
-    const lim = CERCA + TROZO * 0.71;
-    trozos.forEach((t, i) => {
-      const m = refs.current[i];
-      if (m) m.visible = Math.hypot(t.x - camera.position.x, t.z - camera.position.z) < lim && camera.position.y < 400;
-    });
+/** Ventanas, rejas, tejas sueltas...: se bajan al acercarse y se sueltan al alejarse. */
+function Detalles({ pueblo, mat }: { pueblo: Pueblo; mat: Material }) {
+  const grupo = useRef<Group>(null);
+  const e = useRef({ t: 1, puestas: new Map<string, { m: Mesh; p: Pieza } | null>(), listas: [] as [string, Pieza][] });
+  const { gl, camera, invalidate } = useThree();
+  useFrame((_, dt) => {
+    const q = e.current, g = grupo.current;
+    if (!g) return;
+    // Como mucho dos trozos nuevos por fotograma, para que no se note el tirón.
+    for (let k = 0; k < 2 && q.listas.length; k++) { const [c, p] = q.listas.shift()!, m = malla(p, mat, false); g.add(m); q.puestas.set(c, { m, p }); q.t = 1; }
+    q.t += dt;
+    if (q.t < 0.2) return;
+    q.t = 0;
+    const { x, y, z } = camera.position, d = (k: string) => { const [i, j] = k.split(',').map(Number); return Math.hypot(Math.max(0, Math.abs(x - (i + 0.5) * FINO) - FINO / 2), Math.max(0, Math.abs(z - (j + 0.5) * FINO) - FINO / 2)); };
+    if (y < 120) {
+      const faltan: [number, string][] = [], R = Math.ceil(CERCA / FINO), ci = Math.floor(x / FINO), cj = Math.floor(z / FINO);
+      let bajando = 0; for (const v of q.puestas.values()) if (!v) bajando++;
+      for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) { const k = i + ',' + j; if (pueblo.celdas.has(k) && !q.puestas.has(k) && d(k) < CERCA) faltan.push([d(k), k]); }
+      faltan.sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, 5 - bajando)).forEach(([, k]) => {
+        q.puestas.set(k, null);
+        cargarCelda(k).then((p) => { q.listas.push([k, p]); invalidate(); }, () => setTimeout(() => q.puestas.delete(k), 3000));
+      });
+    }
+    for (const [k, v] of q.puestas) {
+      if (!v) continue;
+      const l = Math.hypot(d(k), Math.max(0, y - 12));
+      if (l > CERCA + 50) { g.remove(v.m); v.p.g.dispose(); q.puestas.delete(k); continue; }
+      v.m.visible = l < CERCA + 6;
+      v.p.g.setDrawRange(0, l < MEDIO ? v.p.total : l < POCO ? v.p.medio : v.p.grande);
+      const s = l < SOMBRA; if (s !== v.m.castShadow) { v.m.castShadow = s; gl.shadowMap.needsUpdate = true; }
+    }
   });
-  return <>{trozos.map((t, i) => (
-    <mesh name="detalles" key={i} ref={(m) => { refs.current[i] = m; }} geometry={t.g} material={mat} castShadow={sombras} receiveShadow />
-  ))}</>;
+  return <group ref={grupo} name="detalles" />;
 }
 
 const MEDIR = new URLSearchParams(location.search).has('perf');
 
-function Medidor({ montaje, tiempos }: { montaje: number; tiempos: Record<string, number> }) {
+function Medidor({ montaje }: { montaje: number }) {
   const { gl, scene } = useThree();
   const acc = useRef({ t: 0, n: 0, peor: 0 });
   useEffect(() => { Object.assign(window, { __escena: scene }); }, [scene]);
@@ -101,108 +113,82 @@ function Medidor({ montaje, tiempos }: { montaje: number; tiempos: Record<string
         k = k || (inst > 1 ? 'instancias' : 'otros');
         grupos[k] = (grupos[k] ?? 0) + Math.round(n * inst);
       });
-      Object.assign(window, { __perf: { montaje: Math.round(montaje), tiempos, fps: Math.round(a.n / a.t), peorMs: Math.round(a.peor * 1000), llamadas: gl.info.render.calls, triangulos: gl.info.render.triangles, geometrias: gl.info.memory.geometries, texturas: gl.info.memory.textures, mallas, visibles: geos, grupos } });
+      Object.assign(window, { __perf: { montaje: Math.round(montaje), fps: Math.round(a.n / a.t), peorMs: Math.round(a.peor * 1000), llamadas: gl.info.render.calls, triangulos: gl.info.render.triangles, geometrias: gl.info.memory.geometries, texturas: gl.info.memory.textures, mallas, visibles: geos, grupos } });
       a.t = 0; a.n = 0; a.peor = 0;
     }
   });
   return null;
 }
 
-export function Mundo({ datos, mats }: { datos: Datos; mats: Materiales }) {
-  const mat = useMemo(() => ({ base: materialMuros(mats), rio: materialMuros(mats, 1), calle: materialMuros(mats, 2), urbano: materialMuros(mats, 3) }), [mats]);
+/** Zonas en alta definición: Santiago Mínguez y la plaza de España. */
+function AltaDefinicion({ datos }: { datos: Datos }) {
+  const puntos = useMemo(() => [[-6, -8], ...datos.calles.filter((c) => /Santiago Mínguez/.test(c.nombre ?? '')).flatMap((c) => { const r: number[][] = []; for (let k = 0; k < c.p.length; k += 3) r.push([c.p[k], c.p[k + 2]]); return r; })], [datos]);
+  const t = useRef(0);
+  useFrame(({ camera }, dt) => {
+    comunes.uT.value = (comunes.uT.value + Math.min(dt, 0.1)) % 600;
+    if ((t.current += dt) < 1.5 || !getUi().dentro) return;
+    t.current = 0;
+    if (puntos.some(([x, z]) => Math.hypot(x - camera.position.x, z - camera.position.z) < 90)) cargarFina();
+  });
+  return null;
+}
+
+export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales; pueblo: Pueblo }) {
   const sol = useRef<DirectionalLight>(null);
-  const { casco, entorno, edificios, detalles, tapias, urbano, mobiliario, cables, calles, rio, paredes, libre, suelo, montaje, tiempos } = useMemo(() => {
-    const t0 = performance.now(), tiempos: Record<string, number> = {};
-    let tt = t0;
-    const marca = (k: string) => { const n = performance.now(); tiempos[k] = Math.round(n - tt); tt = n; };
-    const suelo = (x: number, z: number) => alturaSuelo(datos, x, z);
-    marca('suelos');
-    const ed = mallaEdificios(datos.edificios, suelo, datos);
-    marca('edificios');
-    const tap = mallaTapias(datos, suelo);
-    marca('tapias');
-    const troncos = (datos.arboles ?? []).flatMap(([x, z]): [number, number, number, number][] => {
-      const r = 0.25;
-      return [[x - r, z - r, x + r, z - r], [x + r, z - r, x + r, z + r], [x + r, z + r, x - r, z + r], [x - r, z + r, x - r, z - r]];
-    });
-    const urb = mallaUrbano(datos, suelo);
-    marca('urbano');
-    const mob = mallaMobiliario(datos, suelo);
-    marca('mobiliario');
-    const paredes = new Paredes([...ed.segmentos, ...tap.segmentos, ...urb.segmentos, ...mob.segmentos, ...troncos]);
-    const plantas = datos.edificios.map((e) => ({ p: e.p, b: caja(e.p) }));
-    const enSala = (x: number, z: number) => SALAS.some((q) => dentro(x, z, q.p));
-    const enEdificio = (x: number, z: number) => !enSala(x, z) && plantas.some((q) => x >= q.b.x0 && x <= q.b.x1 && z >= q.b.z0 && z <= q.b.z1 && dentro(x, z, q.p));
+  const { fijas, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
+    const t0 = performance.now();
+    const M: Record<string, Material> = { base: materialMuros(mats), calle: materialMuros(mats, 2), urbano: materialMuros(mats, 3) };
+    const rio = new MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    const fijas = new Group();
+    for (const p of pueblo.mallas) fijas.add(malla(p, p.capa === 'rio' ? rio : M[p.capa] ?? M.base, p.capa === 'muros' || p.capa === 'urbano'));
+    const suelo = (x: number, z: number) => alturaSuelo(datos, x, z), segs: Segmento[] = [];
+    for (let k = 0; k < pueblo.segs.length; k += 4) segs.push([pueblo.segs[k], pueblo.segs[k + 1], pueblo.segs[k + 2], pueblo.segs[k + 3]]);
+    const paredes = new Paredes(segs), plantas = datos.edificios.map((e) => ({ p: e.p, b: caja(e.p) }));
+    const enEdificio = (x: number, z: number) => plantas.some((q) => x >= q.b.x0 && x <= q.b.x1 && z >= q.b.z0 && z <= q.b.z1 && dentro(x, z, q.p));
     const libre = (x: number, z: number): [number, number] => {
-      for (let r = 0; r < 60; r += 0.5) {
-        for (let a = 0; a < 16; a++) {
-          const px = x + r * Math.cos((a / 16) * Math.PI * 2), pz = z + r * Math.sin((a / 16) * Math.PI * 2);
-          if (!enEdificio(px, pz)) return paredes.mover(px, pz, 0, 0, 0.36);
-          if (r === 0) break;
-        }
+      for (let r = 0; r < 60; r += 0.5) for (let a = 0; a < 16; a++) {
+        const px = x + r * Math.cos((a / 16) * Math.PI * 2), pz = z + r * Math.sin((a / 16) * Math.PI * 2);
+        if (!enEdificio(px, pz)) return paredes.mover(px, pz, 0, 0, 0.36);
+        if (r === 0) break;
       }
       return [x, z];
     };
-    return {
-      casco: mallaCasco(datos).geometria(true),
-      entorno: mallaEntorno(datos).geometria(true),
-      edificios: ed.malla.geometria(),
-      detalles: ed.detalles.map((d) => ({ x: d.x, z: d.z, g: d.malla.geometria() })),
-      calles: mallaCalles(datos).geometria(),
-      rio: mallaRio(datos).geometria(),
-      tapias: tap.malla.geometria(),
-      urbano: urb.malla.geometria(),
-      mobiliario: mob.malla.geometria(),
-      cables: lineas(urb.cables),
-      paredes, libre, suelo,
-      montaje: performance.now() - t0, tiempos,
-    };
-  }, [datos]);
-  const sombras = true;
+    const cables = new BufferGeometry(); cables.setAttribute('position', new Float32BufferAttribute(pueblo.cables, 3));
+    return { fijas, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
+  }, [datos, mats, pueblo]);
 
   return (
     <>
       <fog attach="fog" args={[HORIZONTE, 180, 3600]} />
       <Cielo mats={mats} />
-      {MEDIR && <Medidor montaje={montaje} tiempos={tiempos} />}
+      {MEDIR && <Medidor montaje={montaje} />}
       <directionalLight ref={sol} color="#fff6e8" intensity={3.9} castShadow
         shadow-mapSize={TACTIL ? [1024, 1024] : [2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.035} shadow-radius={2.2}
         shadow-camera-left={-ALCANCE} shadow-camera-right={ALCANCE} shadow-camera-top={ALCANCE} shadow-camera-bottom={-ALCANCE}
         shadow-camera-near={1} shadow-camera-far={450} />
-      <mesh name="casco" geometry={casco} material={mat.base} receiveShadow />
-      <mesh name="entorno" geometry={entorno} material={mat.base} />
-      <mesh name="rio" geometry={rio} receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.12} metalness={0.1} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
-      </mesh>
-      <mesh name="calles" geometry={calles} material={mat.calle} receiveShadow />
-      <mesh name="edificios" geometry={edificios} material={mat.base} castShadow receiveShadow />
-      <Detalles trozos={detalles} sombras={sombras} mat={mat.base} />
-      <mesh name="tapias" geometry={tapias} material={mat.base} castShadow receiveShadow />
-      <mesh name="urbano" geometry={urbano} material={mat.urbano} castShadow receiveShadow />
-      <mesh name="mobiliario" geometry={mobiliario} material={mat.urbano} castShadow receiveShadow />
-      <lineSegments geometry={cables}>
-        <lineBasicMaterial color="#2a2623" />
-      </lineSegments>
-      <Arboles datos={datos} suelo={suelo} sombras={sombras} />
-      <Matas datos={datos} suelo={suelo} />
+      <primitive object={fijas} />
+      <Detalles pueblo={pueblo} mat={fino} />
+      <lineSegments geometry={cables}><lineBasicMaterial color="#2a2623" /></lineSegments>
+      <Arboles datos={datos} suelo={suelo} />
+      <Matas lista={pueblo.matas} />
+      <AltaDefinicion datos={datos} />
       <Calidad />
       <Jugador datos={datos} paredes={paredes} libre={libre} sol={sol} />
     </>
   );
 }
 
-/** Si el aparato no llega a unos 30 fotogramas por segundo, baja la nitidez por pasos y, al final, quita la oclusión. */
+/** Ajusta la nitidez a lo que dé el aparato: baja por pasos si no llega y sube hasta 2K en ordenador si le sobra. */
 function Calidad() {
-  const setDpr = useThree((s) => s.setDpr), dpr = useThree((s) => s.viewport.dpr);
-  const [ao, setAo] = useState(!TACTIL && URL_.has('maxima'));
-  const m = useRef({ t: -4, n: 0 });
+  const setDpr = useThree((s) => s.setDpr), dpr = useThree((s) => s.viewport.dpr), ao = !TACTIL && URL_.has('maxima');
+  const m = useRef({ t: -3, n: 0, tope: Math.min(devicePixelRatio || 1, TACTIL ? 1.5 : 2) });
   useFrame((_, dt) => {
-    if (document.hidden || dt > 0.5) return;
+    if (document.hidden || dt > 0.5 || !getUi().dentro) return;
     const q = m.current; q.t += dt; if (q.t > 0) q.n++;
-    if (q.t < 3) return;
-    const fps = q.n / q.t; q.t = -1; q.n = 0;
-    if (fps >= 32) return;
-    if (dpr > 1) setDpr(Math.max(1, dpr - 0.35)); else if (ao) setAo(false); else if (dpr > 0.75) setDpr(0.75);
+    if (q.t < 2.5) return;
+    const fps = q.n / q.t; q.t = -0.5; q.n = 0;
+    if (fps < 40 && dpr > 0.7) { q.tope = Math.max(0.7, dpr - (fps < 25 ? 0.4 : 0.2)); setDpr(q.tope); }
+    else if (fps > 56 && dpr < q.tope - 0.05) setDpr(Math.min(q.tope, dpr + 0.25));
   });
-  return ao ? <Efectos /> : null;
+  return ao ? <Suspense><Efectos /></Suspense> : null;
 }

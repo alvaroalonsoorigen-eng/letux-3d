@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type BufferGeometry, Color, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { azar, type Datos } from '../datos';
+import { TACTIL } from '../entrada';
 import { arbol, type Especie, materialFollaje, podado, viento } from './follaje';
 
 const E: (Especie & { escala: number })[] = [
@@ -15,20 +16,20 @@ const E: (Especie & { escala: number })[] = [
 const PLAZA: [number, number][] = [[-15, -29.5], [-20.2, -27], [17.2, -4]];
 const MAX = 260;
 
-export function Arboles({ datos, suelo, sombras }: { datos: Datos; suelo: (x: number, z: number) => number; sombras: boolean }) {
+export function Arboles({ datos, suelo }: { datos: Datos; suelo: (x: number, z: number) => number }) {
   const tipos = useMemo(() => {
     const todos = (datos.arboles ?? []).filter((a) => !PLAZA.some(([x, z]) => Math.hypot(a[0] - x, a[1] - z) < 5));
     return [...E.map((e, t) => ({ e: e.escala, cerca: arbol(e, true, 11 + t), lejos: arbol(e, false, 11 + t), lista: todos.filter((a) => a[3] === t) })),
       { e: 1, cerca: podado(true), lejos: podado(false), lista: PLAZA.map(([x, z]) => [x, z, 1.6, 5]) }];
   }, [datos]);
   useFrame((_, dt) => { viento.value += Math.min(dt, 0.1); });
-  return <>{tipos.map((t, i) => t.lista.length > 0 && <Tipo key={i} {...t} suelo={suelo} sombras={sombras} />)}</>;
+  return <>{tipos.map((t, i) => t.lista.length > 0 && <Tipo key={i} {...t} suelo={suelo} />)}</>;
 }
 
-function Tipo({ cerca, lejos, e, lista, suelo, sombras }: { cerca: BufferGeometry; lejos: BufferGeometry; e: number; lista: number[][]; suelo: (x: number, z: number) => number; sombras: boolean }) {
+function Tipo({ cerca, lejos, e, lista, suelo }: { cerca: BufferGeometry; lejos: BufferGeometry; e: number; lista: number[][]; suelo: (x: number, z: number) => number }) {
   const a = useRef<InstancedMesh>(null), b = useRef<InstancedMesh>(null), ult = useRef(new Vector3(1e9, 0, 0));
   const { camera } = useThree();
-  const R = sombras ? 75 : 45, FIN = sombras ? 1400 : 700;
+  const R = TACTIL ? 24 : 45, FIN = TACTIL ? 450 : 900;
   const { m, c } = useMemo(() => {
     const m = new Float32Array(lista.length * 16), c = new Float32Array(lista.length * 3), mt = new Matrix4(), q = new Quaternion(), eje = new Vector3(0, 1, 0), k = new Color();
     lista.forEach(([x, z, r], i) => {

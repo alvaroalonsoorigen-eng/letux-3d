@@ -5,7 +5,7 @@ export type V3 = [number, number, number];
 /** Material de las piezas sueltas (carpintería, forja, tejas...). Los muros usan `marco` con su aparejo (tipo positivo). */
 export const MAT = {
   liso: 0, teja: -1, madera: -2, metal: -3, vidrio: -4, enfoscado: -5, hormigon: -6, adoquin: -7, asfalto: -8,
-  tierra: -9, hierba: -10, piedra: -11, plastico: -12, tela: -13, barro: -14, hoja: -15, persiana: -16, cierre: -17,
+  tierra: -9, hierba: -10, piedra: -11, plastico: -12, tela: -13, barro: -14, hoja: -15, persiana: -16, cierre: -17, baldosa: -18, losa: -19, agua: -20, placa: -21,
 } as const;
 
 /** Colores ya convertidos: se repiten miles de veces y convertirlos cada vez costaba segundos en el móvil. */
@@ -27,6 +27,8 @@ export class Malla {
   marco: { ox: number; oz: number; ux: number; uz: number; tipo: number; L: number; g?: number } | null = null;
   /** Material de lo que se dibuje a partir de ahora mientras `marco` sea null. */
   mat: number = MAT.liso;
+  /** Dirección de las baldosas en el suelo, en radianes: así siguen la calle y no el norte. */
+  giro = 0;
 
   /** Dibuja `f` con otro material y deja el anterior como estaba. */
   con(mat: number, f: () => void) { const a = this.mat; this.mat = mat; f(); this.mat = a; }
@@ -57,7 +59,7 @@ export class Malla {
     if (f && !this.asp) {
       // Primer muro de la malla: pasa lo ya dibujado a la lista completa.
       this.asp = new Float32Array(this.cabe * 4);
-      for (let i = 2; i < this.n * 4; i += 4) this.asp[i] = this.tipo[i];
+      for (let i = 0; i < this.n * 4; i++) this.asp[i] = this.tipo[i];
     }
     const asp = this.asp;
     for (let q = 0; q < 3; q++) {
@@ -65,10 +67,10 @@ export class Malla {
       pos[o] = v[0]; pos[o + 1] = v[1]; pos[o + 2] = v[2];
       col[k] = r; col[k + 1] = g; col[k + 2] = z; col[k + 3] = 255;
       nor[k] = nx; nor[k + 1] = ny; nor[k + 2] = nz;
-      if (!asp) this.tipo[k + 2] = this.mat;
+      if (!asp) { this.tipo[k + 2] = this.mat; this.tipo[k + 1] = Math.round(this.giro * 40); }
       // u, v en metros sobre el muro; g es la cota de la calle para la suciedad del pie.
       else if (f) { asp[k] = (v[0] - f.ox) * f.ux + (v[2] - f.oz) * f.uz; asp[k + 1] = v[1]; asp[k + 2] = f.tipo; asp[k + 3] = f.tipo >= 10 ? f.L : f.g ?? -999; }
-      else asp[k + 2] = this.mat;
+      else { asp[k + 2] = this.mat; asp[k + 1] = Math.round(this.giro * 40); }
     }
   }
 

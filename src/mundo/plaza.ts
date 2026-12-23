@@ -1,7 +1,7 @@
 // Isleta de la plaza de España: pavimento, setos, farolas, bancos y fuente, situados sobre Street View (enero de 2025).
 import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
-import { bola, poste, prisma, type Suelo } from './piezas';
+import { bola, arbusto, poste, prisma, type Suelo } from './piezas';
 
 type P2 = [number, number];
 const ARRIBA: V3 = [0, 1, 0], FORJA = '#1d1c1b';
@@ -39,25 +39,67 @@ function arriate(m: Malla, y: Suelo, a: P2, b: P2, ancho: number, matas: number,
   m.con(MAT.hoja, () => {
     for (let i = 0; i < matas; i++) {
       const [x, z] = p(((i + 0.5) / matas) * L, (azar('ar' + i + a[0]) - 0.5) * ancho * 0.35), r = alto * (0.75 + azar('rr' + i + a[1]) * 0.4);
-      for (let k = 0; k < 5; k++) bola(m, x + (azar(x + k) - 0.5) * r, g + r * (0.55 + azar(z + k) * 0.5), z + (azar(z * 3 + k) - 0.5) * r, r * 0.5, k % 2 ? '#4c5f38' : '#5b6d42');
+      for (let k = 0; k < 5; k++) arbusto(m, x + (azar(x + k) - 0.5) * r, g + r * (0.55 + azar(z + k) * 0.5), z + (azar(z * 3 + k) - 0.5) * r, r * 0.5, ['#3f5130', '#5b6d42', '#4c5f38', '#6c7f4c'], 0.8);
     }
   });
+}
+
+/** Acera de baldosa del lado este y de la farmacia, con su bordillo, tapas y banco de tablas (medida en Street View). */
+const BORDE: P2[] = [[4.5, -11.6], [4.4, -9], [4.45, -2.4], [3.9, 1.4], [3.2, 2.3], [-0.8, 3.1], [-2.9, 3.55], [-4.1, 4.2], [-4.75, 5.4]];
+const ACERA: P2[] = [...BORDE, [1.6, 4.8], [1.6, 5.3], [5.2, 5.3], [4.95, 1.4], [5.15, -1.9], [5.75, -11.3], [5.75, -11.6]];
+function acera(d: Datos, m: Malla, segs: [number, number, number, number][]) {
+  const A = 0.23, y = (x: number, z: number) => alturaTerreno(d, x, z) + A, plana = ACERA.flat();
+  m.giro = -0.09;
+  m.con(MAT.losa, () => {
+    const P = 0.125;
+    for (let x = -5; x < 6; x += P) for (let z = -11.75; z < 5.6; z += P) {
+      const e: P2[] = [[x, z], [x + P, z], [x + P, z + P], [x, z + P]];
+      if (!dentro(x + P / 2, z + P / 2, plana)) continue;
+      const v = e.map(([a, b]): V3 => [a, y(a, b), b]);
+      m.quad(v[0], v[1], v[2], v[3], '#b7a08a', ARRIBA);
+    }
+  });
+  m.con(MAT.hormigon, () => {
+    for (let k = 0; k + 1 < BORDE.length; k++) {
+      const a = BORDE[k], b = BORDE[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 0.9)), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+      for (let i = 0; i < n; i++) {
+        const q = (t: number, o: number, h: number): V3 => { const x = a[0] + (b[0] - a[0]) * t + nx * o, z = a[1] + (b[1] - a[1]) * t + nz * o; return [x, y(x, z) + h, z]; };
+        const t0 = i / n + 0.006, t1 = (i + 1) / n - 0.006, c = matiz('#8b867c', azar('bo' + k + i), 0.09), fuera: V3 = [nx, 0, nz];
+        m.quad(q(t0, -0.16, 0.012), q(t1, -0.16, 0.012), q(t1, 0.05, 0.012), q(t0, 0.05, 0.012), c, ARRIBA);
+        m.quad(q(t0, 0.05, 0.012), q(t1, 0.05, 0.012), q(t1, 0.08, -0.02), q(t0, 0.08, -0.02), c, ARRIBA);
+        m.quad(q(t0, 0.08, -0.02), q(t1, 0.08, -0.02), q(t1, 0.09, -0.3), q(t0, 0.09, -0.3), c, fuera);
+      }
+    }
+  });
+  const tapa = (x: number, z: number, w: number, l: number, c: string) => m.con(MAT.metal, () => prisma(m, x, z, 1, 0.09, l, w, y(x, z) - 0.05, y(x, z) + 0.008, c));
+  tapa(-1.1, 3.75, 0.42, 0.5, '#5a4238'); tapa(-1.1, 4.3, 0.42, 0.5, '#5a4238'); tapa(-3, 4.35, 0.4, 0.4, '#8d8c88');
+  m.con(MAT.metal, () => { for (const [x, z] of [[2.6, -0.2], [2.4, 0.9]] as P2[]) { const g = alturaTerreno(d, x, z); cilindro(m, x, z, g, g + 0.125, 0.36, 0.36, '#6d6860', 20); cilindro(m, x, z, g, g + 0.13, 0.3, 0.3, '#3f3b37', 20); } });
+  { // Banco de tablas con respaldo, junto a la farmacia.
+    const x = 2.35, z = 4.3, g = y(x, z), en = (o: number, t: number): P2 => [x + o, z - 0.09 * o + t];
+    m.con(MAT.madera, () => { for (const t of [-0.2, -0.05, 0.1]) prisma(m, ...en(0, t), 1, -0.09, 1.7, 0.12, g + 0.41, g + 0.45, '#8d7f6d'); for (const h of [0.58, 0.76]) prisma(m, ...en(0, 0.22 + (h - 0.58) * 0.4), 1, -0.09, 1.7, 0.035, g + h, g + h + 0.13, '#8d7f6d'); });
+    m.con(MAT.metal, () => { for (const o of [-0.65, 0.65]) { prisma(m, ...en(o, 0), 1, -0.09, 0.05, 0.5, g + 0.36, g + 0.41, FORJA); prisma(m, ...en(o, -0.18), 1, -0.09, 0.05, 0.05, g, g + 0.38, FORJA); prisma(m, ...en(o, 0.24), 1, -0.09, 0.05, 0.05, g, g + 0.9, FORJA); } });
+    segs.push([x - 0.85, z, x + 0.85, z - 0.09]);
+  }
+  registrarSuelo(d, { x0: -4.75, x1: 5.75, z0: -11.6, z1: 5.4, dentro: (x, z) => dentro(x, z, plana), y });
 }
 
 export function mallaPlaza(d: Datos, suelo: Suelo, m: Malla, segs: [number, number, number, number][]) {
   if (d.origen.lat !== 41.2551) return;
   const plana = ISLETA.flat(), y: Suelo = (x, z) => alturaTerreno(d, x, z) + ALTO;
   // Baldosa rosa con dos bandas de color arena: la del lado de la iglesia y la que cruza en diagonal.
-  const dist = (x: number, z: number, a: P2, b: P2) => Math.abs((b[0] - a[0]) * (a[1] - z) - (a[0] - x) * (b[1] - a[1])) / Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const color = (x: number, z: number) => (dist(x, z, [-12.3, -20.6], [-10.2, -5.2]) < 1.5 || dist(x, z, [-4.3, -17.5], [-10.4, -5.4]) < 0.85 ? '#b8a27e' : '#8d6156');
-  const P = 0.5;
-  m.con(MAT.piedra, () => {
-    for (let x = -13.5; x < -3; x += P) for (let z = -22; z < -4.5; z += P) {
-      const c = matiz(color(x + P / 2, z + P / 2), azar(x * 7 + z * 3), 0.05);
-      const poli = recorta([[x, z], [x + P, z], [x + P, z + P], [x, z + P]], ISLETA);
-      for (let k = 1; k + 1 < poli.length; k++) m.tri([poli[0][0], y(...poli[0]), poli[0][1]], [poli[k][0], y(...poli[k]), poli[k][1]], [poli[k + 1][0], y(...poli[k + 1]), poli[k + 1][1]], c, ARRIBA);
+  // Los bordes de las bandas son rectos: se recorta cada pieza en vez de elegir color por cuadros.
+  const banda = (a: P2, b: P2, w: number): P2[] => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * w, nz = ((b[0] - a[0]) / l) * w; return [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]]; };
+  const capas: [P2[] | null, string, number][] = [[null, '#a06a5d', 0], [banda([-12.4, -21.5], [-10.1, -4.4], 1.5), '#c3ad8a', 0.004], [banda([-4.0, -18.3], [-10.7, -4.8], 0.85), '#c3ad8a', 0.004]];
+  m.giro = 0.14;
+  m.con(MAT.baldosa, () => {
+    for (let x = -14; x < -3; x++) for (let z = -22; z < -4; z++) for (const [b, c, sube] of capas) {
+      let poli = recorta([[x, z], [x + 1, z], [x + 1, z + 1], [x, z + 1]], ISLETA);
+      if (b && poli.length > 2) poli = recorta(poli, b);
+      const v = poli.map(([px, pz]): V3 => [px, y(px, pz) + sube, pz]);
+      for (let k = 1; k + 1 < v.length; k++) m.tri(v[0], v[k], v[k + 1], c, ARRIBA);
     }
   });
+  acera(d, m, segs);
   // El resto de la plaza es hormigón gastado, a la misma altura que la calzada.
   const zonas = d.zonas.filter((q) => q.tipo === 'plaza' && q.p.some((v, k) => k % 2 === 0 && Math.hypot(v + 10, q.p[k + 1] + 10) < 25));
   m.con(MAT.hormigon, () => {
@@ -65,7 +107,17 @@ export function mallaPlaza(d: Datos, suelo: Suelo, m: Malla, segs: [number, numb
       const e: P2[] = [[x, z], [x + 1, z], [x + 1, z + 1], [x, z + 1]];
       if (!e.some(([a, b]) => zonas.some((q) => dentro(a, b, q.p))) || e.every(([a, b]) => dentro(a, b, plana))) continue;
       const v = e.map(([a, b]): V3 => [a, alturaTerreno(d, a, b) + (e.some(([i, j]) => dentro(i, j, plana)) ? 0.05 : 0.1), b]);
-      m.quad(v[0], v[1], v[2], v[3], matiz('#b9ae9b', azar(Math.floor(x / 4) * 7 + Math.floor(z / 4)), 0.035), ARRIBA);
+      m.quad(v[0], v[1], v[2], v[3], matiz('#ab9f8c', azar(Math.floor((x + 3.3) / 4.9) * 7 + Math.floor((z - 0.2) / 4.9)), 0.05), ARRIBA);
+    }
+  });
+  // Juntas de corte de las losas, medidas en Street View: cada 4,9 m, una pasa por x = -3,3 y otra por z = 0,2.
+  m.con(MAT.liso, () => {
+    const libre = (a: number, b: number) => zonas.some((q) => dentro(a, b, q.p)) && !dentro(a, b, plana) && !dentro(a, b, ACERA.flat());
+    for (let k = -6; k < 9; k++) for (let t = -38; t < 42; t += 0.5) for (const eje of [0, 1]) {
+      const f = eje ? 0.2 + k * 4.9 : -3.3 + k * 4.9, e = 0.006, q = (u: number, o: number): P2 => (eje ? [u, f + o] : [f + o, u]);
+      if (![0, 0.25, 0.5].every((u) => libre(...q(t + u, 0)))) continue;
+      const v = ([a, b]: P2): V3 => [a, alturaTerreno(d, a, b) + 0.106, b];
+      m.quad(v(q(t, -e)), v(q(t + 0.5, -e)), v(q(t + 0.5, e)), v(q(t, e)), '#5d564c', ARRIBA);
     }
   });
   const cx = -8.5, cz = -13;
@@ -104,6 +156,7 @@ export function mallaPlaza(d: Datos, suelo: Suelo, m: Malla, segs: [number, numb
     const [x, z] = [-13.2, 7.4], g = suelo(x, z);
     m.con(MAT.piedra, () => { prisma(m, x, z, 0.97, -0.24, 1.9, 0.45, g - 0.3, g + 0.17, '#a99b83'); prisma(m, x + 0.1, z + 0.42, 0.97, -0.24, 1.9, 0.45, g - 0.3, g + 0.34, '#a19379'); });
   }
+  m.giro = 0;
   registrarSuelo(d, { x0: -13, x1: -3.4, z0: -21.8, z1: -5, dentro: (x, z) => dentro(x, z, plana), y: (x, z) => y(x, z) });
 }
 /** Recorta un polígono con otro convexo (Sutherland-Hodgman). */

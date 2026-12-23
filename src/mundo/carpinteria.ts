@@ -5,7 +5,10 @@ import type { Pared } from './pared';
 
 /** Piezas con relieve de las fachadas. `mm` es la malla general (se ve siempre); `m`, la de detalles (solo de cerca). */
 export type Hueco = { a: number; b: number; y0: number; y1: number };
-const FORJA = '#1d1b1a', VIDRIO = '#20262b', BLANCO = '#e9e6de', CABLE = '#161616';
+/** Color de rejas y balcones de la casa que se está levantando: negro salvo que Street View diga otra cosa. */
+let FORJA = '#1d1b1a';
+export const pintarForja = (c = '#1d1b1a') => { FORJA = c; };
+const VIDRIO = '#20262b', BLANCO = '#e9e6de', CABLE = '#161616';
 type C = Color | string;
 const tono = (c: C, k: number) => (typeof c === 'string' ? new Color(c) : c.clone()).multiplyScalar(k);
 
@@ -119,10 +122,23 @@ export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c
   m.con(MAT.piedra, () => P.caja(m, a - 0.02, b + 0.02, y0 - 0.2, y0 + 0.02, -D, 0.05, '#a39c90'));
 }
 
+/** Cochera de la ficha: persiana enrollable de lamas o basculante de chapa con nervios verticales. */
+let COCHERA = '';
+export const elegirCochera = (v?: string) => { COCHERA = v ?? ''; };
+
 export function portonR(mm: Malla, m: Malla, P: Pared, h: Hueco, c: C, metal: boolean, pared: C, sem: number) {
   const D = 0.2, { a, b, y0, y1 } = h, w = b - a, osc = tono(c, 0.7);
   caja_(mm, P, h, D, pared, c, metal ? MAT.plastico : MAT.madera, '#8f8a80');
-  if (metal && azar(sem) < 0.6) {
+  if (COCHERA === 'basculante') {
+    const n = Math.round(w / 0.085);
+    m.con(MAT.metal, () => {
+      for (let i = 0; i < n; i++) P.caja(m, a + (w * i) / n + 0.006, a + (w * (i + 1)) / n - 0.006, y0 + 0.02, y1 - 0.14, -D + 0.004, -D + 0.022, c);
+      P.caja(m, a, b, y1 - 0.13, y1, -D + 0.004, -D + 0.03, osc);
+      P.caja(m, (a + b) / 2 - 0.05, (a + b) / 2 + 0.05, y0 + (y1 - y0) * 0.6, y0 + (y1 - y0) * 0.6 + 0.09, -D + 0.022, -D + 0.05, '#4a4038');
+    });
+    return;
+  }
+  if (COCHERA === 'persiana' || (metal && azar(sem) < 0.6)) {
     lamas(m, P, a + 0.03, b - 0.03, y0, y1, -D + 0.01, c, 0.09);
     m.con(MAT.metal, () => { for (const s of [a, b - 0.05]) P.caja(m, s, s + 0.05, y0, y1, -D, -D + 0.06, osc); });
     return;

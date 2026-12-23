@@ -1,12 +1,13 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { type BufferGeometry, Color, InstancedMesh, Matrix4, type MeshStandardMaterial, Quaternion, Vector3 } from 'three';
+import { type BufferGeometry, Color, type Group, InstancedMesh, Matrix4, type MeshStandardMaterial, Quaternion, Vector3 } from 'three';
 import { azar, caja, dentro, type Datos } from '../datos';
+import { TACTIL } from '../entrada';
 import { mata, materialFollaje } from './follaje';
 
 const FUERA = new Set(['cultivo', 'plaza', 'deporte', 'piscina', 'cementerio', 'aparcamiento', 'agua']);
 
-function puestos(d: Datos): number[][] {
+export function puestos(d: Datos): number[][] {
   const r = d.casco, oc = d.colorCasco;
   if (!oc) return [];
   const C = 2;
@@ -44,50 +45,42 @@ function puestos(d: Datos): number[][] {
   return out;
 }
 
-const TROZO_M = 60, LEJOS = 170;
+const TROZO_M = 40, LEJOS = TACTIL ? 45 : 85;
 
-export function Matas({ datos, suelo }: { datos: Datos; suelo: (x: number, z: number) => number }) {
-  const lista = useMemo(() => puestos(datos), [datos]);
+export function Matas({ lista }: { lista: Float32Array }) {
   const geo = useMemo(() => [mata(3), mata(1)], []);
   const mat = materialFollaje();
+  const grupo = useRef<Group>(null), t = useRef(1);
   const trozos = useMemo(() => {
-    const r = new Map<string, number[][]>();
-    for (const q of lista) {
-      const k = Math.floor(q[0] / TROZO_M) + ',' + Math.floor(q[1] / TROZO_M) + ',' + (q[2] && azar(q[0] * 5 + q[1]) < 0.45 ? 1 : 0), l = r.get(k);
-      if (l) l.push(q); else r.set(k, [q]);
+    const r = new Map<string, number[]>();
+    for (let k = 0; k < lista.length; k += 4) {
+      const x = lista[k], z = lista[k + 2], c = Math.floor(x / TROZO_M) + ',' + Math.floor(z / TROZO_M) + ',' + (lista[k + 3] && azar(x * 5 + z) < 0.45 ? 1 : 0), l = r.get(c);
+      if (l) l.push(k); else r.set(c, [k]);
     }
-    return [...r].map(([k, l]) => ({ l, g: k.endsWith('1') ? 1 : 0 }));
+    return [...r].map(([c, l]) => { const [i, j, g] = c.split(',').map(Number); return { l, g, x: (i + 0.5) * TROZO_M, z: (j + 0.5) * TROZO_M, im: null as InstancedMesh | null }; });
   }, [lista]);
-  const refs = useRef<(InstancedMesh | null)[]>([]);
-  useFrame(({ camera }) => {
-    trozos.forEach((_, i) => {
-      const im = refs.current[i];
-      if (!im?.boundingSphere) return;
-      const c = im.boundingSphere.center;
-      im.visible = Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < LEJOS + TROZO_M * 0.71;
-    });
+  useFrame(({ camera }, dt) => {
+    if ((t.current += dt) < 0.25) return;
+    t.current = 0;
+    let nuevos = 0;
+    for (const q of trozos) {
+      const d = Math.hypot(q.x - camera.position.x, q.z - camera.position.z), si = d < LEJOS + TROZO_M * 0.71 && camera.position.y < 60;
+      if (si && !q.im && nuevos < 6) { q.im = levanta(lista, q.l, geo[q.g], mat); grupo.current?.add(q.im); nuevos++; }
+      if (q.im) q.im.visible = si;
+    }
   });
-  return <>{trozos.map((t, i) => <Trozo key={i} lista={t.l} geo={geo[t.g]} mat={mat} suelo={suelo} ref_={(m) => { refs.current[i] = m; }} />)}</>;
+  return <group ref={grupo} />;
 }
 
-function Trozo({ lista, geo, mat, suelo, ref_ }: { lista: number[][]; geo: BufferGeometry; mat: MeshStandardMaterial; suelo: (x: number, z: number) => number; ref_: (m: InstancedMesh | null) => void }) {
-  const ref = useRef<InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const im = ref.current;
-    if (!im) return;
-    const mt = new Matrix4(), q = new Quaternion(), eje = new Vector3(0, 1, 0), c = new Color();
-    const tonos = ['#7d8a4a', '#6f7d44', '#8e8f5a', '#9a9468', '#6a7a3e'].map((h) => new Color(h));
-    lista.forEach(([x, z, v], i) => {
-      const t = azar(x * 17 + z * 3), r = (v ? 0.45 : 0.3) + t * 0.45;
-      q.setFromAxisAngle(eje, t * 6.28);
-      mt.compose(new Vector3(x, suelo(x, z) - 0.04, z), q, new Vector3(r, r * (0.55 + t * 0.3), r * (0.8 + t * 0.4)));
-      im.setMatrixAt(i, mt);
-      im.setColorAt(i, c.copy(tonos[Math.floor(azar(x + z * 11) * tonos.length)]).multiplyScalar(0.9 + t * 0.2));
-    });
-    im.instanceMatrix.needsUpdate = true;
-    if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    im.computeBoundingSphere();
-    ref_(im);
-  }, [lista, suelo]);
-  return <instancedMesh name="matas" ref={ref} args={[geo, mat, lista.length]} receiveShadow />;
+const TONOS = ['#7d8a4a', '#6f7d44', '#8e8f5a', '#9a9468', '#6a7a3e'].map((h) => new Color(h));
+function levanta(v: Float32Array, l: number[], geo: BufferGeometry, mat: MeshStandardMaterial) {
+  const im = new InstancedMesh(geo, mat, l.length), mt = new Matrix4(), q = new Quaternion(), eje = new Vector3(0, 1, 0), c = new Color();
+  l.forEach((k, i) => {
+    const x = v[k], z = v[k + 2], t = azar(x * 17 + z * 3), r = (v[k + 3] ? 0.45 : 0.3) + t * 0.45;
+    q.setFromAxisAngle(eje, t * 6.28);
+    im.setMatrixAt(i, mt.compose(new Vector3(x, v[k + 1] - 0.04, z), q, new Vector3(r, r * (0.55 + t * 0.3), r * (0.8 + t * 0.4))));
+    im.setColorAt(i, c.copy(TONOS[Math.floor(azar(x + z * 11) * TONOS.length)]).multiplyScalar(0.9 + t * 0.2));
+  });
+  im.name = 'matas'; im.receiveShadow = true; im.computeBoundingSphere();
+  return im;
 }

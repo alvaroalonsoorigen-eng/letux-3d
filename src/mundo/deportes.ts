@@ -4,7 +4,7 @@ import { Color } from 'three';
 import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
-import { losa, poste, prisma, type Suelo } from './piezas';
+import { hojas, losa, poste, prisma, type Suelo } from './piezas';
 
 type Segmento = [number, number, number, number];
 type P2 = [number, number];
@@ -87,10 +87,10 @@ function fronton(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
   seg(p(0, 0.15), p(FONDO, 0.15)); seg(p(FONDO, 0), p(FONDO, ANCHO)); seg(p(FONDO + 0.35, 0), p(FONDO + 0.35, ANCHO)); seg(p(FONDO, ANCHO), p(FONDO - 3.2, ANCHO)); seg(p(2.4, ANCHO + 1.25), p(14.4, ANCHO + 1.25));
 }
 
-function vaso(m: Malla, r: P2[], y: number, segs: Segmento[], calles: number) {
+function vaso(m: Malla, r: P2[], y: number, segs: Segmento[], calles: number, ancho = 0.5) {
   const c: P2 = [r.reduce((a, q) => a + q[0] / 4, 0), r.reduce((a, q) => a + q[1] / 4, 0)];
   const crece = (k: number): P2[] => r.map(([x, z]) => { const l = Math.hypot(x - c[0], z - c[1]); return [x + ((x - c[0]) / l) * k, z + ((z - c[1]) / l) * k]; });
-  const f = crece(0.5), q3 = (q: P2, yy: number): V3 => [q[0], yy, q[1]];
+  const f = crece(ancho), q3 = (q: P2, yy: number): V3 => [q[0], yy, q[1]];
   for (let k = 0; k < 4; k++) {
     const j = (k + 1) % 4;
     m.con(MAT.piedra, () => m.quad(q3(r[k], y + 0.05), q3(r[j], y + 0.05), q3(f[j], y + 0.05), q3(f[k], y + 0.05), '#efece2', ARRIBA));
@@ -102,13 +102,13 @@ function vaso(m: Malla, r: P2[], y: number, segs: Segmento[], calles: number) {
     const x0 = r[0][0] + (r[3][0] - r[0][0]) * a, z0 = r[0][1] + (r[3][1] - r[0][1]) * a, x1 = r[1][0] + (r[2][0] - r[1][0]) * a, z1 = r[1][1] + (r[2][1] - r[1][1]) * a;
     return [x0 + (x1 - x0) * b, yy, z0 + (z1 - z0) * b];
   };
-  m.con(MAT.vidrio, () => { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) m.quad(en(i / 6, j / 4, y - 0.08), en((i + 1) / 6, j / 4, y - 0.08), en((i + 1) / 6, (j + 1) / 4, y - 0.08), en(i / 6, (j + 1) / 4, y - 0.08), matiz('#5cb8d8', azar(i * 5 + j), 0.04), ARRIBA); });
-  for (let k = 1; k <= calles; k++) { const b = k / (calles + 1); m.quad(en(0.06, b - 0.012, y - 0.074), en(0.94, b - 0.012, y - 0.074), en(0.94, b + 0.012, y - 0.074), en(0.06, b + 0.012, y - 0.074), '#3f8fb0', ARRIBA); }
+  m.con(MAT.agua, () => { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) m.quad(en(i / 6, j / 4, y - 0.08), en((i + 1) / 6, j / 4, y - 0.08), en((i + 1) / 6, (j + 1) / 4, y - 0.08), en(i / 6, (j + 1) / 4, y - 0.08), '#58c4da', ARRIBA); });
+  for (let k = 1; k <= calles; k++) { const b = k / (calles + 1); m.con(MAT.agua, () => m.quad(en(0.07, b - 0.014, y - 0.074), en(0.93, b - 0.014, y - 0.074), en(0.93, b + 0.014, y - 0.074), en(0.07, b + 0.014, y - 0.074), '#22688f', ARRIBA)); }
 }
 
-function sombrilla(m: Malla, x: number, z: number, y: number, seg: Segmento[]) {
+function sombrilla(m: Malla, x: number, z: number, y: number, seg: Segmento[], color = '#f0eee6') {
   m.con(MAT.metal, () => poste(m, x, z, y, y + 2.35, 0.05, '#e6e6e0'));
-  m.con(MAT.tela, () => { for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, b = a + Math.PI / 4, q = (t: number): V3 => [x + Math.cos(t) * 1.25, y + 2.0, z + Math.sin(t) * 1.25]; m.tri(q(a), q(b), [x, y + 2.45, z], '#f0eee6', ARRIBA); } });
+  m.con(MAT.tela, () => { for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, b = a + Math.PI / 4, q = (t: number): V3 => [x + Math.cos(t) * 1.25, y + 2.0, z + Math.sin(t) * 1.25]; m.tri(q(a), q(b), [x, y + 2.45, z], color, ARRIBA); } });
   m.con(MAT.plastico, () => { prisma(m, x, z, 1, 0, 0.9, 0.9, y + 0.68, y + 0.72, '#eeeeea'); poste(m, x, z, y, y + 0.7, 0.09, '#dcdcd6'); });
   seg.push([x - 0.4, z, x + 0.4, z], [x, z - 0.4, x, z + 0.4]);
 }
@@ -124,20 +124,22 @@ function piscinas(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
     const y = Math.max(...[...t, ...r].map(([x, z]) => suelo(x, z)), suelo((t[0][0] + t[2][0]) / 2, (t[0][1] + t[2][1]) / 2)) + 0.14;
     const en = (a: number, b: number): P2 => { const x0 = t[0][0] + (t[1][0] - t[0][0]) * a, z0 = t[0][1] + (t[1][1] - t[0][1]) * a, x1 = t[3][0] + (t[2][0] - t[3][0]) * a, z1 = t[3][1] + (t[2][1] - t[3][1]) * a; return [x0 + (x1 - x0) * b, z0 + (z1 - z0) * b]; };
     const rp = r.flat(), nA = Math.round(Math.hypot(t[1][0] - t[0][0], t[1][1] - t[0][1]) / 0.8), nB = Math.round(Math.hypot(t[3][0] - t[0][0], t[3][1] - t[0][1]) / 0.8);
-    m.con(MAT.piedra, () => {
+    m.giro = 0.13;
+    m.con(MAT.losa, () => {
       for (let i = 0; i < nA; i++) for (let j = 0; j < nB; j++) {
         const q = [en(i / nA, j / nB), en((i + 1) / nA, j / nB), en((i + 1) / nA, (j + 1) / nB), en(i / nA, (j + 1) / nB)];
         if (q.every(([x, z]) => dentro(x, z, rp))) continue;
         // Bajo el borde del vaso la baldosa queda por debajo del agua.
         const h = q.some(([x, z]) => dentro(x, z, rp)) ? y - 0.12 : y, v3 = q.map(([x, z]): V3 => [x, h, z]);
-        m.quad(v3[0], v3[1], v3[2], v3[3], matiz((i + j) % 2 ? '#c99b7c' : '#d3ae8f', azar(i * 31 + j), 0.05), ARRIBA);
+        m.quad(v3[0], v3[1], v3[2], v3[3], '#cba68d', ARRIBA);
       }
       for (let k = 0; k < 4; k++) { const a = t[k], b = t[(k + 1) % 4]; m.quad([a[0], y, a[1]], [b[0], y, b[1]], [b[0], suelo(...b) - 0.4, b[1]], [a[0], suelo(...a) - 0.4, a[1]], '#b9ab98', [(a[0] + b[0] - t[0][0] - t[2][0]) / 2, 0, (a[1] + b[1] - t[0][1] - t[2][1]) / 2]); }
     });
-    vaso(m, r, y, segs, n);
+    m.giro = 0;
+    vaso(m, r, y, segs, n, n ? 0.45 : 1);
     const tp = t.flat();
     registrarSuelo(d, { x0: Math.min(...t.map((q) => q[0])), x1: Math.max(...t.map((q) => q[0])), z0: Math.min(...t.map((q) => q[1])), z1: Math.max(...t.map((q) => q[1])), dentro: (x, z) => dentro(x, z, tp), y: () => y });
-    // Escalerilla de acero en el lado corto y ducha con su lavapiés en la esquina.
+    // Escalerilla de acero en el lado corto (posición orientativa: desde el aire no se distingue).
     m.con(MAT.metal, () => {
       const [a, b] = [r[0], r[1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
       const cx = (r[0][0] + r[2][0]) / 2 - mx, cz = (r[0][1] + r[2][1]) / 2 - mz, l = Math.hypot(cx, cz), ix = cx / l, iz = cz / l;
@@ -147,12 +149,77 @@ function piscinas(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
         prisma(m, x - ix * 0.12, z - iz * 0.12, ix, iz, 0.52, 0.045, y + 0.83, y + 0.875, '#d3d8da');
       }
     });
-    const [dx, dz] = en(0.04, 0.08);
-    m.con(MAT.piedra, () => prisma(m, dx, dz, 1, 0, 1.1, 1.1, y, y + 0.03, '#e2ddd0'));
-    m.con(MAT.metal, () => { poste(m, dx, dz, y, y + 2.2, 0.06, '#cfd4d6'); prisma(m, dx + 0.15, dz, 1, 0, 0.36, 0.05, y + 2.16, y + 2.2, '#cfd4d6'); });
-    segs.push([dx - 0.1, dz, dx + 0.1, dz], [dx, dz - 0.1, dx, dz + 0.1]);
   }
-  for (const [x, z] of [[266, -391], [272, -392.5], [278, -393.5], [290, -379], [289, -375.5]] as P2[]) sombrilla(m, x, z, suelo(x, z), segs);
+  // Plataformas de ducha con su lavapiés, tal como se ven en la foto aérea del IGN.
+  for (const [x, z] of [[271, -386.4], [273.4, -368.9], [283.8, -390.3]] as P2[]) {
+    const g = suelo(x, z) + 0.12;
+    m.con(MAT.hormigon, () => prisma(m, x, z, 0.99, -0.13, 2.4, 2.2, g - 0.5, g, '#d6cfc0'));
+    m.con(MAT.piedra, () => prisma(m, x, z, 0.99, -0.13, 1.5, 1.4, g, g + 0.02, '#8fc3d2'));
+    m.con(MAT.metal, () => { poste(m, x, z, g, g + 2.2, 0.06, '#cfd4d6'); for (const o of [-0.16, 0.16]) prisma(m, x + o, z, 1, 0, 0.3, 0.05, g + 2.14, g + 2.19, '#cfd4d6'); });
+    segs.push([x - 0.1, z, x + 0.1, z], [x, z - 0.1, x, z + 0.1]);
+  }
+  for (const [x, z, c] of [[270.8, -393.9, '#f0eee6'], [284.5, -402.4, '#f0eee6'], [291.9, -402.1, '#c8653d'], [252.3, -369.6, '#f0eee6'], [261.4, -366.2, '#c8653d'], [264.6, -366.7, '#f0eee6'], [299.4, -371, '#f0eee6'], [302.3, -370.8, '#f0eee6']] as [number, number, string][]) sombrilla(m, x, z, suelo(x, z), segs, c);
+  recinto(suelo, m, segs);
+}
+
+/** Seto recortado, verjas, pista, farolas y placas del recinto: foto aérea del IGN y Street View desde la A-1506. */
+function recinto(suelo: Suelo, m: Malla, segs: Segmento[]) {
+  const tramo = (a: P2, b: P2, paso: number, f: (x: number, z: number, ux: number, uz: number, l: number, i: number) => void) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / paso)), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+    for (let i = 0; i < n; i++) f(a[0] + ux * L * (i + 0.5) / n, a[1] + uz * L * (i + 0.5) / n, ux, uz, L / n, i);
+    segs.push([...a, ...b]);
+  };
+  // Seto de ciprés recortado, de unos 2,2 m, con la puerta blanca y la lona verde que se ven desde la carretera.
+  const SETO: P2[] = [[241.5, -373.5], [245, -369], [248.7, -365.6], [254.4, -362], [268, -361.8], [282.3, -363.3], [296, -364.7]];
+  const cubo = (x: number, z: number, ux: number, uz: number, l: number, i: number) => {
+    const g = suelo(x, z);
+    if (Math.abs(x - 275.4) < 0.5) {
+      m.con(MAT.metal, () => { for (let k = 0; k < 8; k++) prisma(m, x - 0.45 + k * 0.128, z, ux, uz, 0.03, 0.03, g + 0.5, g + 1.9, '#e9e9e4'); for (const h of [0.5, 1.87]) prisma(m, x, z, ux, uz, 0.95, 0.04, g + h, g + h + 0.05, '#e9e9e4'); });
+      m.con(MAT.hoja, () => prisma(m, x, z - 0.3, ux, uz, l + 0.02, 0.4, g, g + 2.1, '#3f4427')); return;
+    }
+    if (x > 280.4 && x < 282.8) { m.con(MAT.tela, () => prisma(m, x, z, ux, uz, l + 0.02, 0.05, g + 0.05, g + 2.05, '#2f5a45')); return; }
+    m.con(MAT.hoja, () => {
+      const nx = -uz, nz = ux, W = 0.5, NV = 7;
+      // Cara ondulada y con ramillas sueltas: un seto recortado, no una caja.
+      const v = (u: number, h: number, lado: number): V3 => { const k = (azar(Math.round((x + ux * u) * 8) * 3.1 + Math.round(h * 9) * 7.7 + lado + Math.round((z + uz * u) * 8)) - 0.5) * 0.13; return [x + ux * u + nx * lado * (W + k), g + h, z + uz * u + nz * lado * (W + k)]; };
+      const TON = ['#3f4a28', '#525c33', '#485530', '#636338', '#39431f'];
+      for (const lado of [-1, 1]) for (let q = 0; q < 2; q++) for (let k = 0; k < NV; k++) {
+        const u0 = -l / 2 + (q * l) / 2, u1 = u0 + l / 2, h0 = (k / NV) * 2.2 - 0.1, h1 = ((k + 1) / NV) * 2.2 - 0.1;
+        m.quad(v(u0, h0, lado), v(u1, h0, lado), v(u1, h1, lado), v(u0, h1, lado), '#363f22', [nx * lado, 0.15, nz * lado]);
+      }
+      for (const lado of [-1, 1]) hojas(m, Math.round(l * 230), i * 91.7 + lado * 5 + x, 0.13, TON, (a, b) => { const c = (a - 0.5) * l; return { p: [x + ux * c + nx * lado * W, g + b * 2.12, z + uz * c + nz * lado * W], n: [nx * lado, 0, nz * lado] }; });
+      hojas(m, Math.round(l * 90), i * 57.3 + x, 0.12, TON, (a, b) => { const c = (a - 0.5) * l, e = (b - 0.5) * 0.98; return { p: [x + ux * c + nx * e, g + 2.1, z + uz * c + nz * e], n: [0, 1, 0] }; });
+      prisma(m, x, z, ux, uz, l + 0.02, 0.98, g + 2.0, g + 2.12, '#48522d');
+    });
+  };
+  for (let k = 0; k + 1 < SETO.length; k++) tramo(SETO[k], SETO[k + 1], 0.8, cubo);
+  // Verja blanca entre el seto y el bar.
+  tramo([296.2, -364.9], [295.6, -371.5], 0.14, (x, z, ux, uz, l, i) => { const g = suelo(x, z); m.con(MAT.metal, () => { prisma(m, x, z, ux, uz, i % 14 === 0 ? 0.07 : 0.025, i % 14 === 0 ? 0.07 : 0.025, g, g + 2, '#eceae4'); for (const h of [0.15, 1.85]) prisma(m, x, z, ux, uz, l + 0.01, 0.035, g + h, g + h + 0.04, '#eceae4'); }); });
+  // Balaustrada color crema delante del hotel, con el paso abierto a la derecha.
+  for (const [a, b] of [[[320.4, -372.6], [338.2, -374.9]], [[342.3, -375.4], [366.5, -378.6]]] as [P2, P2][]) tramo(a, b, 0.28, (x, z, ux, uz, l, i) => {
+    const g = suelo(x, z), C = '#d9ccb0';
+    m.con(MAT.enfoscado, () => { prisma(m, x, z, ux, uz, l + 0.01, 0.26, g - 0.3, g + 0.35, C); prisma(m, x, z, ux, uz, l + 0.01, 0.24, g + 0.84, g + 0.95, C); if (i % 9 === 0) prisma(m, x, z, ux, uz, 0.3, 0.3, g + 0.35, g + 1.0, C); else { poste(m, x, z, g + 0.35, g + 0.84, 0.1, C); poste(m, x, z, g + 0.45, g + 0.65, 0.15, C); } });
+  });
+  // Pista roja con sus líneas, porterías y cerramiento de malla.
+  const P: P2[] = [[339.1, -420.6], [360.1, -422.8], [366.9, -382.8], [345.9, -379.3]];
+  const en = (a: number, b: number): P2 => { const x0 = P[0][0] + (P[1][0] - P[0][0]) * a, z0 = P[0][1] + (P[1][1] - P[0][1]) * a, x1 = P[3][0] + (P[2][0] - P[3][0]) * a, z1 = P[3][1] + (P[2][1] - P[3][1]) * a; return [x0 + (x1 - x0) * b, z0 + (z1 - z0) * b]; };
+  const v = (a: number, b: number, h: number): V3 => { const [x, z] = en(a, b); return [x, suelo(x, z) + h, z]; };
+  m.con(MAT.hormigon, () => { for (let i = 0; i < 10; i++) for (let j = 0; j < 20; j++) m.quad(v(i / 10, j / 20, 0.14), v((i + 1) / 10, j / 20, 0.14), v((i + 1) / 10, (j + 1) / 20, 0.14), v(i / 10, (j + 1) / 20, 0.14), '#b8605f', ARRIBA); });
+  const raya = (a0: number, b0: number, a1: number, b1: number) => { const n = 14, w = 0.05, ea = Math.abs(a1 - a0) > 0.001; for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, A = (t: number, o: number) => v(a0 + (a1 - a0) * t + (ea ? 0 : (o * w) / 21), b0 + (b1 - b0) * t + (ea ? (o * w) / 40 : 0), 0.15); m.quad(A(t0, -1), A(t1, -1), A(t1, 1), A(t0, 1), '#e8dcd8', ARRIBA); } };
+  const caja = (a0: number, b0: number, a1: number, b1: number) => { raya(a0, b0, a1, b0); raya(a0, b1, a1, b1); raya(a0, b0, a0, b1); raya(a1, b0, a1, b1); };
+  caja(0.14, 0.14, 0.83, 0.8); caja(0.24, 0.2, 0.76, 0.76); raya(0.31, 0.2, 0.31, 0.76); raya(0.69, 0.2, 0.69, 0.76); raya(0.31, 0.34, 0.69, 0.34); raya(0.31, 0.62, 0.69, 0.62); raya(0.5, 0.34, 0.5, 0.62); raya(0.24, 0.48, 0.76, 0.48);
+  m.con(MAT.metal, () => {
+    for (const b of [0.025, 0.965]) { const [x0, z0] = en(0.43, b), [x1, z1] = en(0.57, b), g = suelo(x0, z0) + 0.14, l = Math.hypot(x1 - x0, z1 - z0); poste(m, x0, z0, g, g + 2, 0.08, '#e6e4de'); poste(m, x1, z1, g, g + 2, 0.08, '#e6e4de'); prisma(m, (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / l, (z1 - z0) / l, l + 0.08, 0.08, g + 1.95, g + 2.03, '#e6e4de'); }
+  });
+  for (const [a, b] of [[[0, 0], [1, 0]], [[1, 0], [1, 1]], [[1, 1], [0.35, 1]]] as [P2, P2][]) { const w = pared(en(...a), en(...b), en(0.5, 0.5)); red(m, w, (q) => { const [x, , z] = w.en(q, 0, 0); return suelo(x, z) + 0.1; }, 2.6, 0, 0.5); segs.push([...en(...a), ...en(...b)]); }
+  // Farolas de brazo de la vía de servicio.
+  for (const [x, z] of [[258, -360.2], [272, -360.2], [284.8, -361.6], [301.2, -363.6], [310.4, -365]] as P2[]) {
+    const g = suelo(x, z);
+    m.con(MAT.metal, () => { poste(m, x, z, g, g + 5.2, 0.11, '#8c9296'); prisma(m, x, z + 0.4, 0, 1, 0.9, 0.06, g + 5.15, g + 5.21, '#8c9296'); prisma(m, x, z + 0.95, 0, 1, 0.5, 0.2, g + 5.12, g + 5.2, '#4a4e52'); });
+    segs.push([x - 0.1, z, x + 0.1, z], [x, z - 0.1, x, z + 0.1]);
+  }
+  // Dos bancos de madera junto a la pared del bar.
+  for (const [x, z] of [[314.2, -373.1], [318.4, -373.6]] as P2[]) { const g = suelo(x, z); m.con(MAT.madera, () => { prisma(m, x, z, 0.99, -0.1, 1.7, 0.4, g + 0.42, g + 0.47, '#5f4231'); prisma(m, x, z - 0.2, 0.99, -0.1, 1.7, 0.05, g + 0.6, g + 0.85, '#5f4231'); }); m.con(MAT.metal, () => { for (const o of [-0.6, 0.6]) prisma(m, x + o, z, 0.99, -0.1, 0.05, 0.4, g, g + 0.42, '#2c2b2a'); }); }
 }
 
 /** Lo que falta en la trasera de la casa 17, en la calle Huerta: dintel de tronco, cubos en el ventanuco y canalón. */

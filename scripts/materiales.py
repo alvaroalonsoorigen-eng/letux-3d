@@ -25,17 +25,20 @@ def baja(url, a):
 
 def api(k): return json.loads(urllib.request.urlopen(urllib.request.Request('https://api.polyhaven.com/files/' + k, headers=H), timeout=60).read())
 
-def capa(ik):
+# Capas que también se guardan a 2048 (2K) para Santiago Mínguez y la plaza.
+FINAS = {0, 2, 3, 8}
+
+def capa(ik, res='1k', tallas=(1024, 512)):
     i, k = ik
     f = None
     r = {}
     for n, claves in (('c', ('Diffuse', 'diffuse')), ('n', ('nor_gl',)), ('r', ('Rough', 'rough')), ('a', ('AO', 'ao'))):
-        a = os.path.join(CRUDO, f'{k}_{n}.jpg')
+        a = os.path.join(CRUDO, f'{k}_{n}.jpg' if res == '1k' else f'{k}_{n}_{res}.jpg')
         if not os.path.exists(a):
             f = f or api(k)
             c = next((q for q in claves if q in f), None)
             if not c: r[n] = None; continue
-            baja(f[c]['1k']['jpg']['url'], a)
+            baja(f[c][res]['jpg']['url'], a)
         r[n] = Image.open(a).convert('RGB')
     col = r['c']
     chico = col.resize((64, 64), Image.BOX).getdata()
@@ -54,7 +57,7 @@ def capa(ik):
         grano = ImageChops.multiply(grano, Image.merge('RGB', (s, s, s)))
     nx, ny, _ = r['n'].split()
     rel = Image.merge('RGB', (nx, ny, r['r'].split()[0] if r['r'] else Image.new('L', nx.size, 230)))
-    for t in (1024, 512):
+    for t in tallas:
         os.makedirs(f'{SALIDA}/{t}', exist_ok=True)
         grano.resize((t, t), Image.LANCZOS).save(f'{SALIDA}/{t}/c{i}.webp', quality=74, method=6)
         rel.resize((t, t), Image.LANCZOS).save(f'{SALIDA}/{t}/n{i}.webp', quality=80, method=6)
@@ -71,5 +74,7 @@ def cielo():
 if __name__ == '__main__':
     os.makedirs(CRUDO, exist_ok=True)
     with ThreadPoolExecutor(5) as ex:
-        for r in ex.map(capa, enumerate(CAPAS)): print(r)
-    print(cielo())
+        if '--2k' not in sys.argv:
+            for r in ex.map(capa, enumerate(CAPAS)): print(r)
+        for r in ex.map(lambda q: capa(q, '2k', (2048,)), [q for q in enumerate(CAPAS) if q[0] in FINAS]): print('2k', r)
+    if '--2k' not in sys.argv: print(cielo())

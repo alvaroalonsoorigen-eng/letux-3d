@@ -138,7 +138,7 @@ export function Jugador({ datos, paredes, libre, sol }: {
 
     const l = sol.current;
     if (l) {
-      const gx = Math.round(p.x / 4) * 4, gz = Math.round(p.z / 4) * 4, gy = Math.round(p.y);
+      const gx = Math.round(p.x / 8) * 8, gz = Math.round(p.z / 8) * 8, gy = Math.round(p.y / 5) * 5;
       l.position.set(gx + 122, gy + 172, gz + 87); // el mismo sitio en el que está el sol en la foto del cielo
       l.target.position.set(gx, gy, gz);
       l.target.updateMatrixWorld();

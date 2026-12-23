@@ -1,5 +1,4 @@
 import { FAROLAS } from './mobiliario';
-import { Color } from 'three';
 import { azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
@@ -43,8 +42,10 @@ type Acera = { ancho: number; alto: number; color: string; mat: number; firme: n
 /** Tipo de acera de cada calle, comprobado en Street View. Sin entrada: sin acera. */
 export function aceraDe(c: Calle | null): Acera | null {
   const n = c?.nombre ?? '';
-  const ras = (firme: number): Acera => ({ ancho: 0.72, alto: 0.012, color: '#a88d80', mat: MAT.adoquin, firme });
+  const ras = (firme: number): Acera => ({ ancho: 0.95, alto: 0.012, color: '#b39a8c', mat: MAT.adoquin, firme });
   if (/Mínguez|La Muela|Frontón|Carretería|Eras/.test(n)) return ras(0.13);
+  // Calle Huerta: franja de hormigón liso a ras, más clara que las losas del centro, sin ladrillo ni bordillo.
+  if (/Huerta/.test(n)) return { ancho: 0.95, alto: 0.012, color: '#b3a692', mat: MAT.hormigon, firme: 0.13 };
   if (/Fueros de Arag/.test(n)) return { ancho: 0.95, alto: 0.07, color: '#a88478', mat: MAT.adoquin, firme: 0.16 };
   if (/Constituci/.test(n)) return { ancho: 0.7, alto: 0.09, color: '#b08d80', mat: MAT.adoquin, firme: 0.16 };
   if (/Gregorio Artal|Calle Carretera/.test(n)) return { ancho: 1.9, alto: 0.12, color: '#bdb4a4', mat: MAT.hormigon, firme: 0.15 };
@@ -116,7 +117,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     const ac = aceraDe(w.calle);
     if (!ac) continue;
     const P = w.p, n = Math.max(1, Math.round(P.L / 2.4)), { ancho, alto, color } = ac;
-    m.mat = ac.mat;
+    m.mat = ac.mat; m.giro = Math.atan2(P.uz, P.ux);
     for (let k = 0; k < n; k++) {
       const s0 = (k * P.L) / n, s1 = ((k + 1) * P.L) / n;
       const y = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return suelo(x, z) + ac.firme + alto; };
@@ -174,29 +175,8 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     }
   }
 
-  const recinto = d.zonas.find((z) => z.nombre === 'Piscina Municipal');
-  if (recinto) seto(m, pares(recinto.p), suelo, enCasa, segmentos, d.calles);
   mallaDeportes(d, suelo, m, segmentos);
   mallaPlaza(d, suelo, m, segmentos);
 
   return { malla: m, segmentos, cables };
-}
-
-function seto(m: Malla, r: [number, number][], suelo: (x: number, z: number) => number, enCasa: (x: number, z: number) => boolean, segs: Segmento[], _calles: Calle[]) {
-  const alto = 2.3, g = 0.35;
-  for (let i = 0; i < r.length; i++) {
-    const [ax, az] = r[i], [bx, bz] = r[(i + 1) % r.length], L = Math.hypot(bx - ax, bz - az);
-    if (L < 0.5) continue;
-    const P = new Pared(ax, az, (bx - ax) / L, (bz - az) / L, L);
-    const n = Math.ceil(L / 1.5);
-    for (let k = 0; k < n; k++) {
-      const s0 = (k * L) / n, s1 = ((k + 1) * L) / n, [mx, , mz] = P.en((s0 + s1) / 2, 0, 0);
-      if (enCasa(mx, mz)) continue;
-      const y = suelo(mx, mz), h = alto + (azar(mx * 3 + mz) - 0.5) * 0.3;
-      const verde = matiz('#47612f', azar(mx + mz * 7), 0.05, new Color());
-      m.con(MAT.hoja, () => P.caja(m, s0, s1, y - 0.2, y + h, -g, g, verde));
-      const [x0, , z0] = P.en(s0, 0, 0), [x1, , z1] = P.en(s1, 0, 0);
-      segs.push([x0, z0, x1, z1]);
-    }
-  }
 }

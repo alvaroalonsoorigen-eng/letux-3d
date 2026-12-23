@@ -30,6 +30,28 @@ export function losa(m: Malla, suelo: Suelo, cx: number, cz: number, ux: number,
   for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) m.quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), color(i, j), ARRIBA);
 }
 
+/** Hojas sueltas cruzadas sobre un volumen: dan silueta de planta donde antes se veía una bola. */
+export function hojas(m: Malla, n: number, sem: number, tam: number, tonos: string[], en: (a: number, b: number) => { p: V3; n: V3 }) {
+  for (let i = 0; i < n; i++) {
+    const r = (k: number) => azar(sem + i * 7.13 + k * 3.7), { p, n: nn } = en(r(1), r(2)), g = r(3) * 6.283, t = tam * (0.6 + r(4) * 0.8);
+    // Base tangente a la superficie, algo levantada.
+    const h = Math.hypot(nn[0], nn[2]) || 1, u: V3 = [-nn[2] / h, 0, nn[0] / h], v: V3 = [nn[1] * u[2] - nn[2] * u[1], nn[2] * u[0] - nn[0] * u[2], nn[0] * u[1] - nn[1] * u[0]];
+    const c = Math.cos(g), s = Math.sin(g), l = 0.35 + r(5) * 0.5;
+    const A = [0, 1, 2].map((k) => (u[k] * c + v[k] * s) * t + nn[k] * t * l) as V3, B = [0, 1, 2].map((k) => (v[k] * c - u[k] * s) * t * 0.36) as V3;
+    const q = (a: number, b: number): V3 => [p[0] + A[0] * a + B[0] * b, p[1] + A[1] * a + B[1] * b, p[2] + A[2] * a + B[2] * b];
+    m.quad(q(0, 0), q(0.5, 1), q(1, 0), q(0.5, -1), matiz(tonos[Math.floor(r(6) * tonos.length)], r(7), 0.14), nn);
+  }
+}
+
+/** Arbusto redondo: corazón oscuro y una capa de hojas. */
+export function arbusto(m: Malla, x: number, y: number, z: number, r: number, tonos: string[], densidad = 1) {
+  bola(m, x, y, z, r * 0.86, tonos[0]);
+  hojas(m, Math.round(260 * r * r * 4 * densidad), x * 13.1 + z * 7.7 + y, 0.11, tonos, (a, b) => {
+    const t = a * 6.283, s = b * 1.8 - 0.8, k = Math.sqrt(Math.max(0, 1 - s * s)), n: V3 = [Math.cos(t) * k, s, Math.sin(t) * k];
+    return { p: [x + n[0] * r * 0.84, y + n[1] * r * 0.84, z + n[2] * r * 0.84], n };
+  });
+}
+
 export function bola(m: Malla, x: number, y: number, z: number, r: number, c: string) {
   const n = 6, k = 4;
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) {

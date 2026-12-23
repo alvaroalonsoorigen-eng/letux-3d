@@ -1,6 +1,8 @@
 import { DataArrayTexture, DoubleSide, LinearMipmapLinearFilter, MeshStandardMaterial, RGBAFormat, RepeatWrapping, SRGBColorSpace, Texture, UnsignedByteType, Vector4, type WebGLRenderer } from 'three';
 
 import ORTO from './orto.json';
+import { TACTIL } from '../entrada';
+import Apila from './apila.worker?worker&inline';
 
 /** Capas fotográficas de Poly Haven (CC0), en el mismo orden que scripts/materiales.py. */
 const CAPAS = 14;
@@ -8,7 +10,10 @@ const CAPAS = 14;
 export type Materiales = { grano: DataArrayTexture; relieve: DataArrayTexture; cielo: Texture; orto: Texture; lejos: Texture };
 
 const GLSL_V = `
-attribute vec4 aspecto;
+// Formato compacto de scripts/cocer.mjs: tipo de material, giro del suelo y, en los muros, sus metros a lo largo y a lo alto.
+attribute float tipo;
+attribute float giro;
+attribute vec4 muro;
 varying vec4 vAsp;
 varying vec3 vMun;
 varying vec3 vNor;
@@ -25,16 +30,39 @@ uniform sampler2D tOrto;
 uniform vec4 uOrto;
 uniform sampler2D tLejos;
 uniform vec4 uLejos;
+uniform sampler2DArray tGrano2;
+uniform sampler2DArray tRelieve2;
+uniform float u2k;
+// Capas que tienen versión de alta definición: revoco, mampostería, hormigón y enfoscado gris.
+float fina(float c) { return c == 2. ? 0. : c == 3. ? 1. : c == 8. ? 2. : c == 0. ? 3. : -1.; }
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y);
 }
 float nubes(vec2 p) { return ruido(p) * 0.5 + ruido(p * 2.1 + 7.) * 0.3 + ruido(p * 4.3 + 19.) * 0.2; }
+#ifdef LIGERO
+#define nubes(p) ruido((p) * 1.3)
+#endif
+uniform float uT;
+// Piezas de w x h metros: xy dentro de la pieza, z cercanía a la junta (0 junta, 1 pieza), w número al azar.
+vec4 pieza(vec2 p, vec2 t, float junta) {
+  vec2 q = p / t, id = floor(q), f = (q - id) * t, b = min(f, t - f);
+  float e = min(b.x, b.y), g = max(fwidth(p.x), fwidth(p.y));
+  float k = smoothstep(junta * 0.5 - g * 0.5, junta * 0.5 + g * 0.8 + 0.002, e);
+  return vec4(f, mix(k, 0.88, smoothstep(0.02, 0.09, g)), h21(id));
+}
+vec2 gira(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x + s * p.y, -s * p.x + c * p.y); }
 struct Sup { vec3 c; vec3 rel; float fuerza; float rug; float met; vec2 uv; };
 vec3 grano(vec2 uv, float capa, float fuerza) {
-  vec3 g = 2.5 * pow(texture(tGrano, vec3(uv, capa)).rgb, vec3(2.2));
+  vec3 g; float k2 = u2k > 0.5 ? fina(capa) : -1.;
+  if (k2 >= 0.) g = texture(tGrano2, vec3(uv, k2)).rgb; else g = texture(tGrano, vec3(uv, capa)).rgb;
+  g = 2.5 * pow(g, vec3(2.2));
   return mix(vec3(1.), g, fuerza);
+}
+vec3 relie(vec2 uv, float capa) {
+  float k2 = u2k > 0.5 ? fina(capa) : -1.;
+  return k2 >= 0. ? texture(tRelieve2, vec3(uv, k2)).rgb : texture(tRelieve, vec3(uv, capa)).rgb;
 }
 // Mezcla dos encuadres de la misma foto con una máscara lenta: así no se nota que se repite.
 vec3 granoVario(vec2 uv, float capa, float fuerza) {
@@ -69,7 +97,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     bool revoco = tipo == 3. || tipo == 7.;
     vec3 g = revoco ? granoVario(s.uv, capa, 0.5) : grano(s.uv, capa, f);
     s.c = c * g;
-    s.rel = texture(tRelieve, vec3(s.uv, capa)).rgb;
+    s.rel = relie(s.uv, capa).rgb;
     if (revoco) {
       s.c *= 0.93 + 0.13 * nubes(q * 0.7);
       if (tipo == 7.) {
@@ -79,7 +107,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
         float borde = smoothstep(0.57, 0.6, k);
         vec3 piedra = vec3(0.47, 0.36, 0.23) * grano(q / 2.3, 3., 1.);
         s.c = mix(s.c * mix(1., 0.75, smoothstep(0.5, 0.57, k)), piedra, borde);
-        s.rel = mix(s.rel, texture(tRelieve, vec3(q / 2.3, 3.)).rgb, borde);
+        s.rel = mix(s.rel, relie(q / 2.3, 3.).rgb, borde);
         s.fuerza = mix(s.fuerza, 1.3, borde);
         s.c = mix(s.c, s.c * grano(q / 3., 1., 0.8), 1. - borde);
       }
@@ -91,11 +119,11 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
       // Ladrillo cara vista: soga de 24 cm y tendel oscuro rehundido.
       float hil = 0.064, fila = floor(v / hil), uu = u + mod(fila, 2.) * 0.125;
       vec2 id = vec2(floor(uu / 0.25), fila), f2 = vec2(fract(uu / 0.25) * 0.25, fract(v / hil) * hil);
-      float nit = smoothstep(0.03, 0.006, fwidth(v));
+      float nit = smoothstep(0.02, 0.005, fwidth(v)), fb = max(fwidth(u), fwidth(v)) * 0.6;
       vec2 bo = min(f2, vec2(0.25, hil) - f2);
-      float lad = smoothstep(0.002, 0.0065, min(bo.x, bo.y));
+      float lad = smoothstep(0.002 - fb, 0.0065 + fb, min(bo.x, bo.y));
       vec3 cl = c * (0.86 + 0.26 * h21(id)) * mix(vec3(1.), grano(q / 1.1, 0., 1.), 0.6);
-      vec3 mo = mix(c * 0.45, vec3(0.2, 0.18, 0.16), 0.4);
+      vec3 mo = c.r > 0.25 && c.r > c.g * 2.5 ? vec3(0.62, 0.55, 0.46) : mix(c * 0.45, vec3(0.2, 0.18, 0.16), 0.4);
       s.c = mix(mix(cl, mo, 0.2), mix(mo, cl, lad), nit);
       vec2 g = vec2(f2.x < 0.0065 ? -1. : f2.x > 0.2435 ? 1. : 0., f2.y < 0.0065 ? -1. : f2.y > hil - 0.0065 ? 1. : 0.);
       s.rel = vec3(0.5 + 0.4 * g * nit, 0.82); s.fuerza = 1.;
@@ -117,6 +145,53 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   vec2 plano = ny > 0.98 ? w.xz : vec2(dot(w.xz, vec2(-hz.y, hz.x)), ny > 0.05 && ny < 0.98 && m == 1 ? dot(w.xz, hz) / max(ny, 0.2) : w.y);
   if (ny > 0.7 && m != 1) plano = m == 2 && length(n.xz) > 0.02 ? vec2(dot(w.xz, vec2(-hz.y, hz.x)), dot(w.xz, hz)) : w.xz;
   float capa = 0., t = 2., f = 0.8, rel = 0.6;
+  float gir = a.y / 40., dis = distance(w, cameraPosition);
+  if (m == 7) {
+    // Adoquín de doble T a ras de calle: cada pieza con su tono y la junta con tierra.
+    vec2 p = gira(w.xz, gir); float fila = floor(p.y / 0.1);
+    p.x += mod(fila, 2.) * 0.1 + 0.014 * (abs(fract(p.y / 0.1) - 0.5) * 4. - 1.);
+    vec4 z = pieza(p, vec2(0.2, 0.1), 0.007);
+    s.uv = w.xz / 1.1;
+    vec3 t1 = c * (0.76 + 0.42 * z.w) * mix(vec3(1.), vec3(1.08, 0.97, 0.9), h21(vec2(z.w, 3.)));
+    t1 *= grano(s.uv, 8., 0.85) * (0.84 + 0.3 * nubes(w.xz * 0.5));
+    s.c = mix(vec3(0.17, 0.145, 0.115), t1, z.z);
+    vec2 g = (z.xy / vec2(0.2, 0.1) - 0.5) * 2.;
+    s.rel = vec3(0.5 + 0.42 * sign(g) * smoothstep(0.82, 1., abs(g)), relie(s.uv, 8.).b);
+    s.fuerza = 0.9 * smoothstep(30., 8., dis); s.uv = p; s.rug = 0.93; return s;
+  }
+  if (m == 18 || m == 19) {
+    // Baldosa de la plaza (25 cm, con sus cuatro pastillas) y losa abujardada de la acera (60 x 40 cm).
+    vec2 p = gira(w.xz, gir), t = m == 18 ? vec2(0.25) : vec2(0.6, 0.4);
+    if (m == 19) p.x += mod(floor(p.y / t.y), 2.) * 0.3;
+    vec4 z = pieza(p, t, m == 18 ? 0.006 : 0.011);
+    s.uv = w.xz / (m == 18 ? 0.9 : 1.2);
+    vec3 fo = grano(s.uv, 8., 0.9);
+    float mota = h21(floor(w.xz * 240.));
+    vec3 t1 = c * (0.86 + 0.24 * z.w) * fo * mix(1., 0.86 + 0.28 * mota, smoothstep(9., 2., dis));
+    if (m == 18) { vec4 z2 = pieza(p, vec2(0.125), 0.004); t1 *= mix(1., 0.8 + 0.2 * z2.z, smoothstep(14., 5., dis)); }
+    // Desgaste, cercos de agua y alguna pieza cambiada.
+    float n1 = nubes(w.xz * 0.45 + 9.);
+    t1 *= 0.82 + 0.34 * n1; t1 = mix(t1, t1 * vec3(0.72, 0.7, 0.66), smoothstep(0.6, 0.78, nubes(w.xz * 1.3 + 40.)) * 0.7);
+    if (z.w > 0.965) t1 *= vec3(1.16, 1.12, 1.08);
+    s.c = mix(c * vec3(0.3, 0.29, 0.27), t1, z.z);
+    vec2 g = (z.xy / t - 0.5) * 2., bo = 1. - 0.02 / t;
+    vec3 rr = relie(s.uv, 8.).rgb;
+    s.rel = vec3(0.5 + (rr.xy - 0.5) * 0.8 + 0.4 * sign(g) * smoothstep(bo, vec2(1.), abs(g)), rr.b);
+    s.fuerza = 0.75 * smoothstep(40., 8., dis); s.rug = 0.88; return s;
+  }
+  if (m == 20) {
+    // Agua: fondo claro de gresite, reflejos que se mueven y superficie rizada.
+    vec2 p = w.xz * 1.7 + 0.35 * vec2(sin(uT * 0.7 + w.z * 1.3), cos(uT * 0.6 + w.x * 1.1));
+    float k1 = abs(ruido(p + uT * 0.12) - 0.5), k2 = abs(ruido(p * 1.9 - uT * 0.17 + 5.) - 0.5);
+    float ca = pow(1. - min(1., (k1 + k2) * 1.7), 3.);
+    vec4 z = pieza(w.xz + 0.012 * vec2(k1, k2) * 10., vec2(0.05), 0.004);
+    s.c = c * mix(1., 0.9 + 0.1 * z.z, smoothstep(12., 3., dis)) * (0.82 + 0.1 * z.w) + ca * vec3(0.2, 0.27, 0.25);
+    s.uv = w.xz; s.rel = vec3(0.5 + 0.13 * vec2(ruido(p * 2.3 + uT * 0.5) - 0.5, ruido(p * 2.1 - uT * 0.45 + 9.) - 0.5), 0.05); s.fuerza = 1.; s.rug = 0.07; return s;
+  }
+  if (m == 21) {
+    vec2 q = fract(plano / vec2(0.166)); float li = step(0.05, min(q.x, q.y));
+    s.c = mix(vec3(0.16, 0.18, 0.22), c, li); s.rug = 0.12; s.met = 0.2; return s;
+  }
   if (m == 1) { capa = 6.; t = 2.2; f = 0.95; rel = 1.6; s.c *= 0.8 + 0.4 * nubes(w.xz * 0.5); }
   else if (m == 2) { capa = 7.; t = 1.6; f = 0.75; rel = 0.7; }
   else if (m == 3) { s.rug = 0.42; s.met = 0.35; s.c *= 0.9 + 0.2 * ruido(w.xz * 6. + w.y * 9.); return s; }
@@ -125,8 +200,28 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   else if (m == 6) { capa = 8.; t = 3.; f = 0.7; rel = 0.5;
     float p = nubes(w.xz * 0.16); s.c *= 0.86 + 0.26 * p; s.c *= 1. - 0.16 * smoothstep(0.56, 0.62, nubes(w.xz * 0.55 + 31.));
     s.c *= grano(w.xz / 4.6, 9., 0.32) * mix(1., 0.9, smoothstep(0.4, 0.75, ruido(w.xz * 1.7)));
-    s.c *= mix(vec3(1.), vec3(0.8, 0.77, 0.72), smoothstep(0.52, 0.75, nubes(w.xz * 0.09 + 77.))); }
-  else if (m == 7) { capa = 10.; t = 1.7; f = 0.8; rel = 0.9; }
+    s.c *= mix(vec3(1.), vec3(0.8, 0.77, 0.72), smoothstep(0.52, 0.75, nubes(w.xz * 0.09 + 77.)));
+    if (dis < 45.) {
+      // Grietas finas, árido visto y parches de cemento, como en las losas reales.
+      float nn = smoothstep(45., 18., dis), an = max(fwidth(w.x), fwidth(w.z));
+#ifndef LIGERO
+      // La grieta sigue el borde entre celdas irregulares: tramos casi rectos y quebrados, solo en algunas losas.
+      float zona = smoothstep(0.54, 0.64, ruido(w.xz * 0.21 + 61.));
+      if (zona > 0.01 && dis < 26.) {
+        vec2 pg = w.xz * 0.38 + 0.05 * vec2(ruido(w.xz * 5.), ruido(w.xz * 5. + 31.)) + 0.1 * vec2(ruido(w.xz * 1.3), ruido(w.xz * 1.3 + 17.)), ig = floor(pg);
+        float d1 = 9., d2 = 9.;
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+          vec2 q = ig + vec2(i, j); float dd = distance(pg, q + vec2(h21(q), h21(q + 57.)));
+          if (dd < d1) { d2 = d1; d1 = dd; } else d2 = min(d2, dd);
+        }
+        s.c *= 1. - 0.45 * zona * smoothstep(26., 12., dis) * smoothstep(0.0035 + an * 0.6, 0.0005, (d2 - d1) * 0.5) * smoothstep(0.35, 0.6, ruido(w.xz * 0.9 + 3.));
+      }
+#endif
+      float par = step(0.8, h21(floor(w.xz / vec2(2.3, 1.9) + 0.35 * ruido(w.xz * 0.6))));
+      s.c *= mix(1., 0.9, par * nn);
+      s.c *= mix(1., 0.84 + 0.32 * h21(floor(w.xz * 170.)), smoothstep(8., 1.5, dis));
+      rel = 0.9;
+    } }
   else if (m == 8) { capa = 9.; t = 3.; f = 0.7; rel = 0.6; s.c *= 0.88 + 0.22 * nubes(w.xz * 0.2); }
   else if (m == 9) {
     vec2 uo = (w.xz - uOrto.xy) / uOrto.zw;
@@ -157,7 +252,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   else if (m == 14) { capa = 8.; t = 0.9; f = 0.75; rel = 0.5; }
   s.uv = plano / t;
   s.c *= m == 1 || m == 2 || m == 7 ? grano(s.uv, capa, f) : granoVario(s.uv, capa, f);
-  s.rel = texture(tRelieve, vec3(s.uv, capa)).rgb;
+  s.rel = relie(s.uv, capa).rgb;
   s.fuerza = rel; s.rug = s.rel.b;
   return s;
 }
@@ -174,11 +269,16 @@ vec3 relieve(vec3 N, vec3 p, vec2 uv, vec3 t, float fuerza) {
 Sup sup;
 `;
 
+const hueca = () => { const t = new DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t; };
+/** Valores que comparten todos los materiales: reloj del agua y texturas de alta definición (se cargan al acercarse). */
+export const comunes = { uT: { value: 0 }, u2k: { value: 0 }, tGrano2: { value: hueca() }, tRelieve2: { value: hueca() } };
+
 /** Un único material para todo lo que sale de Malla. `capa` separa superficies casi coplanares. */
 export function materialMuros(mats: Materiales, capa = 0) {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide });
   if (capa) { m.polygonOffset = true; m.polygonOffsetFactor = -capa; m.polygonOffsetUnits = -capa; }
   m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, comunes);
     s.uniforms.tGrano = { value: mats.grano };
     s.uniforms.tRelieve = { value: mats.relieve };
     s.uniforms.tOrto = { value: mats.orto };
@@ -188,7 +288,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\n' + GLSL_V)
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= vColor.rgb;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAsp = aspecto; vMun = position; vNor = normal;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAsp = tipo > 0.5 ? vec4(muro.xy / 400., tipo, muro.z < -32700. ? -999. : muro.z / 400.) : vec4(0., giro, tipo, 0.); vMun = (modelMatrix * vec4(position, 1.)).xyz; vNor = normal;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\n' + GLSL)
       .replace('#include <color_fragment>', '#include <color_fragment>\nsup = superficie(diffuseColor.rgb, vAsp, vMun, normalize(vNor)); diffuseColor.rgb = sup.c;')
@@ -196,7 +296,8 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = sup.met;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
-  m.customProgramCacheKey = () => 'muros2';
+  if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
+  m.customProgramCacheKey = () => 'muros3';
   return m;
 }
 
@@ -211,22 +312,34 @@ async function imagen(n: string): Promise<HTMLImageElement> {
   return i;
 }
 
-async function pila(talla: number, letra: string, anis: number): Promise<DataArrayTexture> {
-  const datos = new Uint8Array(talla * talla * 4 * CAPAS);
-  const lienzo = document.createElement('canvas'); lienzo.width = lienzo.height = talla;
-  const g = lienzo.getContext('2d', { willReadFrequently: true })!;
-  const ims = await Promise.all(Array.from({ length: CAPAS }, (_, i) => imagen(`${talla}/${letra}${i}.webp`)));
-  ims.forEach((im, i) => {
-    // Las filas se dan la vuelta para que "arriba" de la foto sea "arriba" en el muro.
-    g.setTransform(1, 0, 0, -1, 0, talla); g.drawImage(im, 0, 0, talla, talla);
-    datos.set(g.getImageData(0, 0, talla, talla).data, i * talla * talla * 4);
+/** Descomprime y apila las fotos en otro hilo, para que la página no se quede parada. */
+function pila(talla: number, letra: string, anis: number, capas = Array.from({ length: CAPAS }, (_, i) => i)): Promise<DataArrayTexture> {
+  return new Promise((ok, mal) => {
+    const w = new Apila();
+    w.onerror = (e) => { w.terminate(); mal(new Error(e.message)); };
+    w.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => {
+      w.terminate();
+      const t = new DataArrayTexture(new Uint8Array(data), talla, talla, capas.length);
+      t.format = RGBAFormat; t.type = UnsignedByteType;
+      t.wrapS = t.wrapT = RepeatWrapping;
+      t.minFilter = LinearMipmapLinearFilter; t.magFilter = 1006;
+      t.generateMipmaps = true; t.anisotropy = anis; t.needsUpdate = true;
+      t.onUpdate = () => { t.image.data = null as unknown as Uint8Array<ArrayBuffer>; t.onUpdate = null; };
+      ok(t);
+    };
+    w.postMessage({ talla, urls: capas.map((i) => new URL(ruta(`${talla}/${letra}${i}.webp`), location.href).href) });
   });
-  const t = new DataArrayTexture(datos, talla, talla, CAPAS);
-  t.format = RGBAFormat; t.type = UnsignedByteType;
-  t.wrapS = t.wrapT = RepeatWrapping;
-  t.minFilter = LinearMipmapLinearFilter; t.magFilter = 1006;
-  t.generateMipmaps = true; t.anisotropy = anis; t.needsUpdate = true;
-  return t;
+}
+
+let fina: Promise<void> | null = null;
+/** Santiago Mínguez y la plaza: revoco, piedra, hormigón y enfoscado a 2048 píxeles (1024 en el móvil). */
+export function cargarFina() {
+  if (fina || document.getElementById('datos-pueblo')) return;
+  const talla = TACTIL ? 1024 : 2048;
+  fina = (async () => {
+    const a = await pila(talla, 'c', 8, [2, 3, 8, 0]), b = await pila(talla, 'n', 8, [2, 3, 8, 0]);
+    comunes.tGrano2.value = a; comunes.tRelieve2.value = b; comunes.u2k.value = 1;
+  })().catch(() => { /* sin alta definición se sigue con la normal */ });
 }
 
 export async function cargarMateriales(ligero: boolean, gl?: WebGLRenderer): Promise<Materiales> {

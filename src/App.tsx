@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { cargarDatos, type Datos } from './datos';
 import { LUGARES, type Lugar, SENS_RATON, TACTIL, URL_, abrirAyuda, abrirMenu, arrastrar, capturarRaton, entrada, getUi, girar, invertirGiro, irA, setUi, useUi, ventanaAbierta } from './entrada';
+import { cargarPueblo, type Pueblo } from './mundo/cocido';
 import { Mundo } from './mundo/Mundo';
 import { cargarMateriales, type Materiales } from './mundo/aparejo';
 import { Mapa } from './ui/Mapa';
@@ -13,16 +14,17 @@ if (URL_.has('foto')) document.documentElement.classList.add('foto');
 
 export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null);
-  const [mats, setMats] = useState<Materiales | null>(null);
+  const [mats, setMats] = useState<Materiales | null>(null), [pueblo, setPueblo] = useState<Pueblo | null>(null);
+  const dentro = useUi((u) => u.dentro);
   useEffect(() => {
-    Promise.all([cargarDatos(), cargarMateriales(TACTIL)]).then(([d, mt]) => { setMats(mt); setDatos(d); setUi({ cargado: true }); }, (e) => setUi({ error: String(e) }));
+    Promise.all([cargarDatos().then(async (d) => ({ d, p: await cargarPueblo(d) })), cargarMateriales(TACTIL)]).then(([{ d, p }, mt]) => { setMats(mt); setPueblo(p); setDatos(d); setUi({ cargado: true }); }, (e) => setUi({ error: String(e) }));
   }, []);
   return (
     <>
-      {datos && mats && (
-        <Canvas shadows="soft" dpr={[1, TACTIL ? 1.25 : 1.5]} camera={{ fov: TACTIL ? 72 : 68, near: 0.1, far: 9000 }}
+      {datos && mats && pueblo && (
+        <Canvas shadows="soft" frameloop={dentro ? 'always' : 'demand'} dpr={[1, TACTIL ? 1.25 : 1.5]} camera={{ fov: TACTIL ? 72 : 68, near: 0.1, far: 9000 }}
           gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.18 }}>
-          <Mundo datos={datos} mats={mats} />
+          <Mundo datos={datos} mats={mats} pueblo={pueblo} />
         </Canvas>
       )}
       {TACTIL ? <MandosTactiles /> : <RatonEscritorio />}

@@ -1,10 +1,10 @@
 import { azar, type Datos } from '../datos';
-import { Malla, matiz } from './malla';
+import { MAT, Malla, matiz } from './malla';
 import { Pared } from './pared';
-import { bola, poste, prisma, type Suelo } from './piezas';
+import { bola, arbusto, poste, prisma, type Suelo } from './piezas';
 import type { Segmento } from './edificios';
 
-const FORJA = '#1f1d1b', MADERA = '#7a5a3c', TIERRA = '#b0603c', HOJA = '#56783a', GRIS = '#8f969a';
+const FORJA = '#1f1d1b', MADERA = '#7a5a3c', TIERRA = '#b0603c', GRIS = '#8f969a';
 
 export const FAROLAS = new Set(['farola_pared', 'farola_pie', 'farola_pie_muro']);
 
@@ -31,8 +31,8 @@ export function mallaMobiliario(d: Datos, suelo: Suelo) {
     for (let k = 0; k < 4; k++) segmentos.push([c[k][0], c[k][2], c[(k + 1) % 4][0], c[(k + 1) % 4][2]]);
   };
   const planta = (x: number, y: number, z: number, r: number, k: number) => {
-    bola(m, x, y + r * 0.8, z, r, matiz(HOJA, azar(k), 0.08).getStyle());
-    bola(m, x + r * 0.35, y + r * 1.2, z - r * 0.2, r * 0.6, matiz('#6a8c42', azar(k + 1), 0.08).getStyle());
+    const T = [matiz('#3f5a2c', azar(k), 0.08).getStyle(), '#5f7d3c', '#6a8c42', '#4f6b35'];
+    m.con(MAT.hoja, () => { arbusto(m, x, y + r * 0.8, z, r, T); arbusto(m, x + r * 0.35, y + r * 1.2, z - r * 0.2, r * 0.6, T); });
   };
 
   (d.mobiliario ?? []).forEach((p, i) => {

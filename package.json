@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "cocer": "node scripts/cocer.mjs",
+    "build": "tsc -b && npm run cocer && vite build",
     "preview": "vite preview",
-    "datos": "python3 scripts/fetch.py && python3 scripts/build.py && python3 scripts/direcciones.py && python3 scripts/retocar.py",
+    "datos": "python3 scripts/fetch.py && python3 scripts/build.py && python3 scripts/direcciones.py && python3 scripts/alturas.py && python3 scripts/retocar.py",
     "archivo": "npm run build && node scripts/archivo-unico.mjs"
   },
   "dependencies": {

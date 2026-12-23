@@ -23,6 +23,41 @@ def dentro(x, z, r):
         if (za > z) != (zb > z) and x < (xb - xa) * (z - za) / (zb - za) + xa: s = not s
     return s
 tramos = [((c['p'][k], c['p'][k + 2]), (c['p'][k + 3], c['p'][k + 5]), c['ancho'], c.get('nombre') or '') for c in d['calles'] if c['tipo'] not in ('track', 'path', 'footway') for k in range(0, len(c['p']) - 3, 3)]
+def funde(a, b):
+    """Une dos polígonos que comparten pared."""
+    def con(r, otro):
+        o = []
+        for i, p in enumerate(r):
+            q = r[(i + 1) % len(r)]; o.append(p)
+            en = [v for v in otro if math.dist(v, p) > .05 and math.dist(v, q) > .05 and ds(v, p, q)[0] < .12]
+            o += sorted(en, key=lambda v: math.dist(v, p))
+        return o
+    ar = lambda r: sum(r[i - 1][0] * r[i][1] - r[i][0] * r[i - 1][1] for i in range(len(r)))
+    if ar(a) * ar(b) < 0: b = b[::-1]
+    a, b = con(a, b), con(b, a)
+    lad = lambda r: [(r[i], r[(i + 1) % len(r)]) for i in range(len(r))]
+    ig = lambda p, q: math.dist(p, q) < .13
+    A = [s for s in lad(a) if not any(ig(s[0], t[1]) and ig(s[1], t[0]) for t in lad(b))]
+    B = [s for s in lad(b) if not any(ig(s[0], t[1]) and ig(s[1], t[0]) for t in lad(a))]
+    if len(A) == len(a): return None
+    todos = A + B; r = [todos[0][0]]; act = todos.pop(0)
+    while todos:
+        k = next((i for i, s in enumerate(todos) if ig(s[0], act[1])), None)
+        if k is None: return None
+        act = todos.pop(k); r.append(act[0])
+        if ig(act[1], r[0]) and todos: return None
+    # Quita los puntos que quedan en mitad de una fachada recta.
+    return [p for i, p in enumerate(r) if ds(p, r[i - 1], r[(i + 1) % len(r)])[0] > .12]
+# Casas que el Catastro parte en varios volúmenes con la misma altura y que en la calle son una sola fachada (Street View).
+for ref, partes in json.load(open(R + '/scripts/street_view.json')).get('fundir', {}).items():
+    g = [next((e for e in d['edificios'] if e['id'].startswith(ref) and e['id'].endswith('_part' + str(k))), None) for k in partes]
+    if None in g: continue
+    base = next((e for e in g if (e.get('fachada') or {}).get('frente')), g[0]); r = pts(base['p']); queda = [e for e in g if e is not base]
+    while queda:
+        e = next((e for e in queda if funde(r, pts(e['p']))), None)
+        if e is None: print('no se puede fundir', ref); break
+        r = funde(r, pts(e['p'])); queda.remove(e); d['edificios'].remove(e)
+    base['p'] = [c for p in r for c in p]
 eds = d['edificios']; plantas = [pts(e['p']) for e in eds]
 cajas = [(min(x for x, _ in r), max(x for x, _ in r), min(z for _, z in r), max(z for _, z in r)) for r in plantas]
 def tapado(x, z): return any(c[0] <= x <= c[1] and c[2] <= z <= c[3] and dentro(x, z, r) for c, r in zip(cajas, plantas))
@@ -81,6 +116,7 @@ solares = [e['p'] for e in eds if (sv.get(e['id'][:7]) or {}).get('solar')]
 d['edificios'] = eds = [e for e in eds if not (sv.get(e['id'][:7]) or {}).get('solar')]
 for e in eds:
     ref = e['id'].split('_')[0]
+    if ref == 'fundir': continue
     capas = [t.get(ref) or t.get(ref[:7]), sv.get(ref[:7]), sv.get(e['id'])]
     if not any(capas): continue
     f = e.setdefault('fachada', {'m': 'r', 'c': '#d8ccb8', 'k': '#6a5a48'})

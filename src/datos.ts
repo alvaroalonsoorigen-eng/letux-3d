@@ -12,7 +12,7 @@ export type Fachada = {
   c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
   cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
- ac?: number; kc?: string; otras?: { frente: number[]; h: string }[];
+ ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string }[];
 };
 export type Calle = { id: number; tipo: string; nombre?: string; ancho: number; firme?: string; p: number[] };
 export type Zona = { id?: number; tipo: string; nombre?: string; p: number[]; huecos?: number[][] };
@@ -45,7 +45,7 @@ export async function cargarDatos(): Promise<Datos> {
   const dentroPagina = (id: string) => document.getElementById(id)?.textContent;
   const texto = dentroPagina('datos-pueblo'), b64 = dentroPagina('datos-terreno');
   const [json, bin] = texto && b64 ? [JSON.parse(texto) as Json, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer] : await Promise.all([
-    fetch(`${base}data/pueblo.json`).then((r) => r.json() as Promise<Json>),
+    fetch(`${base}${import.meta.env.SSR ? 'data/pueblo.json' : 'cocido/pueblo.json'}`).then((r) => r.json() as Promise<Json>),
     fetch(`${base}data/terreno.bin`).then((r) => r.arrayBuffer()),
   ]);
   const rejilla = (m: MetaRejilla): Rejilla => ({ ...m, v: new Int16Array(bin, m.offset, m.nx * m.nz) });
@@ -83,6 +83,8 @@ export function registrarSuelo(d: Datos, s: SueloExtra, primero = false) {
   if (primero) l.unshift(s); else l.push(s);
   EXTRA.set(d, l);
 }
+
+export const suelosExtra = (d: Datos) => EXTRA.get(d) ?? [];
 
 export function alturaSuelo(d: Datos, x: number, z: number): number {
   for (const s of EXTRA.get(d) ?? []) if (x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && s.dentro(x, z)) return s.y(x, z);
