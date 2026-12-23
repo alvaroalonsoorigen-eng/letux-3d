@@ -13,7 +13,7 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 CRUDO, SALIDA = os.path.join(RAIZ, 'data/raw/materiales'), os.path.join(RAIZ, 'public/mat')
 # El orden es el número de capa que usa src/mundo/aparejo.ts.
 CAPAS = ['grey_plaster_03', 'cracked_concrete_wall', 'large_sandstone_blocks_01', 'old_stone_wall', 'brick_wall_006', 'plaster_brick_pattern',
-         'clay_roof_tiles', 'old_planks_02', 'concrete_floor_worn_001', 'asphalt_02', 'brick_pavement_02', 'dirt', 'sparse_grass', 'coral_stone_wall']
+         'clay_roof_tiles', 'old_planks_02', 'concrete_floor_worn_001', 'asphalt_02', 'brick_pavement_02', 'dirt', 'sparse_grass', 'coral_stone_wall', 'wood_chips']
 CIELO = 'kloofendal_48d_partly_cloudy_puresky'
 H = {'User-Agent': 'pueblo-3d-local'}
 

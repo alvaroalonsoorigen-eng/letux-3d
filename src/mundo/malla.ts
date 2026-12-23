@@ -5,7 +5,7 @@ export type V3 = [number, number, number];
 /** Material de las piezas sueltas (carpintería, forja, tejas...). Los muros usan `marco` con su aparejo (tipo positivo). */
 export const MAT = {
   liso: 0, teja: -1, madera: -2, metal: -3, vidrio: -4, enfoscado: -5, hormigon: -6, adoquin: -7, asfalto: -8,
-  tierra: -9, hierba: -10, piedra: -11, plastico: -12, tela: -13, barro: -14, hoja: -15, persiana: -16, cierre: -17, baldosa: -18, losa: -19, agua: -20, placa: -21,
+  tierra: -9, hierba: -10, piedra: -11, plastico: -12, tela: -13, barro: -14, hoja: -15, persiana: -16, cierre: -17, baldosa: -18, losa: -19, agua: -20, placa: -21, corteza: -22, granito: -23, perforada: -24,
 } as const;
 
 /** Colores ya convertidos: se repiten miles de veces y convertirlos cada vez costaba segundos en el móvil. */

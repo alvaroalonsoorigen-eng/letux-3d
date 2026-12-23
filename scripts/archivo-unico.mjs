@@ -17,6 +17,7 @@ let html = lee('dist/index.html', 'utf8').replace(/<script type="module"[^>]*><\
 html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\s*/g, '').replace('</head>', () => `<link rel="icon" href="${b64('public/favicon-48.png', 'image/png')}" /></head>`);
 html = html.replace('</body>', () => `${mats}
 ${cocido}
+<script type="text/plain" id="mat-hojas-webp">${b64('public/mat/hojas.webp', 'image/webp')}</script>
 <script type="text/plain" id="escudo-letux">${b64('public/escudo.webp', 'image/webp')}</script>
 <script type="application/json" id="datos-pueblo">${datos}</script>
 <script type="text/plain" id="datos-terreno">${terreno}</script>

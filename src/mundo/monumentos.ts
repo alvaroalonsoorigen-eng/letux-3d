@@ -198,7 +198,6 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: Suelo): Segmento[] {
 
     // portada a la plaza
     const q = plano(F(0, 0), F(16, 0), y);
-    q.caja(0.6, 13.2, 0, 0.14, 1.7, '#b9b2a6'); q.caja(1, 12.8, 0.14, 0.28, 1.2, '#c3bcb0');
     const e = 7.9;
     q.caja(e - 2.3, e + 2.3, 0.28, 5.3, 0.14, SILLAR);
     for (const s of [-2.05, 1.55]) q.caja(e + s, e + s + 0.5, 0.28, 5.1, 0.3, '#dcc79d');

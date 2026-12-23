@@ -10,6 +10,7 @@ import type { Segmento } from './edificios';
 import { cargarCelda, malla, type Pieza, type Pueblo } from './cocido';
 import { Jugador } from './Jugador';
 import { Matas } from './Matas';
+import { Jardin } from './Jardin';
 
 const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos })));
 const FINO = 32;
@@ -171,6 +172,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <lineSegments geometry={cables}><lineBasicMaterial color="#2a2623" /></lineSegments>
       <Arboles datos={datos} suelo={suelo} />
       <Matas lista={pueblo.matas} />
+      <Jardin suelo={suelo} />
       <AltaDefinicion datos={datos} />
       <Calidad />
       <Jugador datos={datos} paredes={paredes} libre={libre} sol={sol} />

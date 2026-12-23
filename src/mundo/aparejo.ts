@@ -5,7 +5,7 @@ import { TACTIL } from '../entrada';
 import Apila from './apila.worker?worker&inline';
 
 /** Capas fotográficas de Poly Haven (CC0), en el mismo orden que scripts/materiales.py. */
-const CAPAS = 14;
+const CAPAS = 15;
 
 export type Materiales = { grano: DataArrayTexture; relieve: DataArrayTexture; cielo: Texture; orto: Texture; lejos: Texture };
 
@@ -160,24 +160,53 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.fuerza = 0.9 * smoothstep(30., 8., dis); s.uv = p; s.rug = 0.93; return s;
   }
   if (m == 18 || m == 19) {
-    // Baldosa de la plaza (25 cm, con sus cuatro pastillas) y losa abujardada de la acera (60 x 40 cm).
-    vec2 p = gira(w.xz, gir), t = m == 18 ? vec2(0.25) : vec2(0.6, 0.4);
+    // Losa de árido lavado de la plaza (60 x 40 cm, junta fina con tierra y hierba) y losa abujardada de la acera.
+    vec2 p = gira(w.xz, gir), t = vec2(0.6, 0.4);
     if (m == 19) p.x += mod(floor(p.y / t.y), 2.) * 0.3;
-    vec4 z = pieza(p, t, m == 18 ? 0.006 : 0.011);
-    s.uv = w.xz / (m == 18 ? 0.9 : 1.2);
-    vec3 fo = grano(s.uv, 8., 0.9);
-    float mota = h21(floor(w.xz * 240.));
-    vec3 t1 = c * (0.86 + 0.24 * z.w) * fo * mix(1., 0.86 + 0.28 * mota, smoothstep(9., 2., dis));
-    if (m == 18) { vec4 z2 = pieza(p, vec2(0.125), 0.004); t1 *= mix(1., 0.8 + 0.2 * z2.z, smoothstep(14., 5., dis)); }
-    // Desgaste, cercos de agua y alguna pieza cambiada.
+    float temb = ruido(p * 2.3 + 5.) - 0.5;
+    vec4 z = pieza(p + 0.006 * temb, t, m == 18 ? 0.005 + 0.006 * smoothstep(0.45, 0.8, ruido(p * 3.1)) : 0.011);
+    s.uv = w.xz / 1.2;
+    vec3 fo = grano(s.uv, 8., m == 18 ? 0.55 : 0.9);
+    float an = max(fwidth(w.x), fwidth(w.z));
+    vec3 t1 = c * (0.9 + 0.17 * z.w) * fo;
+    if (m == 18) {
+      // Chinas a la vista: granos claros, oscuros y del color de la masa, de 5 a 9 mm.
+      vec2 q = w.xz * 125., ig = floor(q); float mejor = 9., cual = 0.;
+#ifdef LIGERO
+      vec2 o0 = ig + 0.25 + 0.5 * vec2(h21(ig), h21(ig + 31.)); mejor = distance(q, o0); cual = h21(ig + 7.);
+#else
+      if (an < 0.012) for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 k = ig + vec2(i, j); float dd = distance(q, k + vec2(h21(k), h21(k + 31.))); if (dd < mejor) { mejor = dd; cual = h21(k + 7.); } }
+#endif
+      vec3 china = cual < 0.3 ? c * 1.32 + 0.03 : cual < 0.48 ? c * vec3(0.62, 0.6, 0.6) : cual < 0.62 ? mix(c, vec3(0.34, 0.3, 0.26), 0.6) : c * (0.92 + 0.2 * h21(ig));
+      t1 = mix(t1, mix(c * 0.8, china, smoothstep(0.62, 0.38, mejor)) * fo * (0.9 + 0.17 * z.w), 0.85 * smoothstep(0.0065, 0.0015, an));
+      t1 *= mix(0.93 + 0.14 * ruido(w.xz * 38.), 1., smoothstep(0.02, 0.05, an));
+    } else t1 *= mix(1., 0.86 + 0.28 * h21(floor(w.xz * 240.)), smoothstep(9., 2., dis));
+    // Desgaste, cercos de agua, polvo en los bordes y alguna pieza cambiada.
     float n1 = nubes(w.xz * 0.45 + 9.);
-    t1 *= 0.82 + 0.34 * n1; t1 = mix(t1, t1 * vec3(0.72, 0.7, 0.66), smoothstep(0.6, 0.78, nubes(w.xz * 1.3 + 40.)) * 0.7);
-    if (z.w > 0.965) t1 *= vec3(1.16, 1.12, 1.08);
-    s.c = mix(c * vec3(0.3, 0.29, 0.27), t1, z.z);
+    t1 *= 0.86 + 0.26 * n1; t1 = mix(t1, t1 * vec3(0.74, 0.71, 0.66), smoothstep(0.6, 0.78, nubes(w.xz * 1.3 + 40.)) * 0.6);
+    t1 = mix(t1, vec3(0.4, 0.33, 0.24), 0.28 * smoothstep(0.5, 0.75, nubes(w.xz * 0.8 + 71.)));
+    if (z.w > 0.965) t1 *= vec3(1.12, 1.1, 1.07);
+    vec3 ju = mix(vec3(0.17, 0.14, 0.105), vec3(0.115, 0.115, 0.06), smoothstep(0.62, 0.74, ruido(w.xz * 1.9 + 23.)));
+    // La junta es tierra: ensucia un par de centímetros a cada lado.
+    vec2 bj = min(z.xy, t - z.xy); float borde = min(bj.x, bj.y);
+    t1 *= mix(1., 0.72 + 0.28 * smoothstep(0., 0.022, borde), 0.75 * smoothstep(0.03, 0.006, an));
+    s.c = mix(ju, t1, mix(z.z, 1., smoothstep(0.004, 0.03, an) * 0.55));
     vec2 g = (z.xy / t - 0.5) * 2., bo = 1. - 0.02 / t;
     vec3 rr = relie(s.uv, 8.).rgb;
     s.rel = vec3(0.5 + (rr.xy - 0.5) * 0.8 + 0.4 * sign(g) * smoothstep(bo, vec2(1.), abs(g)), rr.b);
-    s.fuerza = 0.75 * smoothstep(40., 8., dis); s.rug = 0.88; return s;
+    s.fuerza = 0.75 * smoothstep(40., 8., dis); s.rug = 0.9; return s;
+  }
+  if (m == 23) {
+    // Granito: cristales de feldespato, cuarzo y mica.
+    vec2 q = plano * 210.; float k1 = h21(floor(q)), k2 = h21(floor(q * 0.55 + 9.)), an = max(fwidth(plano.x), fwidth(plano.y));
+    vec3 g = c * mix(1., (k1 < 0.17 ? 0.42 : k1 > 0.8 ? 1.32 : 1.) * (k2 < 0.12 ? 0.62 : 1.), smoothstep(0.006, 0.0015, an));
+    s.uv = plano / 1.1; s.c = g * grano(s.uv, 8., 0.45) * (0.9 + 0.18 * nubes(plano * 2.3)); s.rel = relie(s.uv, 8.); s.fuerza = 0.35; s.rug = 0.6; return s;
+  }
+  if (m == 24) {
+    // Chapa perforada al tresbolillo.
+    float an2 = atan(n.z, n.x) * 0.185; vec2 q = vec2(an2, w.y) / vec2(0.0125, 0.011); q.x += 0.5 * mod(floor(q.y), 2.);
+    float ag = smoothstep(0.3, 0.2, length(fract(q) - 0.5)), nit = smoothstep(0.9, 0.25, max(fwidth(q.y), 0.));
+    s.c = mix(c * 0.72, mix(c, c * 0.1, ag), nit); s.rug = 0.5; s.met = 0.3; return s;
   }
   if (m == 20) {
     // Agua: fondo claro de gresite, reflejos que se mueven y superficie rizada.
@@ -214,12 +243,14 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
           vec2 q = ig + vec2(i, j); float dd = distance(pg, q + vec2(h21(q), h21(q + 57.)));
           if (dd < d1) { d2 = d1; d1 = dd; } else d2 = min(d2, dd);
         }
-        s.c *= 1. - 0.45 * zona * smoothstep(26., 12., dis) * smoothstep(0.0035 + an * 0.6, 0.0005, (d2 - d1) * 0.5) * smoothstep(0.35, 0.6, ruido(w.xz * 0.9 + 3.));
+        s.c *= 1. - 0.4 * zona * smoothstep(22., 8., dis) * smoothstep(0.0022 + an * 0.3, 0.0004, (d2 - d1) * 0.5) * smoothstep(0.35, 0.6, ruido(w.xz * 0.9 + 3.));
       }
 #endif
       float par = step(0.8, h21(floor(w.xz / vec2(2.3, 1.9) + 0.35 * ruido(w.xz * 0.6))));
       s.c *= mix(1., 0.9, par * nn);
       s.c *= mix(1., 0.84 + 0.32 * h21(floor(w.xz * 170.)), smoothstep(8., 1.5, dis));
+      // Polvo de tierra que se posa a corros.
+      s.c = mix(s.c, vec3(0.42, 0.34, 0.235), 0.42 * smoothstep(0.48, 0.74, nubes(w.xz * 0.23 + 53.) * 0.75 + 0.25 * ruido(w.xz * 2.6)) * nn);
       rel = 0.9;
     } }
   else if (m == 8) { capa = 9.; t = 3.; f = 0.7; rel = 0.6; s.c *= 0.88 + 0.22 * nubes(w.xz * 0.2); }
@@ -249,6 +280,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.c *= 0.95 + 0.07 * ruido(vec2(plano.x * 0.7, floor(y)));
     s.uv = vec2(plano.x, y); s.rel = vec3(0.5, 0.5 + 0.38 * (f1 - 0.45) * 1.4, 0.5); s.fuerza = nit; s.rug = 0.5; return s;
   }
+  else if (m == 22) { capa = 14.; t = 0.9; f = 1.; rel = 1.5; }
   else if (m == 14) { capa = 8.; t = 0.9; f = 0.75; rel = 0.5; }
   s.uv = plano / t;
   s.c *= m == 1 || m == 2 || m == 7 ? grano(s.uv, capa, f) : granoVario(s.uv, capa, f);
@@ -297,7 +329,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros3';
+  m.customProgramCacheKey = () => 'muros4';
   return m;
 }
 
