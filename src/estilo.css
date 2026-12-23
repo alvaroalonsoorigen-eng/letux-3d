@@ -1,0 +1,91 @@
+/* Colores sacados del escudo de Letux (gules, oro y azur) sobre la cal de las fachadas. */
+:root { --cal: #fbf8f1; --tinta: #2b2320; --gules: #a5212b; --gules-osc: #82161f; --oro: #e2ab2e; --gris: #6b5f57;
+  --arr: max(12px, env(safe-area-inset-top)); --aba: max(12px, env(safe-area-inset-bottom)); --izq: max(12px, env(safe-area-inset-left)); --der: max(12px, env(safe-area-inset-right)); }
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #cfd9e2; }
+body { font-family: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: var(--tinta);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+canvas { display: block; touch-action: none; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; display: inline-block; padding: 3px 6px; margin: 0 2px; border: 1px solid #cfc6b8; border-bottom-width: 2px; border-radius: 4px; background: #fff; }
+
+.entrada { position: fixed; inset: 0; display: grid; place-items: center; overflow-y: auto; z-index: 30;
+  padding: var(--arr) var(--der) var(--aba) var(--izq); background: linear-gradient(rgba(28, 38, 54, 0.2), rgba(28, 22, 18, 0.5)); }
+.tarjeta { width: min(430px, 100%); background: var(--cal); border-top: 6px solid var(--gules); border-radius: 4px 4px 14px 14px; padding: 24px 28px 22px; text-align: center; box-shadow: 0 24px 60px rgba(20, 14, 10, 0.38); }
+.escudo { display: block; margin: 0 auto 8px; }
+.tarjeta h1 { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spacing: -0.8px; }
+.tarjeta .sub { margin: 4px 0 14px; font-size: 15px; color: var(--gris); }
+.tarjeta .intro { margin: 0 0 18px; line-height: 1.45; font-size: 16px; }
+.principal { width: 100%; min-height: 52px; border: 0; border-radius: 8px; background: var(--gules); color: #fff; font-size: 18px; font-weight: 600; }
+.principal:hover:not(:disabled) { background: var(--gules-osc); }
+.principal:disabled { background: #8b7f77; cursor: progress; }
+.fallo { margin: 12px 0 0; font-size: 14px; color: var(--gules-osc); }
+.empieza { margin: 16px 0 8px; font-size: 14px; color: var(--gris); }
+.lugares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lugares button { min-height: 44px; border: 1px solid #d9d0c2; border-radius: 8px; background: #fff; font-size: 14.5px; font-weight: 600; padding: 4px 8px; }
+.lugares button:hover:not(:disabled) { border-color: var(--gules); }
+.lugares button:disabled { opacity: 0.55; cursor: progress; }
+.tarjeta .nota { margin: 16px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--gris); }
+
+.rotulo { position: fixed; top: var(--arr); left: var(--izq); max-width: calc(100vw - 230px); padding: 8px 14px 8px 12px; border-left: 5px solid var(--gules); border-radius: 3px 8px 8px 3px;
+  background: rgba(251, 248, 241, 0.93); font-size: 16px; font-weight: 600; line-height: 1.25; pointer-events: none; z-index: 8; box-shadow: 0 3px 12px rgba(20, 14, 10, 0.18); }
+.mapa { position: fixed; top: var(--arr); right: var(--der); width: 170px; height: 170px; border-radius: 50%; overflow: hidden; border: 3px solid var(--cal);
+  box-shadow: 0 5px 18px rgba(20, 14, 10, 0.3); z-index: 9; cursor: pointer; background: #efe4cc; }
+.mapa canvas { width: 100%; height: 100%; display: block; }
+.mapa .norte { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--gules); }
+.mapa.grande { inset: var(--arr) var(--der) var(--aba) var(--izq); width: auto; height: auto; border-radius: 12px; z-index: 25; }
+.mapa .cerrar { position: absolute; top: 10px; right: 10px; font-size: 14px; font-weight: 600; background: var(--tinta); color: #fff; padding: 10px 14px; border-radius: 8px; }
+.mandos { position: fixed; top: calc(var(--arr) + 182px); right: var(--der); width: 170px; display: grid; gap: 6px; z-index: 8; }
+.mandos button { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 14px; border: 0; border-radius: 8px; background: rgba(251, 248, 241, 0.93); font-size: 14.5px; font-weight: 600; box-shadow: 0 3px 10px rgba(20, 14, 10, 0.16); }
+.mandos button:hover { background: #fff; }
+.mandos button[aria-pressed='true'] { background: var(--gules); color: #fff; }
+.mandos button[aria-pressed='true'] kbd { color: var(--tinta); }
+
+.velo { position: fixed; inset: 0; z-index: 28; display: grid; place-items: center; padding: var(--arr) var(--der) var(--aba) var(--izq); background: rgba(28, 22, 18, 0.45); }
+.panel { width: min(440px, 100%); max-height: 100%; overflow-y: auto; background: var(--cal); border-top: 6px solid var(--gules); border-radius: 4px 4px 14px 14px; padding: 14px 18px 18px; }
+.panel header { display: flex; align-items: center; justify-content: space-between; }
+.panel h2 { margin: 0; font-size: 21px; letter-spacing: -0.3px; }
+.cierra { width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; font-size: 28px; line-height: 1; }
+.panel ul { list-style: none; margin: 6px 0 14px; padding: 0; }
+.panel li button { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; border: 0; border-top: 1px solid #e4dccf; background: none; padding: 8px 4px; font-size: 16.5px; }
+.panel li button:hover b { color: var(--gules); }
+.panel li span { font-size: 14px; color: var(--gris); text-align: right; }
+.panel footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.panel footer button { min-height: 46px; border: 1px solid #d9d0c2; border-radius: 8px; background: #fff; font-size: 14.5px; font-weight: 600; }
+
+.creditos { position: fixed; right: var(--der); bottom: max(6px, env(safe-area-inset-bottom)); max-width: min(480px, calc(100vw - 24px)); font-size: 13px; line-height: 1.45; z-index: 32; display: flex; flex-direction: column-reverse; align-items: flex-end; }
+.creditos > button { border: 0; border-radius: 5px; padding: 5px 9px; font-size: 11.5px; background: rgba(251, 248, 241, 0.8); }
+.creditos > div { margin-bottom: 6px; padding: 12px 16px; background: var(--cal); border-radius: 8px; box-shadow: 0 6px 24px rgba(20, 14, 10, 0.3); user-select: text; -webkit-user-select: text; }
+.creditos p { margin: 0 0 8px; } .creditos p:last-child { margin: 0; } .creditos a { color: var(--gules); }
+
+.tactil { position: fixed; inset: 0; touch-action: none; z-index: 5; }
+.joy { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; background: rgba(251, 248, 241, 0.2); border: 2px solid rgba(251, 248, 241, 0.75); box-shadow: 0 0 0 1px rgba(20, 14, 10, 0.18); pointer-events: none; }
+.joy.fantasma { left: calc(var(--izq) + 18px); top: auto; bottom: calc(var(--aba) + 40px); margin: 0; opacity: 0.75; }
+.pomo { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(251, 248, 241, 0.92); }
+.ayuda { position: fixed; inset: auto 0 calc(var(--aba) + 168px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 12px; pointer-events: none; animation: vase 6s forwards; }
+.ayuda span { justify-self: center; text-align: center; background: rgba(43, 35, 32, 0.86); color: #fff; border-radius: 8px; padding: 9px 12px; font-size: 14.5px; font-weight: 600; }
+@keyframes vase { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.aviso-raton { position: fixed; left: 50%; top: 58%; transform: translateX(-50%); z-index: 6; pointer-events: none; background: rgba(43, 35, 32, 0.86); color: #fff; border-radius: 8px; padding: 9px 16px; font-size: 15px; font-weight: 600; }
+
+/* Móvil en vertical */
+@media (max-width: 640px) {
+  .mapa:not(.grande) { width: 112px; height: 112px; }
+  .mandos { top: calc(var(--arr) + 122px); width: 112px; }
+  .mandos button { min-height: 44px; justify-content: center; padding: 4px 6px; font-size: 14px; }
+  .rotulo { max-width: calc(100vw - 150px); font-size: 15px; }
+  .tarjeta { padding: 18px 20px; } .tarjeta h1 { font-size: 34px; }
+}
+/* Móvil en horizontal: poca altura */
+@media (max-height: 480px) {
+  .mapa:not(.grande) { width: 92px; height: 92px; }
+  .mandos { top: calc(var(--arr) + 100px); width: 112px; }
+  .mandos button { min-height: 40px; justify-content: center; padding: 2px 6px; font-size: 13.5px; }
+  .tarjeta { width: min(640px, 100%); padding: 12px 20px; } .escudo { width: 38px; height: auto; margin-bottom: 2px; }
+  .tarjeta h1 { font-size: 26px; } .tarjeta .sub { margin: 0 0 6px; } .tarjeta .intro { margin: 0 0 8px; font-size: 14.5px; } .principal { min-height: 44px; }
+  .empieza { margin: 8px 0 6px; } .lugares { grid-template-columns: repeat(4, 1fr); } .tarjeta .nota { margin-top: 8px; }
+  .panel ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; } .panel li button { min-height: 46px; }
+  .joy.fantasma { bottom: calc(var(--aba) + 16px); } .ayuda { bottom: calc(var(--aba) + 136px); padding-right: 140px; }
+}
+@media (prefers-reduced-motion: reduce) { .ayuda { animation: none; } }
+.foto #root > :not(:first-child) { display: none; }

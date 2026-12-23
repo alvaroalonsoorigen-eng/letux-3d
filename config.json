@@ -1,0 +1,6 @@
+{
+  "nombre": "Letux",
+  "casco": { "sur": 41.2496, "norte": 41.2602, "oeste": -0.8090, "este": -0.7965 },
+  "entorno": { "sur": 41.2190, "norte": 41.2910, "oeste": -0.8510, "este": -0.7550 },
+  "origen": { "lat": 41.2551, "lon": -0.8041 }
+}

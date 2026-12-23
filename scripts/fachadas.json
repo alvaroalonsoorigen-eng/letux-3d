@@ -1,0 +1,4084 @@
+{
+"000500100XL86G": {
+"m": "l",
+"c": "#c08a74",
+"k": "#2b2d2f",
+"po": "metal",
+"n": "portón metálico"
+},
+"001000100XL86G": {
+"m": "b",
+"c": "#b5b3ab",
+"k": "#7b8c93",
+"po": "metal",
+"n": "portón metálico",
+"h": "v G V"
+},
+"001000200XL86G": {
+"m": "l",
+"c": "#e3b75f",
+"k": "#26352c",
+"n": "",
+"h": "P v"
+},
+"001000300XL86G": {
+"m": "b",
+"c": "#c3c2bb",
+"k": "#8d9190",
+"po": "metal",
+"n": "portón metálico",
+"h": "V V v G v"
+},
+"001000400XL86G": {
+"m": "b",
+"c": "#afa68f",
+"k": "#9aa1a3",
+"po": "metal",
+"n": "portón metálico",
+"h": "v v G v"
+},
+"001000500XL86G": {
+"m": "b",
+"c": "#aea589",
+"k": "#4a4a42",
+"po": "metal",
+"n": "portón metálico",
+"h": "v G"
+},
+"001000700XL86G": {
+"m": "l",
+"c": "#dfa045",
+"k": "#4a3226",
+"n": "alero de madera",
+"h": "V A V/V B V"
+},
+"001000800XL86G": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#6b6862",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra, garaje metálico, reja",
+"h": "G V P R/V V V"
+},
+"001000900XL86G": {
+"m": "r",
+"c": "#f0b468",
+"k": "#7d8fa0",
+"z": 1,
+"n": "zócalo de piedra"
+},
+"002500100XL86F": {
+"m": "r",
+"c": "#e6dfcc",
+"k": "#6f7a80",
+"po": "metal",
+"n": "portón metálico",
+"h": "G v"
+},
+"002500200XL86F": {
+"m": "r",
+"c": "#d8d2c4",
+"k": "#76828a",
+"po": "metal",
+"n": "portón metálico",
+"h": "G G G"
+},
+"002500400XL86F": {
+"m": "l",
+"c": "#b8785a",
+"k": "#7b878c",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _"
+},
+"002500500XL86F": {
+"m": "r",
+"c": "#9a8c6e",
+"k": "#5b5243",
+"po": "madera",
+"n": "portón de madera",
+"h": "v G"
+},
+"002500700XL86F": {
+"m": "l",
+"c": "#a89084",
+"k": "#7a4a3a",
+"po": "metal",
+"n": "balcón corrido, garaje metálico, reja",
+"h": "V G/V V B V"
+},
+"002501000XL86F": {
+"m": "l",
+"c": "#bd6d50",
+"k": "#7fa3a0",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris, portón metálico",
+"h": "G V P V V"
+},
+"002501500XL86F": {
+"m": "r",
+"c": "#c6a064",
+"k": "#8d979d",
+"po": "metal",
+"n": "portón metálico",
+"h": "v G"
+},
+"002501600XL86F": {
+"m": "r",
+"c": "#edb932",
+"k": "#3f3a35",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P R R"
+},
+"002501800XL86F": {
+"m": "r",
+"c": "#c2b79f",
+"k": "#e6c21a",
+"n": "",
+"h": "P"
+},
+"002501900XL86F": {
+"m": "r",
+"c": "#c0a26e",
+"k": "#8a8f90",
+"n": "",
+"h": "P"
+},
+"002502000XL86F": {
+"m": "l",
+"c": "#c08862",
+"k": "#5e2330",
+"po": "metal",
+"n": "portón metálico",
+"h": "G G"
+},
+"002502300XL86F": {
+"m": "m",
+"c": "#bcae8c",
+"k": "#3a332b",
+"n": "",
+"h": "P"
+},
+"002502400XL86F": {
+"m": "m",
+"c": "#c9ae7a",
+"k": "#a9b4b8",
+"n": "",
+"h": "P"
+},
+"002502700XL86F": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#5a5a5c",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra, portón metálico",
+"h": "V G/V V/V V"
+},
+"002502800XL86F": {
+"m": "r",
+"c": "#a89888",
+"k": "#5c5a58",
+"po": "metal",
+"n": "portón metálico",
+"h": "v G"
+},
+"002502900XL86G": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#3c3c3c",
+"n": "",
+"h": "v v v V"
+},
+"002503000XL86F": {
+"m": "r",
+"c": "#ece8de",
+"k": "#8a9088",
+"n": "",
+"h": "V V/v _/V"
+},
+"002503100XL86F": {
+"m": "r",
+"c": "#efe8d6",
+"k": "#1f4a7a",
+"po": "metal",
+"n": "portón metálico, reja",
+"h": "G R P"
+},
+"002503700XL86F": {
+"m": "r",
+"c": "#cfc8b8",
+"k": "#2f5a45",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"002503900XL86F": {
+"m": "b",
+"c": "#aeaba1",
+"k": "#8a8f90",
+"n": ""
+},
+"002504800XL86F": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#2a3531",
+"po": "metal",
+"n": ""
+},
+"4095201XL8649E": {
+"m": "r",
+"c": "#edb92f",
+"k": "#7d8a94",
+"n": "chimenea",
+"h": "V P"
+},
+"4095601XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#5a4632",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra",
+"h": "v P V/v V V/_ _ v"
+},
+"4095602XL8649E": {
+"m": "r",
+"c": "#dfc08a",
+"k": "#c5cacb",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris, recercado de piedra",
+"h": "V P _/_ v V"
+},
+"4095603XL8649E": {
+"m": "r",
+"c": "#c0b19a",
+"k": "#4b3a30",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris, esquinas de piedra",
+"h": "V P/V"
+},
+"4095604XL8649E": {
+"m": "b",
+"c": "#c9beb0",
+"k": "#a9b0b2",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4095702XL8649E": {
+"m": "r",
+"c": "#e9e4d6",
+"k": "#4f8a5c",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris",
+"h": "P _/_ V"
+},
+"4095703XL8649E": {
+"m": "r",
+"c": "#e8e4da",
+"k": "#9fc4cf",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris, alero de ladrillo",
+"h": "V P/V _"
+},
+"4095704XL8649E": {
+"m": "r",
+"c": "#adaaa2",
+"k": "#5a3d30",
+"n": "reja",
+"h": "R P/B"
+},
+"4095706XL8649E": {
+"m": "r",
+"c": "#c0b0bf",
+"k": "#eeeeee",
+"po": "metal",
+"n": "portón metálico"
+},
+"4095707XL8649E": {
+"m": "r",
+"c": "#f2eedb",
+"k": "#5a4a44",
+"z": 1,
+"n": "zócalo marrón, alero de ladrillo",
+"h": "V P/V/V"
+},
+"4095708XL8649E": {
+"m": "m",
+"c": "#d3bd94",
+"k": "#8a8a86",
+"n": "",
+"h": "P/V"
+},
+"4095709XL8649E": {
+"m": "r",
+"c": "#f4b668",
+"k": "#5a5f63",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P V"
+},
+"4095710XL8649E": {
+"m": "r",
+"c": "#ac9674",
+"k": "#3a2e28",
+"n": "",
+"h": "P _/_ V/_ v"
+},
+"4095711XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#5aa868",
+"po": "metal",
+"n": "portón metálico",
+"h": "G V/V V"
+},
+"4095714XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#2f3a33",
+"z": 1,
+"po": "madera",
+"n": "zócalo gris, portón de madera",
+"h": "G P V/_ _ V"
+},
+"4095715XL8649E": {
+"m": "r",
+"c": "#ece8dd",
+"k": "#24382f",
+"z": 1,
+"po": "madera",
+"n": "zócalo gris, portón de madera",
+"h": "v V G/_ V _"
+},
+"4095716XL8649E": {
+"m": "b",
+"c": "#b3ada2",
+"k": "#e9e9e6",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G v P"
+},
+"4096602XL8649E": {
+"m": "m",
+"c": "#a88862",
+"k": "#3a2a24",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra, garaje metálico, reja",
+"h": "G V v P V"
+},
+"4096603XL8649E": {
+"m": "r",
+"c": "#f2ebde",
+"k": "#6a4a44",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P V/B/v v"
+},
+"4096604XL8649E": {
+"m": "r",
+"c": "#efebe1",
+"k": "#6f8a74",
+"n": "reja",
+"h": "R V P/V V/v v"
+},
+"4096606XL8649E": {
+"m": "r",
+"c": "#bdbcb8",
+"k": "#a8702f",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "P R/B/v"
+},
+"4096607XL8649E": {
+"m": "l",
+"c": "#e5c896",
+"k": "#2f7a4c",
+"z": 1,
+"n": "zócalo gris, alero de madera, reja",
+"h": "P R/V/v"
+},
+"4096608XL8649E": {
+"m": "r",
+"c": "#e6e3da",
+"k": "#3a3a3a",
+"z": 1,
+"n": "zócalo gris, alero de madera, reja",
+"h": "R P V/B B B/v v v"
+},
+"4096609XL8649E": {
+"m": "r",
+"c": "#ece4d2",
+"k": "#5b4632",
+"z": 1,
+"n": "zócalo gris, alero de madera",
+"h": "P V/B V/v v"
+},
+"4096610XL8649E": {
+"m": "r",
+"c": "#d6d4ce",
+"k": "#f0f0ee",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G"
+},
+"4096611XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#b37432",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P/B/v"
+},
+"4096612XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#4b4a4c",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P/V/V"
+},
+"4096613XL8649E": {
+"m": "r",
+"c": "#eed38a",
+"k": "#f2f2f0",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra, reja",
+"h": "R A/V/V"
+},
+"4096614XL8649E": {
+"m": "r",
+"c": "#e28c48",
+"k": "#a8622a",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P/V/v"
+},
+"4096615XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#5c9470",
+"z": 1,
+"n": "zócalo de piedra, recercado blanco, alero blanco, reja",
+"h": "P R/B/v"
+},
+"4096616XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#4a4a45",
+"z": 1,
+"n": "zócalo marrón, recercado blanco, alero blanco",
+"h": "P/B/v"
+},
+"4096617XL8649E": {
+"m": "l",
+"c": "#b5714e",
+"k": "#8a5a34",
+"n": "balcón corrido",
+"h": "R P P V/B B B B"
+},
+"4096618XL8649E": {
+"m": "r",
+"c": "#eee8da",
+"k": "#2f8a5a",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/B"
+},
+"4096619XL8649E": {
+"m": "r",
+"c": "#eee9dd",
+"k": "#6b6a68",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/V/V"
+},
+"4096620XL8649E": {
+"m": "l",
+"c": "#a4644e",
+"k": "#f0f0ec",
+"z": 1,
+"n": "zócalo ocre",
+"h": "V P/V"
+},
+"4096621XL8649E": {
+"m": "r",
+"c": "#bab5a8",
+"k": "#8a949a",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G"
+},
+"4096701XL8649E": {
+"m": "b",
+"c": "#ada79c",
+"k": "#c2a878",
+"n": ""
+},
+"4096702XL8649E": {
+"m": "m",
+"c": "#d3bc92",
+"k": "#2f7a55",
+"n": "",
+"h": "P P/V B"
+},
+"4096704XL8649E": {
+"m": "x",
+"c": "#e8d8b8",
+"k": "#3a3a3a",
+"e": "mal",
+"n": "",
+"h": "_/B/v"
+},
+"4096705XL8649E": {
+"m": "r",
+"c": "#efd6a2",
+"k": "#9a7a48",
+"z": 1,
+"n": "zócalo ocre",
+"h": "v P/_ V/_ V"
+},
+"4096706XL8649E": {
+"m": "m",
+"c": "#be955b",
+"k": "#6b4426",
+"e": "mal",
+"n": "",
+"h": "P/v"
+},
+"4096710XL8649E": {
+"m": "r",
+"c": "#ece5d5",
+"k": "#4a3226",
+"e": "mal",
+"n": "",
+"h": "V P/V/v"
+},
+"4096711XL8649E": {
+"m": "r",
+"c": "#f3f0e8",
+"k": "#5a5a5a",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "P R/V V"
+},
+"4096712XL8649E": {
+"m": "r",
+"c": "#aeada3",
+"k": "#3a3a38",
+"z": 1,
+"n": "zócalo verde",
+"h": "P"
+},
+"4096713XL8649E": {
+"m": "l",
+"c": "#cc8a6e",
+"k": "#7a4a2c",
+"n": "reja",
+"h": "v P R/V B"
+},
+"4096714XL8649E": {
+"m": "r",
+"c": "#d8c294",
+"k": "#3b5566",
+"e": "mal",
+"n": "",
+"h": "P/V/V"
+},
+"4096715XL8649E": {
+"m": "r",
+"c": "#eda552",
+"k": "#eeeeea",
+"z": 1,
+"po": "madera",
+"n": "zócalo de piedra, recercado blanco, portón de madera",
+"h": "V A _ V/V V B V"
+},
+"4096718XL8649E": {
+"m": "l",
+"c": "#e5c782",
+"k": "#5a4038",
+"n": "",
+"h": "V P V/B v B"
+},
+"4096719XL8649E": {
+"m": "r",
+"c": "#b0a898",
+"k": "#1f5a4a",
+"po": "metal",
+"n": "portón metálico",
+"h": "P V G/_ V V"
+},
+"4096801XL8649E": {
+"m": "r",
+"c": "#f4d798",
+"k": "#9a4a26",
+"z": 1,
+"n": "zócalo terracota",
+"h": "v P V/V V/V V"
+},
+"4096802XL8649E": {
+"m": "r",
+"c": "#eddd8c",
+"k": "#4a4a44",
+"n": "recercado blanco",
+"h": "P _ V/B v B/v _ v"
+},
+"4096803XL8649E": {
+"m": "s",
+"c": "#ddd3be",
+"k": "#a9c0cc",
+"n": "recercado de piedra",
+"h": "A"
+},
+"4096804XL8649E": {
+"m": "l",
+"c": "#cc9e6c",
+"k": "#5a4636",
+"n": "alero de ladrillo, reja",
+"h": "P R R/B B/v v v v"
+},
+"4096805XL8649E": {
+"m": "l",
+"c": "#cc9e6c",
+"k": "#3f78a8",
+"n": "alero de ladrillo",
+"h": "P P P/V V/v v v v v"
+},
+"4096806XL8649E": {
+"m": "l",
+"c": "#cfa374",
+"k": "#8a6a4a",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P P"
+},
+"4096807XL8649E": {
+"m": "l",
+"c": "#c09262",
+"k": "#5a4a3c",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P v/v v/v v"
+},
+"4096808XL8649E": {
+"m": "r",
+"c": "#d0be9f",
+"k": "#9aa0a0",
+"e": "mal",
+"n": "",
+"h": "P v"
+},
+"4096809XL8649E": {
+"m": "r",
+"c": "#dfcb9c",
+"k": "#4a3028",
+"z": 1,
+"po": "madera",
+"n": "zócalo gris, portón de madera",
+"h": "G"
+},
+"4096810XL8649E": {
+"m": "r",
+"c": "#dfc499",
+"k": "#f1f1ee",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra, garaje metálico",
+"h": "G P/V V"
+},
+"4096811XL8649E": {
+"m": "x",
+"c": "#f3f1ec",
+"k": "#7a7470",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "V V P V/V V V"
+},
+"4096814XL8649E": {
+"m": "r",
+"c": "#f2d176",
+"k": "#e8e8e6",
+"z": 1,
+"n": "zócalo gris, recercado rojo, reja",
+"h": "R P/V V"
+},
+"4097702XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#55565a",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "P R/V"
+},
+"4097703XL8649E": {
+"m": "x",
+"c": "#f5e3b5",
+"k": "#6b5040",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra, alero de madera",
+"h": "V P/V"
+},
+"4097704XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#3c352f",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "P R/V _"
+},
+"4097705XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#1f7a55",
+"n": "reja",
+"h": "R P/V"
+},
+"4097706XL8649E": {
+"m": "r",
+"c": "#cdb69a",
+"k": "#4b4b4b",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P R/v _ V"
+},
+"4097707XL8649E": {
+"m": "r",
+"c": "#c0c0bf",
+"k": "#d9d6c2",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/V"
+},
+"4097708XL8649E": {
+"m": "l",
+"c": "#cd8f55",
+"k": "#4a3226",
+"n": "reja",
+"h": "P R/V/V"
+},
+"4097709XL8649E": {
+"m": "l",
+"c": "#d6aa60",
+"k": "#a9b5b2",
+"n": "",
+"h": "P/v v"
+},
+"4097711XL8649E": {
+"m": "l",
+"c": "#c56844",
+"k": "#8a9296",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G/V"
+},
+"4097712XL8649E": {
+"m": "r",
+"c": "#f4d282",
+"k": "#6a4a30",
+"z": 1,
+"n": "zócalo ocre, reja",
+"h": "R P/v"
+},
+"4097714XL8649E": {
+"m": "r",
+"c": "#c4b99b",
+"k": "#6a5a4a",
+"e": "mal",
+"n": ""
+},
+"4097715XL8649E": {
+"m": "l",
+"c": "#d26e4c",
+"k": "#2a2626",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P A/V/v"
+},
+"4097716XL8649E": {
+"m": "l",
+"c": "#de824a",
+"k": "#e8e8e4",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "P R/V _"
+},
+"4097717XL8649E": {
+"m": "r",
+"c": "#979590",
+"k": "#2a2a2a",
+"n": "reja",
+"h": "R"
+},
+"4097718XL8649E": {
+"m": "r",
+"c": "#eeeae0",
+"k": "#4a4038",
+"n": "",
+"h": "V P/V/v"
+},
+"4097719XL8649E": {
+"m": "r",
+"c": "#f0c47c",
+"k": "#6b4030",
+"z": 1,
+"n": "zócalo terracota",
+"h": "V P/V V/V V"
+},
+"4097720XL8649E": {
+"m": "r",
+"c": "#f4eedb",
+"k": "#7a4038",
+"z": 1,
+"n": "zócalo rojo, alero de madera",
+"h": "P V/V V"
+},
+"4097721XL8649E": {
+"m": "l",
+"c": "#d5906c",
+"k": "#dfe0d8",
+"z": 1,
+"n": "zócalo rojo, alero de madera",
+"h": "_ _ _/V v V"
+},
+"4097722XL8649E": {
+"m": "m",
+"c": "#b0a792",
+"k": "#8f9490",
+"po": "metal",
+"n": ""
+},
+"4097723XL8649E": {
+"m": "b",
+"c": "#bdb9af",
+"k": "#7f95a3",
+"e": "ruina",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G"
+},
+"4097724XL8649E": {
+"m": "b",
+"c": "#cdb98f",
+"k": "#7f8f98",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4097725XL8649E": {
+"m": "r",
+"c": "#f4bc20",
+"k": "#c3d6e2",
+"z": 1,
+"n": "zócalo rojo",
+"h": "P v P/V _"
+},
+"4097726XL8649E": {
+"m": "r",
+"c": "#efece4",
+"k": "#5a554f",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris, portón metálico",
+"h": "G/V"
+},
+"4097727XL8649E": {
+"m": "r",
+"c": "#d8bc86",
+"k": "#3a5a66",
+"z": 1,
+"n": "zócalo gris, recercado blanco, reja",
+"h": "R P/V B/V V"
+},
+"4097728XL8649E": {
+"m": "l",
+"c": "#9a8690",
+"k": "#d8c79a",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G/V/V"
+},
+"4097802XL8649E": {
+"m": "r",
+"c": "#f3f1ec",
+"k": "#5a4a42",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R/V"
+},
+"4097803XL8649E": {
+"m": "l",
+"c": "#ae8e7e",
+"k": "#8fb08a",
+"z": 1,
+"n": "zócalo marrón",
+"h": "P/V/V"
+},
+"4097804XL8649E": {
+"m": "r",
+"c": "#d6d2c8",
+"k": "#4a4a48",
+"n": "reja",
+"h": "R v/V"
+},
+"4097805XL8649E": {
+"m": "r",
+"c": "#e0ded7",
+"k": "#b56a32",
+"n": "",
+"h": "V P"
+},
+"4097806XL8649E": {
+"m": "r",
+"c": "#a3a199",
+"k": "#1f2a2a",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P"
+},
+"4097807XL8649E": {
+"m": "r",
+"c": "#aba698",
+"k": "#4a4640",
+"n": ""
+},
+"4097808XL8649E": {
+"m": "r",
+"c": "#c6bda9",
+"k": "#dfe3e4",
+"n": "",
+"h": "P/V V"
+},
+"4097809XL8649E": {
+"m": "r",
+"c": "#c9c0ab",
+"k": "#dfe3e4",
+"n": "",
+"h": "P/V V"
+},
+"4097810XL8649E": {
+"m": "r",
+"c": "#dbb999",
+"k": "#5a4a40",
+"e": "mal",
+"n": "",
+"h": "P/V/V"
+},
+"4097811XL8649E": {
+"m": "m",
+"c": "#dcc49f",
+"k": "#a9a9a4",
+"e": "mal",
+"n": "",
+"h": "P P/_ V"
+},
+"4097812XL8649E": {
+"m": "m",
+"c": "#d8c097",
+"k": "#6a5a48",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "G P/_ V"
+},
+"4097813XL8649E": {
+"m": "m",
+"c": "#cdb58f",
+"k": "#5a4a3c",
+"e": "mal",
+"n": "chimenea",
+"h": "P/V"
+},
+"4097815XL8649E": {
+"m": "r",
+"c": "#f0e8d3",
+"k": "#d9a52a",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/B"
+},
+"4097816XL8649E": {
+"m": "r",
+"c": "#ece4d0",
+"k": "#5a5048",
+"n": ""
+},
+"4097819XL8649E": {
+"m": "r",
+"c": "#f1d2b2",
+"k": "#6a5a50",
+"n": "",
+"h": "P/V"
+},
+"4097820XL8649E": {
+"m": "r",
+"c": "#c6c5bf",
+"k": "#5a5a58",
+"n": ""
+},
+"4097824XL8649E": {
+"m": "r",
+"c": "#b6b3a8",
+"k": "#8a5a3c",
+"e": "mal",
+"n": "",
+"h": "P/V/v"
+},
+"4097825XL8649E": {
+"m": "r",
+"c": "#b8b4a7",
+"k": "#b8b6ac",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G P/V"
+},
+"4097826XL8649E": {
+"m": "l",
+"c": "#b96450",
+"k": "#f0f0ee",
+"n": "",
+"h": "P V P/V v"
+},
+"4097827XL8649E": {
+"m": "r",
+"c": "#f3f0ea",
+"k": "#3f4040",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P V V"
+},
+"4097828XL8649E": {
+"m": "r",
+"c": "#f3f0ea",
+"k": "#3f4040",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P V V"
+},
+"4097829XL8649E": {
+"m": "r",
+"c": "#b0ab9c",
+"k": "#3a3f42",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4097830XL8649E": {
+"m": "r",
+"c": "#cfc6b0",
+"k": "#6a7478",
+"po": "metal",
+"n": "portón metálico",
+"h": "G/v"
+},
+"4097831XL8649E": {
+"m": "m",
+"c": "#c6bba4",
+"k": "#5a4a3c",
+"e": "ruina",
+"n": ""
+},
+"4097832XL8649E": {
+"m": "r",
+"c": "#ecc893",
+"k": "#2f7a78",
+"n": ""
+},
+"4097833XL8649E": {
+"m": "r",
+"c": "#f2d29c",
+"k": "#2f7a78",
+"z": 1,
+"n": "zócalo gris, recercado rojo",
+"h": "P/V/v"
+},
+"4097834XL8649E": {
+"m": "m",
+"c": "#cca35e",
+"k": "#4a3828",
+"e": "mal",
+"n": "",
+"h": "V/v"
+},
+"4097836XL8649E": {
+"m": "l",
+"c": "#b8a288",
+"k": "#3a2a24",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P"
+},
+"4097838XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a4440",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R/v v"
+},
+"4194102XL8649C": {
+"m": "l",
+"c": "#eac870",
+"k": "#8f9498",
+"z": 1,
+"n": "zócalo rojo",
+"h": "P V"
+},
+"4194103XL8649C": {
+"m": "r",
+"c": "#eea34e",
+"k": "#3a4038",
+"z": 1,
+"n": "zócalo rojo",
+"h": "V P/v _"
+},
+"4194104XL8649C": {
+"m": "r",
+"c": "#c8bca8",
+"k": "#4d5654",
+"po": "metal",
+"n": "portón metálico",
+"h": "G v"
+},
+"4194105XL8649C": {
+"m": "l",
+"c": "#9a5a5c",
+"k": "#3a2e2a",
+"po": "metal",
+"n": "terraza, portón metálico"
+},
+"4194501XL8649C": {
+"m": "r",
+"c": "#dcd6c8",
+"k": "#6a5548",
+"z": 1,
+"n": "zócalo marrón, reja",
+"h": "_ R/V V/v v"
+},
+"4194502XL8649C": {
+"m": "r",
+"c": "#d0b696",
+"k": "#e6ecf0",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P P"
+},
+"4194503XL8649C": {
+"m": "r",
+"c": "#d0b696",
+"k": "#4f5c60",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P P/V"
+},
+"4194504XL8649C": {
+"m": "r",
+"c": "#d0b493",
+"k": "#5a6468",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "V R/V B/v V"
+},
+"4194505XL8649C": {
+"m": "r",
+"c": "#f1efea",
+"k": "#5a5048",
+"z": 1,
+"n": "zócalo rojo, reja",
+"h": "R P/V V/V"
+},
+"4194506XL8649C": {
+"m": "r",
+"c": "#f1efea",
+"k": "#4a4642",
+"z": 1,
+"n": "zócalo rojo",
+"h": "P/V/v"
+},
+"4194507XL8649C": {
+"m": "l",
+"c": "#84665c",
+"k": "#c9a45e",
+"n": "",
+"h": "V P/V/V"
+},
+"4194511XL8649C": {
+"m": "r",
+"c": "#d2c4a8",
+"k": "#7a4a4e",
+"z": 1,
+"e": "mal",
+"n": "zócalo de piedra, reja",
+"h": "R R P/V _ V"
+},
+"4194513XL8649C": {
+"m": "l",
+"c": "#bc7854",
+"k": "#3f5f43",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G"
+},
+"4194514XL8649C": {
+"m": "b",
+"c": "#dad6ca",
+"k": "#eceff0",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4194515XL8649C": {
+"m": "l",
+"c": "#b46e49",
+"k": "#6f7c84",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G _"
+},
+"4194516XL8649C": {
+"m": "m",
+"c": "#b2a690",
+"k": "#8f9294",
+"po": "madera",
+"n": "portón de madera",
+"h": "G"
+},
+"4194518XL8649C": {
+"m": "l",
+"c": "#d07e4e",
+"k": "#8a9498",
+"po": "metal",
+"n": "portón metálico",
+"h": "G P V"
+},
+"4194519XL8649C": {
+"m": "m",
+"c": "#d4bc8c",
+"k": "#7f8a90",
+"po": "metal",
+"n": "portón metálico",
+"h": "v G V V V"
+},
+"4194520XL8649C": {
+"m": "l",
+"c": "#e09e44",
+"k": "#4a4644",
+"z": 1,
+"n": "zócalo de piedra, alero de madera, reja",
+"h": "P R/V V"
+},
+"4194521XL8649C": {
+"m": "b",
+"c": "#b9af99",
+"k": "#6b6a68",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _"
+},
+"4194522XL8649C": {
+"m": "r",
+"c": "#f2ecdf",
+"k": "#6a3f28",
+"z": 1,
+"n": "zócalo rojo",
+"h": "P V/V"
+},
+"4194523XL8649C": {
+"m": "r",
+"c": "#f0eadd",
+"k": "#5f5f5c",
+"z": 1,
+"n": "zócalo ocre",
+"h": "P/B/v"
+},
+"4194524XL8649C": {
+"m": "r",
+"c": "#f0ebe0",
+"k": "#3a3530",
+"z": 1,
+"n": "zócalo ocre",
+"h": "P V/B/v"
+},
+"4194525XL8649C": {
+"m": "r",
+"c": "#efebe2",
+"k": "#7fa58c",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/B"
+},
+"4194527XL8649C": {
+"m": "l",
+"c": "#b97553",
+"k": "#8a9094",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4194529XL8649C": {
+"m": "l",
+"c": "#b86a54",
+"k": "#55b53a",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4194530XL8649C": {
+"m": "l",
+"c": "#d07c4c",
+"k": "#d8dcdc",
+"n": "reja",
+"h": "P R/_ V"
+},
+"4194532XL8649C": {
+"m": "r",
+"c": "#d3c4a0",
+"k": "#7e8a90",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4194533XL8649C": {
+"m": "x",
+"c": "#d3ccbc",
+"k": "#5a4030",
+"n": "",
+"h": "V/V"
+},
+"4194534XL8649C": {
+"m": "m",
+"c": "#dbbc76",
+"k": "#9aa2a6",
+"po": "metal",
+"n": "portón metálico",
+"h": "v G _"
+},
+"4194535XL8649C": {
+"m": "m",
+"c": "#c9a67c",
+"k": "#5a6470",
+"po": "metal",
+"n": "reja,portón metálico",
+"h": "G R"
+},
+"4194536XL8649C": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#6a7480",
+"po": "metal",
+"n": "portón metálico",
+"h": "G v"
+},
+"4194537XL8649C": {
+"m": "r",
+"c": "#efdfae",
+"k": "#e6e4d4",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G"
+},
+"4194538XL8649C": {
+"m": "r",
+"c": "#b8a688",
+"k": "#8a8478",
+"n": "",
+"h": "P V"
+},
+"4194539XL8649C": {
+"m": "r",
+"c": "#a39684",
+"k": "#7a2f3a",
+"po": "metal",
+"n": "portón metálico",
+"h": "G/V"
+},
+"4194541XL8649C": {
+"m": "r",
+"c": "#9a6468",
+"k": "#5a4a3a",
+"z": 1,
+"n": "zócalo de piedra,recercado ocre",
+"h": "V P V"
+},
+"4194547XL8649C": {
+"m": "r",
+"c": "#e4ddd2",
+"k": "#6b5f52",
+"po": "metal",
+"n": "portón metálico",
+"h": "P G P/B B"
+},
+"4194551XL8649C": {
+"m": "l",
+"c": "#c08a5c",
+"k": "#4f6468",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G v/V V"
+},
+"4194552XL8649C": {
+"m": "r",
+"c": "#dcae9c",
+"k": "#6b4a35",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G/V"
+},
+"4194553XL8649C": {
+"m": "r",
+"c": "#d8cbb8",
+"k": "#6a6e6e",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra,reja,terraza,portón metálico",
+"h": "R R P R G/V V"
+},
+"4194554XL8649C": {
+"m": "r",
+"c": "#f0e3c0",
+"k": "#6a6a66",
+"z": 1,
+"n": "zócalo ocre,reja",
+"h": "P P/B"
+},
+"4194555XL8649C": {
+"m": "l",
+"c": "#b98a66",
+"k": "#8a9089",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "G v"
+},
+"4194556XL8649C": {
+"m": "r",
+"c": "#e3a021",
+"k": "#d8d8d4",
+"z": 1,
+"n": "zócalo de piedra,alero blanco",
+"h": "V P V"
+},
+"4194557XL8649C": {
+"m": "l",
+"c": "#9a6650",
+"k": "#4a3a32",
+"z": 1,
+"n": "zócalo de piedra,reja",
+"h": "R P/B B"
+},
+"4194561XL8649C": {
+"m": "m",
+"c": "#b5a58e",
+"k": "#8fb0c2",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "P G"
+},
+"4195401XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a3f38",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P R/v B"
+},
+"4195402XL8649E": {
+"m": "r",
+"c": "#8a3a44",
+"k": "#e8e2cc",
+"z": 1,
+"n": "zócalo de piedra,recercado ocre,reja",
+"h": "R P V/_ B V/_ V _"
+},
+"4195403XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#6b4a2e",
+"z": 1,
+"po": "madera",
+"n": "zócalo gris,portón de madera",
+"h": "G P v/B B/v v"
+},
+"4195404XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#6b5a45",
+"n": "reja",
+"h": "P R/B/v"
+},
+"4195405XL8649E": {
+"m": "r",
+"c": "#e3d8b8",
+"k": "#4a3a30",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/V"
+},
+"4195406XL8649E": {
+"m": "m",
+"c": "#b8a48a",
+"k": "#5c6066",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4195408XL8649E": {
+"m": "r",
+"c": "#d9cdb0",
+"k": "#4a3c30",
+"n": "",
+"h": "V P P R/B B B/v v v"
+},
+"4195409XL8649E": {
+"m": "l",
+"c": "#e2d8c0",
+"k": "#5a4a52",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "P R/V"
+},
+"4195410XL8649E": {
+"m": "l",
+"c": "#c08a80",
+"k": "#eceae4",
+"po": "metal",
+"n": "alero blanco,garaje metálico",
+"h": "P P G/B B"
+},
+"4195411XL8649E": {
+"m": "l",
+"c": "#dcc48c",
+"k": "#8a5a34",
+"z": 1,
+"po": "metal",
+"n": "zócalo marrón,recercado blanco,garaje metálico",
+"h": "P G/V V"
+},
+"4195412XL8649E": {
+"m": "r",
+"c": "#f0e6d4",
+"k": "#8a5a30",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris,alero de madera,garaje metálico",
+"h": "G V P/V V"
+},
+"4195413XL8649E": {
+"m": "r",
+"c": "#eed9a8",
+"k": "#8a5424",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "V A"
+},
+"4195414XL8649E": {
+"m": "s",
+"c": "#e6d3a4",
+"k": "#7c8488",
+"po": "metal",
+"n": "terraza,portón metálico",
+"h": "G P"
+},
+"4195415XL8649E": {
+"m": "l",
+"c": "#8f7d6c",
+"k": "#b98a3a",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G P/V V"
+},
+"4195416XL8649E": {
+"m": "l",
+"c": "#a58a70",
+"k": "#7a4a2a",
+"z": 1,
+"n": "zócalo de piedra,reja",
+"h": "R P/B"
+},
+"4195417XL8649E": {
+"m": "r",
+"c": "#f0cf9e",
+"k": "#8a6440",
+"n": "reja",
+"h": "R P/B/v"
+},
+"4195418XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a4540",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "V P R/V B/v v"
+},
+"4195419XL8649E": {
+"m": "r",
+"c": "#ede8dd",
+"k": "#7a746c",
+"z": 1,
+"n": "zócalo gris",
+"h": "P P/B V B"
+},
+"4195421XL8649E": {
+"m": "r",
+"c": "#f3e6c4",
+"k": "#8a5a30",
+"z": 1,
+"n": "zócalo de piedra,recercado ocre",
+"h": "P/V/v"
+},
+"4195422XL8649E": {
+"m": "r",
+"c": "#dcc697",
+"k": "#b0803c",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris",
+"h": "V V P/V V V"
+},
+"4195423XL8649E": {
+"m": "l",
+"c": "#d98c3c",
+"k": "#4a3020",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "P R P/v B"
+},
+"4195424XL8649E": {
+"m": "l",
+"c": "#dd9a3a",
+"k": "#3f2c22",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "P R"
+},
+"4195425XL8649E": {
+"m": "r",
+"c": "#d2cdc8",
+"k": "#2f6b52",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P v/B/v"
+},
+"4195426XL8649E": {
+"m": "r",
+"c": "#e6dfc8",
+"k": "#9fb0b8",
+"po": "metal",
+"n": "terraza,garaje metálico",
+"h": "G"
+},
+"4195427XL8649E": {
+"m": "m",
+"c": "#d8ccac",
+"k": "#b98a50",
+"z": 1,
+"n": "zócalo de piedra,recercado blanco,reja",
+"h": "R R P/V"
+},
+"4195428XL8649E": {
+"m": "r",
+"c": "#9c9484",
+"k": "#d6d4c8",
+"e": "mal",
+"n": "",
+"h": "R P v/V V/v v"
+},
+"4195429XL8649E": {
+"m": "r",
+"c": "#b0a898",
+"k": "#2f4a38",
+"n": "",
+"h": "P"
+},
+"4195430XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8f979c",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4195431XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a3a30",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "R P/V V"
+},
+"4195433XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8a8478",
+"z": 1,
+"n": "zócalo gris,reja,alero blanco",
+"h": "R P/V V"
+},
+"4195434XL8649E": {
+"m": "r",
+"c": "#dfb23c",
+"k": "#e8e6de",
+"z": 1,
+"n": "zócalo gris,recercado blanco",
+"h": "P/_ V"
+},
+"4195435XL8649E": {
+"m": "r",
+"c": "#dfb23c",
+"k": "#5f4634",
+"z": 1,
+"n": "zócalo gris,recercado blanco",
+"h": "P/V/V"
+},
+"4195437XL8649E": {
+"m": "r",
+"c": "#c0b9ad",
+"k": "#e4e2dc",
+"n": "reja",
+"h": "P R/V V"
+},
+"4195438XL8649E": {
+"m": "r",
+"c": "#c2bbb0",
+"k": "#e4e2dc",
+"n": "reja",
+"h": "V P R/V V"
+},
+"4195439XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#6a6258",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/V/V"
+},
+"4195440XL8649E": {
+"m": "r",
+"c": "#b5aa98",
+"k": "#5a5048",
+"e": "mal",
+"n": "reja",
+"h": "R P/V/v"
+},
+"4195441XL8649E": {
+"m": "r",
+"c": "#e6d8b0",
+"k": "#4a443c",
+"z": 1,
+"n": "zócalo gris",
+"h": "P v/B/v"
+},
+"4195443XL8649E": {
+"m": "l",
+"c": "#e2c48c",
+"k": "#7a5230",
+"n": "alero de madera",
+"h": "P V/V V"
+},
+"4195803XL8649E": {
+"m": "r",
+"c": "#d6c592",
+"k": "#6a5a48",
+"n": "chimenea"
+},
+"4195804XL8649E": {
+"m": "s",
+"c": "#cfae74",
+"k": "#c98a34",
+"n": "",
+"h": "P"
+},
+"4195805XL8649E": {
+"m": "s",
+"c": "#cfae74",
+"k": "#d8d6cc",
+"n": "",
+"h": "P"
+},
+"4195806XL8649E": {
+"m": "s",
+"c": "#cfae74",
+"k": "#b8742c",
+"n": "",
+"h": "P"
+},
+"4195807XL8649E": {
+"m": "s",
+"c": "#c9ab78",
+"k": "#b87a34",
+"n": "esquinas de piedra",
+"h": "P P P/B V/v v"
+},
+"4195808XL8649E": {
+"m": "r",
+"c": "#f0dc90",
+"k": "#8a5a2c",
+"z": 1,
+"n": "zócalo gris,reja,alero de madera",
+"h": "R v/_ v/V"
+},
+"4195809XL8649E": {
+"m": "l",
+"c": "#5c4a48",
+"k": "#6a4020",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P/B/V"
+},
+"4195810XL8649E": {
+"m": "r",
+"c": "#e8dfd0",
+"k": "#5a5650",
+"z": 1,
+"n": "zócalo de piedra,terraza",
+"h": "P/B/V"
+},
+"4195811XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8a6a44",
+"n": "",
+"h": "V P P/V V/v v"
+},
+"4195812XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#5a4c40",
+"z": 1,
+"n": "zócalo gris",
+"h": "V V P/V V/v v"
+},
+"4195813XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4f4a48",
+"z": 1,
+"n": "zócalo gris,recercado azul",
+"h": "P V/B/V"
+},
+"4195814XL8649E": {
+"m": "r",
+"c": "#bda58c",
+"k": "#8a7a68",
+"e": "mal",
+"n": "",
+"h": "_ P/V/v"
+},
+"4195817XL8649E": {
+"m": "r",
+"c": "#efe6d2",
+"k": "#4a4540",
+"n": "",
+"h": "P P/V B"
+},
+"4195818XL8649E": {
+"m": "m",
+"c": "#a8967c",
+"k": "#4a4a48",
+"n": "",
+"h": "P/B/V"
+},
+"4195819XL8649E": {
+"m": "m",
+"c": "#c2b5a2",
+"k": "#4a4644",
+"n": "",
+"h": "_/B/v"
+},
+"4195820XL8649E": {
+"m": "r",
+"c": "#dcc49c",
+"k": "#8a7458",
+"z": 1,
+"n": "zócalo gris,alero de madera",
+"h": "v P R/V V/v v"
+},
+"4195821XL8649E": {
+"m": "r",
+"c": "#b8ada0",
+"k": "#7a6c5c",
+"e": "mal",
+"n": "",
+"h": "P v/V/v"
+},
+"4195822XL8649E": {
+"m": "r",
+"c": "#b9a89c",
+"k": "#5a4a3c",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris",
+"h": "R P/B/v"
+},
+"4195823XL8649E": {
+"m": "r",
+"c": "#e6ded4",
+"k": "#4a4238",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "P R/B/v"
+},
+"4195824XL8649E": {
+"m": "r",
+"c": "#c4b5a0",
+"k": "#4f4840",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "P R/V/v"
+},
+"4195825XL8649E": {
+"m": "r",
+"c": "#dd8a6c",
+"k": "#4a4440",
+"n": "recercado blanco,reja",
+"h": "P R/B/V"
+},
+"4195826XL8649E": {
+"m": "l",
+"c": "#dcb56c",
+"k": "#6a5c50",
+"n": "reja,alero de madera",
+"h": "R P/V"
+},
+"4195827XL8649E": {
+"m": "r",
+"c": "#ede6d8",
+"k": "#6a2f38",
+"z": 1,
+"n": "zócalo azul",
+"h": "P v/_ v"
+},
+"4195828XL8649E": {
+"m": "x",
+"c": "#c9b798",
+"k": "#5a4a3c",
+"z": 1,
+"n": "zócalo de piedra,reja,alero blanco",
+"h": "P R/B/V"
+},
+"4195829XL8649E": {
+"m": "r",
+"c": "#a39a90",
+"k": "#4a5048",
+"e": "mal",
+"n": "",
+"h": "P/B/v"
+},
+"4195830XL8649E": {
+"m": "x",
+"c": "#b9a288",
+"k": "#6a8a78",
+"n": "esquinas de piedra",
+"h": "P R/V/v"
+},
+"4195831XL8649E": {
+"m": "r",
+"c": "#e9dcb8",
+"k": "#3a4250",
+"z": 1,
+"n": "zócalo rojo,reja",
+"h": "P R/B/V"
+},
+"4195832XL8649E": {
+"m": "r",
+"c": "#f2dfae",
+"k": "#c89a44",
+"z": 1,
+"n": "zócalo de piedra,recercado de piedra,esquinas de piedra",
+"h": "_ P/V"
+},
+"4195833XL8649E": {
+"m": "r",
+"c": "#ecdcb4",
+"k": "#4a3a30",
+"z": 1,
+"n": "zócalo rojo",
+"h": "_ P/V/V"
+},
+"4195834XL8649E": {
+"m": "r",
+"c": "#ecdcb0",
+"k": "#7a5a38",
+"z": 1,
+"n": "zócalo de piedra,recercado ocre,reja",
+"h": "R P R/B B/v v"
+},
+"4195835XL8649E": {
+"m": "r",
+"c": "#f2dfb0",
+"k": "#7a2f2a",
+"z": 1,
+"n": "zócalo gris,recercado rojo",
+"h": "P R/B V V/v v"
+},
+"4195836XL8649E": {
+"m": "r",
+"c": "#d2b578",
+"k": "#8a8f94",
+"e": "mal",
+"n": "",
+"h": "V P"
+},
+"4195837XL8649E": {
+"m": "r",
+"c": "#e6e0d6",
+"k": "#5a5048",
+"n": "reja",
+"h": "R P/B/V"
+},
+"4195838XL8649E": {
+"m": "r",
+"c": "#e4d6bc",
+"k": "#7d2a3a",
+"z": 1,
+"po": "metal",
+"n": "zócalo marrón,reja,terraza,portón metálico",
+"h": "G P R/B V V"
+},
+"4196403XL8649E": {
+"m": "r",
+"c": "#e2ded3",
+"k": "#5c6166",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra,reja,portón metálico",
+"h": "P R G/V V B"
+},
+"4196404XL8649E": {
+"m": "m",
+"c": "#a9825a",
+"k": "#5a5e60",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G G"
+},
+"4196405XL8649E": {
+"m": "r",
+"c": "#dcc0b4",
+"k": "#f0efea",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra,reja,garaje metálico",
+"h": "G P R P G/B V B V B/B V V V B"
+},
+"4196406XL8649E": {
+"m": "r",
+"c": "#dcc0b4",
+"k": "#f0efea",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra,reja,garaje metálico",
+"h": "G P R P G/B V B V B/B V V V B"
+},
+"4196407XL8649E": {
+"m": "m",
+"c": "#a9825a",
+"k": "#5a5e60",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G G"
+},
+"4196601XL8649E": {
+"m": "r",
+"c": "#eec04a",
+"k": "#4a3428",
+"z": 1,
+"n": "zócalo gris,chimenea",
+"h": "v P/_ V"
+},
+"4196602XL8649E": {
+"m": "r",
+"c": "#a83a40",
+"k": "#eceae4",
+"z": 1,
+"n": "zócalo de piedra,recercado blanco,reja",
+"h": "R P/B/V"
+},
+"4196603XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a4038",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "V P/V/v"
+},
+"4196604XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8a5428",
+"z": 1,
+"n": "zócalo rojo,balcón corrido,reja",
+"h": "R P/B/v"
+},
+"4196605XL8649E": {
+"m": "r",
+"c": "#f0e8d4",
+"k": "#a8692c",
+"z": 1,
+"n": "zócalo de piedra,recercado de piedra,balcón corrido,reja",
+"h": "P R/B/V"
+},
+"4196606XL8649E": {
+"m": "r",
+"c": "#a8a49c",
+"k": "#dedcd4",
+"n": "reja",
+"h": "R P/B/v"
+},
+"4196607XL8649E": {
+"m": "r",
+"c": "#a39f97",
+"k": "#7fb0bc",
+"n": "reja",
+"h": "R P/B/v"
+},
+"4196608XL8649E": {
+"m": "r",
+"c": "#c8c2b6",
+"k": "#6a5844",
+"n": "reja",
+"h": "R P R P/B B"
+},
+"4196609XL8649E": {
+"m": "r",
+"c": "#e6cdc6",
+"k": "#4a4038",
+"z": 1,
+"n": "zócalo ocre",
+"h": "P/B/v"
+},
+"4196610XL8649E": {
+"m": "x",
+"c": "#f0dfa4",
+"k": "#5a6a8a",
+"z": 1,
+"n": "zócalo de piedra,reja",
+"h": "R A/B/V"
+},
+"4196611XL8649E": {
+"m": "r",
+"c": "#f0dca0",
+"k": "#3f4a66",
+"z": 1,
+"n": "zócalo de piedra,balcón corrido,reja",
+"h": "A R P/_ B _/_ V _"
+},
+"4196612XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8a8078",
+"n": "reja",
+"h": "P R P/B/V V"
+},
+"4196613XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8a8078",
+"n": "reja",
+"h": "P R P/B/V V"
+},
+"4196614XL8649E": {
+"m": "r",
+"c": "#dfb670",
+"k": "#4a3028",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "R P R V/B B B B/v v v v"
+},
+"4196615XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#d8d8c8",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G G P"
+},
+"4196616XL8649E": {
+"m": "r",
+"c": "#cfccc4",
+"k": "#4a4440",
+"z": 1,
+"n": "zócalo gris",
+"h": "P v/B/V"
+},
+"4196617XL8649E": {
+"m": "r",
+"c": "#d6ccb8",
+"k": "#1f6b48",
+"z": 1,
+"n": "zócalo gris,reja",
+"h": "P R/B v/v _"
+},
+"4196618XL8649E": {
+"m": "r",
+"c": "#dc9a50",
+"k": "#4a2c24",
+"z": 1,
+"n": "zócalo de piedra,reja",
+"h": "P R/B/v"
+},
+"4196619XL8649E": {
+"m": "r",
+"c": "#cfa4a8",
+"k": "#4a2c24",
+"z": 1,
+"po": "madera",
+"n": "zócalo de piedra,portón de madera",
+"h": "G v/V V"
+},
+"4197103XL8649E": {
+"m": "l",
+"c": "#b5694e",
+"k": "#868c90",
+"po": "metal",
+"n": "portón metálico",
+"h": "G G"
+},
+"4197104XL8649E": {
+"m": "b",
+"c": "#a39c96",
+"k": "#a3a8aa",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G G"
+},
+"4197105XL8649E": {
+"m": "b",
+"c": "#a39c96",
+"k": "#a3a8aa",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G G G"
+},
+"4197106XL8649E": {
+"m": "b",
+"c": "#a39c96",
+"k": "#a3a8aa",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G G"
+},
+"4197107XL8649E": {
+"m": "r",
+"c": "#ece4d2",
+"k": "#6f7678",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris,portón metálico",
+"h": "G G"
+},
+"4197108XL8649E": {
+"m": "m",
+"c": "#c2a26a",
+"k": "#8a8a84",
+"n": ""
+},
+"4197109XL8649E": {
+"m": "r",
+"c": "#e0dcd2",
+"k": "#6f7a7c",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G P"
+},
+"4197110XL8649E": {
+"m": "b",
+"c": "#a8a49c",
+"k": "#dcdfdc",
+"n": "",
+"h": "P"
+},
+"4197111XL8649E": {
+"m": "r",
+"c": "#c9ab7c",
+"k": "#8a7c70",
+"e": "mal",
+"n": "",
+"h": "P v"
+},
+"4197112XL8649E": {
+"m": "r",
+"c": "#dc8f38",
+"k": "#2e2a2a",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G"
+},
+"4197113XL8649E": {
+"m": "m",
+"c": "#c9a562",
+"k": "#8a8074",
+"e": "mal",
+"n": "",
+"h": "P"
+},
+"4197114XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#7a8a94",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4197115XL8649E": {
+"m": "l",
+"c": "#b0664a",
+"k": "#8496a0",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G/_ V"
+},
+"4197116XL8649E": {
+"m": "m",
+"c": "#c2a57c",
+"k": "#5a2c28",
+"po": "metal",
+"n": "garaje metálico",
+"h": "_ G"
+},
+"4197117XL8649E": {
+"m": "r",
+"c": "#c6c2b8",
+"k": "#7c8894",
+"po": "metal",
+"n": "portón metálico",
+"h": "G/V"
+},
+"4197118XL8649E": {
+"m": "r",
+"c": "#c2bcae",
+"k": "#9fb0b8",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G"
+},
+"4197119XL8649E": {
+"m": "r",
+"c": "#ecd68c",
+"k": "#5a4a44",
+"z": 1,
+"n": "zócalo marrón",
+"h": "P P/V B/v v"
+},
+"4197120XL8649E": {
+"m": "m",
+"c": "#b89a72",
+"k": "#8a7c6c",
+"po": "madera",
+"n": "portón de madera",
+"h": "G V/V V/v v"
+},
+"4197121XL8649E": {
+"m": "l",
+"c": "#dccb9c",
+"k": "#4a6470",
+"po": "metal",
+"n": "reja,terraza,garaje metálico",
+"h": "R P G/B V"
+},
+"4197122XL8649E": {
+"m": "m",
+"c": "#a39a88",
+"k": "#5f7f8e",
+"po": "metal",
+"n": "portón metálico",
+"h": "G/V/v"
+},
+"4197123XL8649E": {
+"m": "m",
+"c": "#a8967a",
+"k": "#5a3c28",
+"n": "reja",
+"h": "R P/V B/v"
+},
+"4197124XL8649E": {
+"m": "m",
+"c": "#9c9284",
+"k": "#4a342c",
+"n": "",
+"h": "_ P/_ V/_ v"
+},
+"4197125XL8649E": {
+"m": "x",
+"c": "#dc9230",
+"k": "#7a6a58",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra,portón metálico",
+"h": "G P V/V V/V V"
+},
+"4197126XL8649E": {
+"m": "r",
+"c": "#e9e6df",
+"k": "#8a8c8a",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G v/V v/v"
+},
+"4197127XL8649E": {
+"m": "r",
+"c": "#e4dccc",
+"k": "#2f5a40",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris,reja",
+"h": "V R P/V V"
+},
+"4197128XL8649E": {
+"m": "r",
+"c": "#f0c414",
+"k": "#d8d4c8",
+"n": "",
+"h": "V P V"
+},
+"4197129XL8649E": {
+"m": "r",
+"c": "#ece6d8",
+"k": "#737c80",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris,portón metálico",
+"h": "G G"
+},
+"4197501XL8649G": {
+"m": "l",
+"c": "#a85a38",
+"k": "#8a9094",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _/_ V"
+},
+"4197502XL8649G": {
+"m": "l",
+"c": "#b0644a",
+"k": "#8a8a80",
+"n": ""
+},
+"4197503XL8649G": {
+"m": "m",
+"c": "#cdb080",
+"k": "#c89a44",
+"po": "madera",
+"n": "portón de madera",
+"h": "G"
+},
+"4198801XL8649G": {
+"m": "r",
+"c": "#dcd9d0",
+"k": "#7a8c9a",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris,recercado ocre,portón metálico",
+"h": "P G V/V V V"
+},
+"4198804XL8649G": {
+"m": "r",
+"c": "#dfbd74",
+"k": "#7c8894",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris,garaje metálico",
+"h": "G G/V V"
+},
+"4198805XL8649G": {
+"m": "r",
+"c": "#e2dfd8",
+"k": "#8a929a",
+"po": "metal",
+"n": "portón metálico"
+},
+"4198806XL8649G": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a9a28",
+"po": "metal",
+"n": "portón metálico",
+"h": "P G"
+},
+"4198807XL8649G": {
+"m": "r",
+"c": "#e8cc84",
+"k": "#e4e4de",
+"z": 1,
+"n": "zócalo gris,reja,terraza",
+"h": "R v P/V V"
+},
+"4198808XL8649G": {
+"m": "m",
+"c": "#b08a68",
+"k": "#6a5a4c",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "G"
+},
+"4198809XL8649G": {
+"m": "l",
+"c": "#b8a184",
+"k": "#eceae4",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "G v/V V"
+},
+"4198810XL8649G": {
+"m": "l",
+"c": "#b5694a",
+"k": "#6f8496",
+"po": "metal",
+"n": "portón metálico"
+},
+"4290401XL8649A": {
+"m": "m",
+"c": "#d8c49a",
+"k": "#3a3a38",
+"n": ""
+},
+"4291501XL8649A": {
+"m": "b",
+"c": "#d8cfb8",
+"k": "#8a8a84",
+"n": ""
+},
+"4293102XL8649C": {
+"m": "m",
+"c": "#b3a288",
+"k": "#4f6460",
+"po": "metal",
+"n": "portón metálico",
+"h": "G V V"
+},
+"4294801XL8649C": {
+"m": "r",
+"c": "#e6bd52",
+"k": "#8fb0c4",
+"z": 1,
+"n": "zócalo marrón,reja",
+"h": "R P V/_ V V"
+},
+"4294802XL8649C": {
+"m": "r",
+"c": "#eee4c4",
+"k": "#6a5e58",
+"po": "metal",
+"n": "balcón corrido,garaje metálico",
+"h": "G G V/B B"
+},
+"4294803XL8649C": {
+"m": "m",
+"c": "#c4aa82",
+"k": "#7a5a34",
+"n": "",
+"h": "P/B/v"
+},
+"4294804XL8649C": {
+"m": "r",
+"c": "#e8bc4c",
+"k": "#e8e6e0",
+"z": 1,
+"n": "zócalo marrón,reja",
+"h": "R P/V V/V V"
+},
+"4294805XL8649C": {
+"m": "r",
+"c": "#dccda8",
+"k": "#b07c34",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "G V P/V V _"
+},
+"4294806XL8649C": {
+"m": "r",
+"c": "#a89c8c",
+"k": "#8a8c8c",
+"po": "metal",
+"n": "portón metálico",
+"h": "G v"
+},
+"4294808XL8649C": {
+"m": "r",
+"c": "#eab872",
+"k": "#8a5a2c",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra,alero de madera,garaje metálico",
+"h": "G P V/V V V"
+},
+"4294809XL8649C": {
+"m": "l",
+"c": "#e0bc68",
+"k": "#f0b818",
+"po": "metal",
+"n": "balcón corrido,reja,portón metálico",
+"h": "G P R/B B"
+},
+"4294810XL8649C": {
+"m": "r",
+"c": "#ecd08a",
+"k": "#4a3428",
+"z": 1,
+"n": "zócalo marrón",
+"h": "R P/B B"
+},
+"4294811XL8649C": {
+"m": "r",
+"c": "#e6d0cc",
+"k": "#4a4440",
+"po": "metal",
+"n": "garaje metálico",
+"h": "_ G/B B/v v"
+},
+"4294812XL8649C": {
+"m": "r",
+"c": "#ecc868",
+"k": "#c08a34",
+"po": "metal",
+"n": "alero de madera,reja,garaje metálico",
+"h": "R P G/V V V"
+},
+"4294814XL8649C": {
+"m": "r",
+"c": "#eadcd8",
+"k": "#4a3a38",
+"z": 1,
+"n": "zócalo rojo,recercado rojo,reja",
+"h": "R P R P/B V V/V V V"
+},
+"4294815XL8649C": {
+"m": "b",
+"c": "#b8b0a4",
+"k": "#f0f0ec",
+"e": "mal",
+"po": "metal",
+"n": "estructura de hormigón sin cerrar,garaje metálico",
+"h": "G/_/_"
+},
+"4294816XL8649C": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4f565c",
+"po": "metal",
+"n": "portón metálico",
+"h": "V P G v"
+},
+"4294817XL8649C": {
+"m": "r",
+"c": "#e6ddcc",
+"k": "#2f9a5c",
+"n": "",
+"h": "v V P"
+},
+"4294818XL8649C": {
+"m": "l",
+"c": "#c07a58",
+"k": "#7c8080",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico"
+},
+"4294820XL8649C": {
+"m": "b",
+"c": "#c4baa0",
+"k": "#8a8a84",
+"n": ""
+},
+"4294821XL8649C": {
+"m": "m",
+"c": "#c49a5c",
+"k": "#e6e8ea",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G/v"
+},
+"4294822XL8649C": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#a8acb0",
+"z": 1,
+"po": "metal",
+"n": "zócalo verde,portón metálico",
+"h": "P G/V V"
+},
+"4294823XL8649C": {
+"m": "m",
+"c": "#cf9f5c",
+"k": "#8f8878",
+"n": "",
+"h": "v v P"
+},
+"4294824XL8649C": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8fbcdc",
+"po": "metal",
+"n": "portón metálico",
+"h": "V V G v"
+},
+"4294825XL8649C": {
+"m": "l",
+"c": "#c8784a",
+"k": "#8fb0bc",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4294826XL8649C": {
+"m": "r",
+"c": "#ebe6dc",
+"k": "#4a4440",
+"po": "metal",
+"n": "balcón corrido,portón metálico",
+"h": "G v P/B B V V V"
+},
+"4294829XL8649C": {
+"m": "r",
+"c": "#dcc0ae",
+"k": "#6f7c84",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _"
+},
+"4295301XL8649E": {
+"m": "r",
+"c": "#ece6d6",
+"k": "#4a3a2e",
+"z": 1,
+"n": "zócalo gris",
+"h": "R P/B B/v v"
+},
+"4295302XL8649E": {
+"m": "r",
+"c": "#dcd8cd",
+"k": "#3f4a48",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P/V V/v v"
+},
+"4295303XL8649E": {
+"m": "r",
+"c": "#e2dccd",
+"k": "#5fa08c",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris",
+"h": "P/B/v"
+},
+"4295304XL8649E": {
+"m": "r",
+"c": "#dddad0",
+"k": "#4a4540",
+"z": 1,
+"n": "zócalo gris, balcón corrido, alero de madera",
+"h": "v G/B B/v v"
+},
+"4295305XL8649E": {
+"m": "r",
+"c": "#d3cec3",
+"k": "#3a3c40",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R G/V V"
+},
+"4295307XL8649E": {
+"m": "x",
+"c": "#f1ede4",
+"k": "#7f9cab",
+"z": 1,
+"n": "zócalo de piedra, recercado ocre",
+"h": "P v/V/v"
+},
+"4295308XL8649E": {
+"m": "l",
+"c": "#e0bd78",
+"k": "#4a3b30",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P/V/V"
+},
+"4295309XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#e6e6e2",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P/V/V"
+},
+"4295310XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#8a8f92",
+"z": 1,
+"n": "zócalo de piedra, recercado ocre",
+"h": "_ P/V _"
+},
+"4295311XL8649E": {
+"m": "r",
+"c": "#d9d3c4",
+"k": "#4b4a42",
+"e": "mal",
+"n": "",
+"h": "_ P/V _"
+},
+"4295312XL8649E": {
+"m": "r",
+"c": "#ecd2a0",
+"k": "#4a3632",
+"z": 1,
+"n": "zócalo gris, recercado de piedra, reja",
+"h": "R P R P/V V"
+},
+"4295601XL8649E": {
+"m": "r",
+"c": "#ddd3c0",
+"k": "#e4e2da",
+"z": 1,
+"n": "zócalo de piedra, esquinas de piedra",
+"h": "_ P/V V/V"
+},
+"4295602XL8649E": {
+"m": "x",
+"c": "#c9a273",
+"k": "#77746c",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "G _ G/_ V"
+},
+"4295603XL8649E": {
+"m": "r",
+"c": "#aba497",
+"k": "#5f7f98",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G"
+},
+"4295604XL8649E": {
+"m": "x",
+"c": "#aaa598",
+"k": "#8b867c",
+"po": "madera",
+"n": "portón de madera",
+"h": "G/_"
+},
+"4295606XL8649E": {
+"m": "r",
+"c": "#e3d6b0",
+"k": "#5c3b36",
+"z": 1,
+"n": "zócalo rojo, reja",
+"h": "P R/V V"
+},
+"4295607XL8649E": {
+"m": "r",
+"c": "#f0cfc2",
+"k": "#5a3c5a",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "P R/V"
+},
+"4295608XL8649E": {
+"m": "l",
+"c": "#925c49",
+"k": "#e8e4d8",
+"z": 1,
+"n": "zócalo de piedra, alero blanco",
+"h": "_ P/_ B/_ V"
+},
+"4295609XL8649E": {
+"m": "r",
+"c": "#dfdad0",
+"k": "#4a332b",
+"z": 1,
+"e": "mal",
+"po": "madera",
+"n": "zócalo gris, portón de madera",
+"h": "_ G v/B B"
+},
+"4295610XL8649E": {
+"m": "r",
+"c": "#efeacb",
+"k": "#4a3638",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris, portón metálico, reja",
+"h": "P R G/B V/V _"
+},
+"4295611XL8649E": {
+"m": "l",
+"c": "#c79a63",
+"k": "#e6e4de",
+"z": 1,
+"n": "zócalo gris, esquinas de piedra, reja",
+"h": "R P/B"
+},
+"4295612XL8649E": {
+"m": "r",
+"c": "#cf7f88",
+"k": "#e9e6e0",
+"z": 1,
+"n": "zócalo rojo, recercado blanco, reja",
+"h": "P R/B"
+},
+"4295613XL8649E": {
+"m": "l",
+"c": "#966a4c",
+"k": "#e6dfd0",
+"z": 1,
+"n": "zócalo gris, alero blanco, reja",
+"h": "P R/B/V"
+},
+"4295614XL8649E": {
+"m": "r",
+"c": "#dedbd0",
+"k": "#8b9094",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris, reja",
+"h": "P R/V"
+},
+"4295615XL8649E": {
+"m": "r",
+"c": "#e6dfd0",
+"k": "#2e2c2c",
+"z": 1,
+"n": "zócalo gris",
+"h": "P _/B _/v _"
+},
+"4295616XL8649E": {
+"m": "r",
+"c": "#e6dfd0",
+"k": "#c8962c",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "P R/B"
+},
+"4295617XL8649E": {
+"m": "r",
+"c": "#ece5d2",
+"k": "#6f9f86",
+"z": 1,
+"n": "zócalo gris, alero de madera, reja",
+"h": "R P/V"
+},
+"4295618XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#9a9c9a",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "P R/V"
+},
+"4295619XL8649E": {
+"m": "r",
+"c": "#d9d3c6",
+"k": "#8f959c",
+"z": 1,
+"n": "zócalo gris",
+"h": "_ P/B"
+},
+"4295620XL8649E": {
+"m": "l",
+"c": "#ead6a6",
+"k": "#c39a34",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P/B"
+},
+"4295621XL8649E": {
+"m": "r",
+"c": "#eef0ee",
+"k": "#d9dcd8",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "P _/B _/v _"
+},
+"4295622XL8649E": {
+"m": "r",
+"c": "#d8c9ae",
+"k": "#b9b3aa",
+"z": 1,
+"n": "zócalo gris",
+"h": "P/B/v"
+},
+"4296701XL8649E": {
+"m": "x",
+"c": "#f1ede4",
+"k": "#4a2c22",
+"z": 1,
+"n": "zócalo de piedra, esquinas de piedra, recercado de piedra, alero de madera, chimenea, reja",
+"h": "R P/B/V"
+},
+"4296702XL8649E": {
+"m": "x",
+"c": "#f1ede4",
+"k": "#33302e",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra, alero de madera, chimenea",
+"h": "P v/V B/v v"
+},
+"4296703XL8649E": {
+"m": "r",
+"c": "#e9e6df",
+"k": "#d5d5d0",
+"z": 1,
+"e": "mal",
+"n": "zócalo de piedra, reja",
+"h": "P R/V _/v _"
+},
+"4296704XL8649E": {
+"m": "m",
+"c": "#b89a68",
+"k": "#4d3a34",
+"n": "alero de madera",
+"h": "V P/B/V"
+},
+"4296705XL8649E": {
+"m": "x",
+"c": "#f0d487",
+"k": "#4a3228",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra",
+"h": "P/B/V"
+},
+"4296706XL8649E": {
+"m": "m",
+"c": "#c9bfa9",
+"k": "#4a3f38",
+"n": "alero de ladrillo",
+"h": "V P/B B/v v"
+},
+"4296707XL8649E": {
+"m": "l",
+"c": "#a8604a",
+"k": "#5a4a44",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P/B/v"
+},
+"4296708XL8649E": {
+"m": "r",
+"c": "#dcb778",
+"k": "#9a4a35",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _"
+},
+"4296709XL8649E": {
+"m": "r",
+"c": "#dfd6c6",
+"k": "#e4e4e0",
+"z": 1,
+"n": "zócalo ocre, chimenea",
+"h": "P _/V _"
+},
+"4296710XL8649E": {
+"m": "l",
+"c": "#c08a4e",
+"k": "#8296a3",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G _/_ V _"
+},
+"4296711XL8649E": {
+"m": "x",
+"c": "#c58272",
+"k": "#8d6a60",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4296712XL8649E": {
+"m": "l",
+"c": "#d3a08a",
+"k": "#7f8f94",
+"n": "balcón corrido, alero blanco, terraza",
+"h": "V V V V V V/V V B B B V/V V V V V V"
+},
+"4296714XL8649E": {
+"m": "x",
+"c": "#a9a398",
+"k": "#9aa0a2",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico"
+},
+"4296715XL8649E": {
+"m": "x",
+"c": "#ece9e2",
+"k": "#a9b0b8",
+"z": 1,
+"n": "zócalo de piedra, terraza",
+"h": "V P V/V v V/V V V"
+},
+"4297101XL8649E": {
+"m": "m",
+"c": "#d3ab66",
+"k": "#7f8487",
+"po": "metal",
+"n": "portón metálico"
+},
+"4297102XL8649E": {
+"m": "r",
+"c": "#ece6da",
+"k": "#c79a3a",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "P G/_ V"
+},
+"4297103XL8649E": {
+"m": "r",
+"c": "#efc23a",
+"k": "#5a3a2c",
+"n": "terraza"
+},
+"4297104XL8649E": {
+"m": "r",
+"c": "#e6d3c0",
+"k": "#4a4440",
+"z": 1,
+"n": "zócalo gris, recercado ocre, alero blanco, reja",
+"h": "R R P R"
+},
+"4297105XL8649E": {
+"m": "r",
+"c": "#dfa878",
+"k": "#7a5c44",
+"z": 1,
+"n": "zócalo marrón, reja",
+"h": "R P R/V V"
+},
+"4297106XL8649E": {
+"m": "r",
+"c": "#b5a68c",
+"k": "#a58aa0",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P R/V V"
+},
+"4297107XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#d5d5d2",
+"z": 1,
+"n": "zócalo terracota",
+"h": "V P V/V V"
+},
+"4297108XL8649E": {
+"m": "l",
+"c": "#e6c795",
+"k": "#4a332a",
+"z": 1,
+"n": "zócalo marrón",
+"h": "V P V/V V"
+},
+"4297109XL8649E": {
+"m": "r",
+"c": "#edc32e",
+"k": "#d9d9d6",
+"z": 1,
+"n": "zócalo marrón, reja",
+"h": "R P R/V V"
+},
+"4297110XL8649E": {
+"m": "r",
+"c": "#ecccba",
+"k": "#5a3630",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "V P _/V V"
+},
+"4297111XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a4442",
+"z": 1,
+"n": "zócalo marrón, reja",
+"h": "_ P R/B V B"
+},
+"4297112XL8649E": {
+"m": "r",
+"c": "#ece8df",
+"k": "#5c6268",
+"z": 1,
+"po": "metal",
+"n": "zócalo marrón, portón metálico",
+"h": "G P G/V V V"
+},
+"4297113XL8649E": {
+"m": "r",
+"c": "#cf7462",
+"k": "#6b7780",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris, portón metálico",
+"h": "G/V V"
+},
+"4297114XL8649E": {
+"m": "r",
+"c": "#b0713c",
+"k": "#d5cfc4",
+"z": 1,
+"n": "zócalo de piedra, reja",
+"h": "R P _/V v"
+},
+"4297115XL8649E": {
+"m": "r",
+"c": "#dfbf86",
+"k": "#4a3a34",
+"e": "mal",
+"n": "",
+"h": "P _ P/V _ v"
+},
+"4297116XL8649E": {
+"m": "r",
+"c": "#e6c27a",
+"k": "#5a4a44",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "G P _/_ v _"
+},
+"4297117XL8649E": {
+"m": "r",
+"c": "#e9e6dc",
+"k": "#8a8d88",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris",
+"h": "V P/_ V"
+},
+"4297118XL8649E": {
+"m": "r",
+"c": "#e6ded6",
+"k": "#4f9f5f",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G"
+},
+"4297120XL8649E": {
+"m": "x",
+"c": "#cfae7c",
+"k": "#a06a34",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "G _"
+},
+"4297121XL8649E": {
+"m": "x",
+"c": "#c98a55",
+"k": "#85898a",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G/_ _"
+},
+"4297122XL8649E": {
+"m": "r",
+"c": "#8f4f4c",
+"k": "#7f858f",
+"z": 1,
+"po": "metal",
+"n": "zócalo de piedra, portón metálico, chimenea",
+"h": "G P V/V v V"
+},
+"4297123XL8649E": {
+"m": "m",
+"c": "#c4a878",
+"k": "#8a969c",
+"po": "metal",
+"n": "portón metálico"
+},
+"4297124XL8649E": {
+"m": "l",
+"c": "#d08a66",
+"k": "#8d9aa2",
+"po": "metal",
+"n": "portón metálico"
+},
+"4297125XL8649E": {
+"m": "m",
+"c": "#cda86a",
+"k": "#2558a0",
+"po": "metal",
+"n": "portón metálico"
+},
+"4297126XL8649E": {
+"m": "m",
+"c": "#c9a468",
+"k": "#54402f",
+"po": "madera",
+"n": "portón de madera"
+},
+"4297130XL8649E": {
+"m": "x",
+"c": "#dcb868",
+"k": "#5a4632",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra, reja",
+"h": "A _ R/V V V"
+},
+"4297131XL8649E": {
+"m": "m",
+"c": "#b8ad9a",
+"k": "#6b5a4c",
+"e": "mal",
+"po": "madera",
+"n": "portón de madera",
+"h": "_ G _"
+},
+"4297601XL8649G": {
+"m": "r",
+"c": "#dfc491",
+"k": "#6a5a4c",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra, reja",
+"h": "P R/_ V/_ V"
+},
+"4297602XL8649G": {
+"m": "r",
+"c": "#b3a88f",
+"k": "#cfc4c0",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P/B V"
+},
+"4297603XL8649G": {
+"m": "r",
+"c": "#d9b795",
+"k": "#7a3f22",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra, reja",
+"h": "P R/_ V/_ V"
+},
+"4297604XL8649G": {
+"m": "r",
+"c": "#ded0ac",
+"k": "#8a5a3c",
+"z": 1,
+"n": "zócalo de piedra, recercado de piedra, reja",
+"h": "R P/V _/V _"
+},
+"4297605XL8649G": {
+"m": "x",
+"c": "#eaa238",
+"k": "#2f6a4c",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "P R/V B"
+},
+"4393201XL8649C": {
+"m": "x",
+"c": "#e2ab55",
+"k": "#5a4030",
+"z": 1,
+"n": "zócalo de piedra, terraza, reja"
+},
+"4393205XL8649C": {
+"m": "r",
+"c": "#f0c288",
+"k": "#efece6",
+"n": "balcón corrido, chimenea",
+"h": "V P V V/V B V V"
+},
+"4393206XL8649C": {
+"m": "r",
+"c": "#dcdad2",
+"k": "#b9a3a8",
+"n": "reja",
+"h": "R P R/V V"
+},
+"4393208XL8649C": {
+"m": "l",
+"c": "#e8914a",
+"k": "#efe6d8",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G G/V V"
+},
+"4393209XL8649C": {
+"m": "m",
+"c": "#bdb9ab",
+"k": "#b0713c",
+"n": "reja",
+"h": "V P V/V V"
+},
+"4394201XL8649C": {
+"m": "m",
+"c": "#d6cbb4",
+"k": "#5a4a40",
+"n": "reja",
+"h": "_ _ R/_ _ V"
+},
+"4394202XL8649C": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#3a4440",
+"z": 1,
+"n": "zócalo de piedra, recercado ocre, reja",
+"h": "R P/V _"
+},
+"4394203XL8649C": {
+"m": "l",
+"c": "#ecc562",
+"k": "#3f3a36",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P/V"
+},
+"4394204XL8649C": {
+"m": "r",
+"c": "#b9aa95",
+"k": "#b5bbbd",
+"n": "",
+"h": "_ v _ P"
+},
+"4394205XL8649C": {
+"m": "x",
+"c": "#c98d5c",
+"k": "#a5a49c",
+"po": "metal",
+"n": "portón metálico",
+"h": "G/v"
+},
+"4394210XL8649C": {
+"m": "r",
+"c": "#b8aca0",
+"k": "#a59a90",
+"po": "metal",
+"n": "portón metálico",
+"h": "G"
+},
+"4394211XL8649C": {
+"m": "r",
+"c": "#e6e0d2",
+"k": "#cfd2d0",
+"e": "mal",
+"n": "",
+"h": "P P/v v"
+},
+"4394212XL8649C": {
+"m": "r",
+"c": "#e4dac6",
+"k": "#5c3634",
+"e": "mal",
+"n": "",
+"h": "P P P/v v v"
+},
+"4394213XL8649C": {
+"m": "r",
+"c": "#e6dcc8",
+"k": "#6a3f34",
+"e": "mal",
+"n": "recercado blanco",
+"h": "P P P/V V V"
+},
+"4394214XL8649C": {
+"m": "r",
+"c": "#e6d6bc",
+"k": "#5f3f30",
+"e": "mal",
+"n": "recercado blanco",
+"h": "P P P/V V _"
+},
+"4394215XL8649C": {
+"m": "r",
+"c": "#e8dcc6",
+"k": "#5a3a34",
+"e": "mal",
+"n": "recercado blanco",
+"h": "P P/V V"
+},
+"4394217XL8649C": {
+"m": "s",
+"c": "#ead8a8",
+"k": "#d9cba4",
+"n": "terraza, balcón corrido",
+"h": "V P V/V B V"
+},
+"4394301XL8649C": {
+"m": "r",
+"c": "#f0ead8",
+"k": "#6a4a38",
+"z": 1,
+"n": "zócalo de piedra, esquinas de piedra, recercado de piedra, reja",
+"h": "R P R/B B B/v v v"
+},
+"4396301XL8649E": {
+"m": "x",
+"c": "#cdbb98",
+"k": "#93a3a8",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "v G _"
+},
+"4396302XL8649E": {
+"m": "r",
+"c": "#dad3c6",
+"k": "#6d6f72",
+"z": 1,
+"n": "zócalo gris, recercado de piedra, alero blanco, reja",
+"h": "R P R/B B"
+},
+"4396304XL8649E": {
+"m": "x",
+"c": "#cbb490",
+"k": "#2f8a58",
+"po": "metal",
+"n": "portón metálico"
+},
+"4396305XL8649E": {
+"m": "r",
+"c": "#b2b8bd",
+"k": "#6a6e72",
+"n": "",
+"h": "P V P V"
+},
+"4397101XL8649G": {
+"m": "r",
+"c": "#b5ab9b",
+"k": "#ece9e4",
+"n": "recercado de piedra",
+"h": "_ A _ _/V _ V V"
+},
+"4397201XL8649E": {
+"m": "r",
+"c": "#cfb893",
+"k": "#8a867e",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _"
+},
+"4397202XL8649E": {
+"m": "m",
+"c": "#cfc2a4",
+"k": "#8f9c9c",
+"n": "",
+"h": "V V v P v/V V v V v"
+},
+"4397204XL8649E": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#dcdcd8",
+"z": 1,
+"n": "zócalo de piedra, terraza",
+"h": "V P V/_ V V"
+},
+"4397301XL8649G": {
+"m": "r",
+"c": "#a34a40",
+"k": "#e6e2da",
+"n": "terraza"
+},
+"4397302XL8649G": {
+"m": "l",
+"c": "#c06a4e",
+"k": "#3f7fbe",
+"po": "metal",
+"n": "portón metálico, reja",
+"h": "R G R"
+},
+"4397303XL8649G": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#7a5034",
+"n": "terraza, balcón corrido, reja",
+"h": "V P V R/V B V V"
+},
+"4397304XL8649G": {
+"m": "r",
+"c": "#eceae4",
+"k": "#5a3a2c",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris, portón metálico",
+"h": "G G"
+},
+"4397305XL8649G": {
+"m": "l",
+"c": "#e2c078",
+"k": "#4a2a28",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "V P v V"
+},
+"4397306XL8649G": {
+"m": "l",
+"c": "#e2c078",
+"k": "#4a2f2a",
+"z": 1,
+"n": "zócalo de piedra",
+"h": "V P v V V v V"
+},
+"4397307XL8649G": {
+"m": "l",
+"c": "#e6c27a",
+"k": "#6a3a26",
+"z": 1,
+"n": "zócalo gris, reja",
+"h": "R P R"
+},
+"4397308XL8649G": {
+"m": "x",
+"c": "#b8ada0",
+"k": "#7f929c",
+"po": "metal",
+"n": "portón metálico"
+},
+"4397309XL8649G": {
+"m": "m",
+"c": "#cdb588",
+"k": "#8a8f90",
+"n": ""
+},
+"4397310XL8649G": {
+"m": "m",
+"c": "#d8bd88",
+"k": "#8f9498",
+"po": "metal",
+"n": "portón metálico"
+},
+"4397311XL8649G": {
+"m": "m",
+"c": "#a79a8c",
+"k": "#eceae6",
+"po": "metal",
+"n": "garaje metálico, terraza",
+"h": "R P R G"
+},
+"4397312XL8649G": {
+"m": "l",
+"c": "#b9804e",
+"k": "#ece9e2",
+"po": "metal",
+"n": "garaje metálico, chimenea, alero de madera",
+"h": "_ P _ G/V v V _"
+},
+"4400101XL8649G": {
+"m": "x",
+"c": "#b5603f",
+"k": "#ece8de",
+"n": "chimenea, terraza",
+"h": "V V P V V/V V V V V V"
+},
+"4498201XL8649G": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#5a5f62",
+"n": "balcón corrido, terraza",
+"h": "_ _ v/V V B"
+},
+"4498202XL8649G": {
+"m": "l",
+"c": "#dfc083",
+"k": "#4a4e50",
+"z": 1,
+"n": "reja",
+"h": "R A R"
+},
+"4498203XL8649G": {
+"m": "r",
+"c": "#f0d6ae",
+"k": "#5a3a2a",
+"po": "madera",
+"n": "portón de madera, esquinas de piedra, terraza",
+"h": "P V/V V"
+},
+"4498204XL8649G": {
+"m": "l",
+"c": "#d58a58",
+"k": "#8d989e",
+"n": ""
+},
+"4498205XL8649G": {
+"m": "r",
+"c": "#e6d8b4",
+"k": "#4a2f2a",
+"n": "reja",
+"h": "P R R/B V V"
+},
+"4498206XL8649G": {
+"m": "l",
+"c": "#dc9474",
+"k": "#a9b2b8",
+"z": 1,
+"po": "metal",
+"n": "zócalo ocre, portón metálico"
+},
+"50140A00300080": {
+"m": "r",
+"c": "#2fa878",
+"k": "#4a5a50",
+"n": "",
+"h": "_ v"
+},
+"50140A00300125": {
+"m": "x",
+"c": "#c8ab7c",
+"k": "#8f999e",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A00300132": {
+"m": "l",
+"c": "#c9806a",
+"k": "#5a4a40",
+"e": "mal",
+"n": ""
+},
+"50140A00300180": {
+"m": "r",
+"c": "#b9a07c",
+"k": "#8d979c",
+"e": "mal",
+"n": "",
+"h": "_ _ P"
+},
+"50140A00300300": {
+"m": "r",
+"c": "#eeedea",
+"k": "#55585a",
+"n": "terraza, reja"
+},
+"50140A00700509": {
+"m": "r",
+"c": "#d8b172",
+"k": "#6a5a48",
+"e": "mal",
+"n": ""
+},
+"50140A00800017": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#4a4038",
+"n": "reja",
+"h": "R"
+},
+"50140A00800023": {
+"m": "b",
+"c": "#bdb6aa",
+"k": "#8b9499",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G _"
+},
+"50140A00800037": {
+"m": "b",
+"c": "#c9c3b6",
+"k": "#8f9a9f",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ P G _"
+},
+"50140A00800038": {
+"m": "r",
+"c": "#f1ede4",
+"k": "#b98f94",
+"n": "terraza, chimenea"
+},
+"50140A00800039": {
+"m": "l",
+"c": "#e3bd74",
+"k": "#e6e4de",
+"n": "recercado blanco",
+"h": "V P"
+},
+"50140A00800050": {
+"m": "r",
+"c": "#f3f1ee",
+"k": "#4a4e55",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris, garaje metálico",
+"h": "V V P G"
+},
+"50140A00800054": {
+"m": "b",
+"c": "#e6d49c",
+"k": "#2f2a2a",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A00800061": {
+"m": "b",
+"c": "#e8c65a",
+"k": "#2f5f4a",
+"z": 1,
+"po": "metal",
+"n": "zócalo gris, portón metálico",
+"h": "_ G _"
+},
+"50140A00800079": {
+"m": "b",
+"c": "#b8b2a8",
+"k": "#8a8a86",
+"n": ""
+},
+"50140A00800085": {
+"m": "b",
+"c": "#b3a99c",
+"k": "#7a746c",
+"n": ""
+},
+"50140A00800087": {
+"m": "b",
+"c": "#bdb8ae",
+"k": "#84808a",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A00800090": {
+"m": "r",
+"c": "#b8ab9a",
+"k": "#e2e4e0",
+"po": "metal",
+"n": "garaje metálico",
+"h": "G P G G"
+},
+"50140A00800091": {
+"m": "r",
+"c": "#c4b49a",
+"k": "#7f8a90",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G v _"
+},
+"50140A00800092": {
+"m": "l",
+"c": "#c47a58",
+"k": "#8a8078",
+"z": 1,
+"e": "mal",
+"n": "zócalo gris",
+"h": "_ P"
+},
+"50140A00800103": {
+"m": "b",
+"c": "#c4c0b6",
+"k": "#93a3ae",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G _"
+},
+"50140A00800104": {
+"m": "b",
+"c": "#b9b4ac",
+"k": "#8a8a86",
+"n": ""
+},
+"50140A00800107": {
+"m": "b",
+"c": "#c4b8a4",
+"k": "#d9b84a",
+"n": "",
+"h": "V V V"
+},
+"50140A00800124": {
+"m": "b",
+"c": "#8a8a7c",
+"k": "#26262a",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A00800125": {
+"m": "r",
+"c": "#dcdad4",
+"k": "#4a6a80",
+"n": ""
+},
+"50140A00800161": {
+"m": "b",
+"c": "#c0bbae",
+"k": "#2f3f38",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _"
+},
+"50140A00800167": {
+"m": "b",
+"c": "#c9c3b2",
+"k": "#84929c",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G _"
+},
+"50140A00900007": {
+"m": "r",
+"c": "#bdb8aa",
+"k": "#5a564e",
+"n": "",
+"h": "P"
+},
+"50140A00900010": {
+"m": "b",
+"c": "#bab5aa",
+"k": "#7f878a",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A00900015": {
+"m": "b",
+"c": "#bdb5a6",
+"k": "#8fa3ab",
+"e": "mal",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A00900019": {
+"m": "b",
+"c": "#b9b8b4",
+"k": "#6f8fa6",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A00900131": {
+"m": "l",
+"c": "#c9774a",
+"k": "#8a8f90",
+"n": ""
+},
+"50140A00900207": {
+"m": "b",
+"c": "#b0a698",
+"k": "#77756e",
+"n": ""
+},
+"50140A00900218": {
+"m": "b",
+"c": "#c0b6b0",
+"k": "#6a7270",
+"n": ""
+},
+"50140A00900220": {
+"m": "b",
+"c": "#b8b4ac",
+"k": "#8fa0a8",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G _"
+},
+"50140A02000166": {
+"m": "x",
+"c": "#f0e2c0",
+"k": "#3f8f62",
+"e": "mal",
+"n": "chimenea",
+"h": "P v P _"
+},
+"50140A02000276": {
+"m": "r",
+"c": "#cc7038",
+"k": "#5a3a2c",
+"n": ""
+},
+"50140A02000295": {
+"m": "x",
+"c": "#eeeae2",
+"k": "#5a5650",
+"n": ""
+},
+"50140A02000300": {
+"m": "b",
+"c": "#c4b79c",
+"k": "#8a9298",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A02000301": {
+"m": "b",
+"c": "#c4b79c",
+"k": "#8a9298",
+"n": ""
+},
+"50140A02000303": {
+"m": "r",
+"c": "#cfc0a0",
+"k": "#7a6a58",
+"n": ""
+},
+"50140A02000312": {
+"m": "r",
+"c": "#e6e4dd",
+"k": "#8f9aa0",
+"po": "metal",
+"n": "portón metálico",
+"h": "_ G _"
+},
+"50140A02000332": {
+"m": "m",
+"c": "#c9b083",
+"k": "#4f86b4",
+"e": "mal",
+"n": "",
+"h": "_ _ P"
+},
+"50140A02000373": {
+"m": "b",
+"c": "#e2bd70",
+"k": "#9aa4a8",
+"po": "metal",
+"n": "portón metálico",
+"h": "G _"
+},
+"50140A02000374": {
+"m": "l",
+"c": "#c47650",
+"k": "#2f6fae",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A02100034": {
+"m": "b",
+"c": "#b9b7b0",
+"k": "#6f7a7c",
+"po": "metal",
+"n": "portón metálico"
+},
+"50140A02100035": {
+"m": "b",
+"c": "#bcb7aa",
+"k": "#8f979a",
+"n": ""
+},
+"50140A02100036": {
+"m": "r",
+"c": "#e6d6a8",
+"k": "#939ca0",
+"po": "metal",
+"n": "portón metálico, chimenea"
+},
+"50140A02100042": {
+"m": "b",
+"c": "#c0b498",
+"k": "#8f9ca2",
+"po": "metal",
+"n": "portón metálico",
+"h": "G P"
+},
+"50140A02100255": {
+"m": "r",
+"c": "#d2a26a",
+"k": "#dfe2e2",
+"n": "",
+"h": "P R P"
+}
+}

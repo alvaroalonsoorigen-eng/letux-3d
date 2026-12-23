@@ -1,0 +1,25 @@
+// Junta la web compilada y los datos en un solo HTML que se abre con doble clic, sin internet.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+const raiz = new URL('..', import.meta.url), lee = (r, e) => readFileSync(new URL(r, raiz), e);
+const activos = readdirSync(new URL('dist/assets/', raiz));
+const js = lee('dist/assets/' + activos.find((f) => f.endsWith('.js')), 'utf8').replaceAll('</script', '<\\/script');
+const css = lee('dist/assets/' + activos.find((f) => f.endsWith('.css')), 'utf8');
+const datos = lee('public/data/pueblo.json', 'utf8').replaceAll('<', '\\u003c');
+const terreno = lee('public/data/terreno.bin').toString('base64');
+const b64 = (r, t) => `data:${t};base64,${lee(r).toString('base64')}`;
+// Materiales en su versión ligera: los nombres de id son los que busca aparejo.ts.
+const mats = readdirSync(new URL('public/mat/512/', raiz)).map((f) => {
+  const u = b64('public/mat/512/' + f, 'image/webp');
+  return [`512/${f}`, `1024/${f}`].map((n, i) => i ? `<script type="text/plain" id="mat-${n.replace(/\W/g, '-')}" data-de="mat-${`512/${f}`.replace(/\W/g, '-')}"></script>` : `<script type="text/plain" id="mat-${n.replace(/\W/g, '-')}">${u}</script>`).join('');
+}).join('\n');
+let html = lee('dist/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`);
+html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\s*/g, '').replace('</head>', () => `<link rel="icon" href="${b64('public/favicon-48.png', 'image/png')}" /></head>`);
+html = html.replace('</body>', () => `${mats}
+<script type="text/plain" id="escudo-letux">${b64('public/escudo.webp', 'image/webp')}</script>
+<script type="application/json" id="datos-pueblo">${datos}</script>
+<script type="text/plain" id="datos-terreno">${terreno}</script>
+<!-- Required Notice: Copyright (c) 2026 noentiendox (https://github.com/noentiendox/pueblo-3d), PolyForm Noncommercial 1.0.0 -->
+<script type="module">${js}</script>
+</body>`);
+writeFileSync(new URL('Letux 3D.html', raiz), html);
+console.log(`Letux 3D.html: ${(html.length / 1048576).toFixed(1)} MB`);
