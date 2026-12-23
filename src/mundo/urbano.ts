@@ -4,14 +4,15 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { mallaDeportes } from './deportes';
 import { mallaPlaza } from './plaza';
-import { type Segmento } from './edificios';
+import { alero, type Segmento } from './edificios';
+import { esMonumento } from './monumentos';
 
 const CALLES_CASCO = new Set(['residential', 'living_street', 'pedestrian', 'service', 'tertiary', 'unclassified', 'primary']);
 const ENLOSADAS = /Iglesia|Plaza/;
 const FORJA = '#1f1d1b';
 const ARRIBA: V3 = [0, 1, 0];
 
-type Muro = { p: Pared; calle: Calle | null; plaza: boolean };
+type Muro = { p: Pared; calle: Calle | null; plaza: boolean; tope: number };
 
 class Rejilla<T> {
   m = new Map<string, T[]>();
@@ -94,17 +95,19 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
       const [cx, , cz] = p.en(L / 2, 0, 1.5);
       const calle = calleEn(cx, cz), plaza = enPlaza(cx, cz);
       if (!calle && !plaza) continue;
-      const w = { p, calle, plaza };
+      const w = { p, calle, plaza, tope: esMonumento(e.id) ? -99 : e.h1 + alero(e) };
       muros.push(w);
       porMuro.meter(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), w);
     }
   }
-  const fachadaHacia = (x: number, z: number, r: number) => {
+  const fachadaHacia = (x: number, z: number, r: number, alto = 0) => {
     let mejor: { w: Muro; s: number; dist: number } | null = null;
     for (const w of porMuro.cerca(x, z, r)) {
       const P = w.p, vx = x - P.x, vz = z - P.z;
       const s = vx * P.ux + vz * P.uz, dd = vx * P.nx + vz * P.nz;
       if (s < 0.6 || s > P.L - 0.6 || dd <= 0.3 || dd > r) continue;
+      // Una farola necesita pared detrás en toda su altura: en corrales y cocheras bajas no se cuelga.
+      if (alto) { const [fx, , fz] = P.en(s, 0, 0); if (w.tope < suelo(fx, fz) + alto) continue; }
       if (!mejor || dd < mejor.dist) mejor = { w, s, dist: dd };
     }
     return mejor;
@@ -165,7 +168,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
         acc += 2;
         const lejos = c.ancho / 2 + 4;
         if (acc >= 22) {
-          const f = fachadaHacia(x + nx * lado * 0.5, z + nz * lado * 0.5, lejos) ?? fachadaHacia(x - nx * lado * 0.5, z - nz * lado * 0.5, lejos);
+          const f = fachadaHacia(x + nx * lado * 0.5, z + nz * lado * 0.5, lejos, 4.2) ?? fachadaHacia(x - nx * lado * 0.5, z - nz * lado * 0.5, lejos, 4.2);
           if (f) {
             const [fx, , fz] = f.w.p.en(f.s, 0, 0);
             if (libreDe(fx, fz, 12)) { farola(f.w.p, f.s, suelo(fx, fz)); puestos.push([fx, fz]); acc = 0; lado = -lado; }

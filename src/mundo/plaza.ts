@@ -2,6 +2,7 @@
 import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../datos';
 import { ShapeUtils, Vector2 } from 'three';
 import { Malla, MAT, matiz, type V3 } from './malla';
+import { Pared } from './pared';
 import { bola, hojas, poste, prisma, type Suelo } from './piezas';
 
 type P2 = [number, number];
@@ -168,14 +169,14 @@ function aceraIglesia(d: Datos, m: Malla) {
 }
 
 /** Acera de baldosa del lado este y de la farmacia, con su bordillo, tapas y banco de tablas (medida en Street View). */
-const BORDE: P2[] = [[4.5, -11.6], [4.4, -9], [4.45, -2.4], [3.9, 1.4], [3.2, 2.3], [-0.8, 3.1], [-2.9, 3.55], [-4.1, 4.2], [-4.75, 5.4]];
-const ACERA: P2[] = [...BORDE, [1.6, 4.8], [1.6, 5.3], [5.2, 5.3], [4.95, 1.4], [5.15, -1.9], [5.75, -11.3], [5.75, -11.6]];
+const BORDE: P2[] = [[6.7, -24.2], [5.75, -23.6], [5.2, -22.3], [4.95, -18], [4.6, -12.5], [4.5, -11.6], [4.4, -9], [4.45, -2.4], [3.9, 1.4], [3.2, 2.3], [-0.8, 3.1], [-2.9, 3.55], [-4.1, 4.2], [-4.75, 5.4]];
+const ACERA: P2[] = [...BORDE, [1.6, 4.8], [1.6, 5.3], [5.2, 5.3], [4.95, 1.4], [5.15, -1.9], [5.75, -11.3], [6.2, -17], [6.7, -22.7], [6.85, -24.1]];
 function acera(d: Datos, m: Malla, segs: [number, number, number, number][]) {
   const A = 0.23, y = (x: number, z: number) => alturaTerreno(d, x, z) + A, plana = ACERA.flat();
   m.giro = -0.09;
   m.con(MAT.losa, () => {
     const P = 0.125;
-    for (let x = -5; x < 6; x += P) for (let z = -11.75; z < 5.6; z += P) {
+    for (let x = -5; x < 7; x += P) for (let z = -24.25; z < 5.6; z += P) {
       const e: P2[] = [[x, z], [x + P, z], [x + P, z + P], [x, z + P]];
       if (!dentro(x + P / 2, z + P / 2, plana)) continue;
       const v = e.map(([a, b]): V3 => [a, y(a, b), b]);
@@ -203,7 +204,26 @@ function acera(d: Datos, m: Malla, segs: [number, number, number, number][]) {
     m.con(MAT.metal, () => { for (const o of [-0.65, 0.65]) { prisma(m, ...en(o, 0), 1, -0.09, 0.05, 0.5, g + 0.36, g + 0.41, FORJA); prisma(m, ...en(o, -0.18), 1, -0.09, 0.05, 0.05, g, g + 0.38, FORJA); prisma(m, ...en(o, 0.24), 1, -0.09, 0.05, 0.05, g, g + 0.9, FORJA); } });
     segs.push([x - 0.85, z, x + 0.85, z - 0.09]);
   }
-  registrarSuelo(d, { x0: -4.75, x1: 5.75, z0: -11.6, z1: 5.4, dentro: (x, z) => dentro(x, z, plana), y });
+  registrarSuelo(d, { x0: -4.75, x1: 6.9, z0: -24.25, z1: 5.4, dentro: (x, z) => dentro(x, z, plana), y });
+}
+
+/** Restos de la casa derribada de la esquina, pegados a la medianera del número 2: cuarto azul, enlucido ocre y el muro roto. */
+function ruinaEsquina(d: Datos, m: Malla) {
+  const A: P2 = [14.78, -14.2], B: P2 = [15.86, -21.2], L = Math.hypot(B[0] - A[0], B[1] - A[1]), P = new Pared(A[0], A[1], (B[0] - A[0]) / L, (B[1] - A[1]) / L, L), g = alturaTerreno(d, 15, -18);
+  const s = (izq: number) => L - izq;
+  m.con(MAT.enfoscado, () => {
+    P.caja(m, 0.02, s(4.2), g - 0.3, g + 7.7, 0.02, 0.06, '#c4a874'); P.caja(m, s(6.4), s(5.1), g + 2.6, g + 4.5, 0.06, 0.075, '#b58c6c');
+    P.caja(m, s(4.2), L, g - 0.3, g + 2.1, 0.02, 0.05, '#b8a88e'); P.caja(m, s(4.2), L, g + 2.1, g + 5.1, 0.02, 0.09, '#86afcb'); P.caja(m, s(4.2), s(1.2), g + 5.1, g + 7.6, 0.02, 0.06, '#b9ae9c');
+    P.caja(m, s(4.35), s(4.05), g - 0.3, g + 7.4, 0.02, 0.35, '#a89d8a');
+  });
+  m.con(MAT.madera, () => { P.caja(m, s(1.05), s(0.4), g + 3.2, g + 4.2, 0.09, 0.12, '#7a5a3c'); P.caja(m, s(2.35), s(1.55), g + 2.12, g + 4.25, 0.09, 0.13, '#5f8fb4'); P.plano(m, s(2.05), s(1.85), g + 3.6, g + 3.9, 0.135, '#1c2126'); });
+  P.plano(m, s(0.95), s(0.5), g + 3.3, g + 4.1, 0.125, '#cbbd9f'); P.plano(m, s(3.6), s(2.6), g + 5.6, g + 6.7, 0.065, '#1d1a17');
+  // Muro de la calle desmochado, en escalera hacia la esquina, y escombro al pie.
+  const N0: P2 = [11.4, -22.35], N1: P2 = [15.8, -21.1], n = 11, l = Math.hypot(N1[0] - N0[0], N1[1] - N0[1]), ux = (N1[0] - N0[0]) / l, uz = (N1[1] - N0[1]) / l;
+  m.con(MAT.piedra, () => {
+    for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, h = 0.9 + 4.6 * t * t + (azar('rn' + k) - 0.5) * 0.5; prisma(m, N0[0] + (N1[0] - N0[0]) * t, N0[1] + (N1[1] - N0[1]) * t, ux, uz, l / n + 0.01, 0.42, g - 0.4, g + h, matiz('#a8977c', azar('rc' + k), 0.08)); }
+    for (let k = 0; k < 60; k++) { const a = azar('ea' + k), b = azar('eb' + k), r = 0.12 + azar('er' + k) * 0.3, x = 10 + a * 4.6, z = -20.6 + b * 3.2, an = azar('eg' + k) * 6; prisma(m, x, z, Math.cos(an), Math.sin(an), r * 1.5, r, alturaTerreno(d, x, z) - 0.1, alturaTerreno(d, x, z) + r * 0.8, matiz('#a5937a', azar('ec' + k), 0.14)); }
+  });
 }
 
 export function mallaPlaza(d: Datos, suelo: Suelo, m: Malla, segs: [number, number, number, number][]) {
@@ -281,8 +301,9 @@ export function mallaPlaza(d: Datos, suelo: Suelo, m: Malla, segs: [number, numb
     const [x, z] = [-13.2, 7.4], g = suelo(x, z);
     m.con(MAT.piedra, () => { prisma(m, x, z, 0.97, -0.24, 1.9, 0.45, g - 0.3, g + 0.17, '#a99b83'); prisma(m, x + 0.1, z + 0.42, 0.97, -0.24, 1.9, 0.45, g - 0.3, g + 0.34, '#a19379'); });
   }
-  // Cierre provisional del hueco entre la casa de ladrillo y la del número 1 (no es un paso).
-  segs.push([5.6, -11.4, 10.4, -18.4], [5.6, -11.4, 14.8, -11], [10.4, -18.4, 15.3, -17.4]);
+  ruinaEsquina(d, m);
+  // Alcorques de los dos árboles de la acera.
+  for (const [x, z] of [[5.35, -17.3], [4.95, -4.4]] as P2[]) { const g = alturaTerreno(d, x, z) + 0.235; m.con(MAT.hormigon, () => prisma(m, x, z, 1, 0.09, 0.86, 0.86, g - 0.05, g + 0.012, '#8d877b')); m.con(MAT.tierra, () => prisma(m, x, z, 1, 0.09, 0.7, 0.7, g - 0.05, g + 0.016, '#5e4c3a')); }
   m.giro = 0;
   registrarSuelo(d, { x0: -14.2, x1: -2.9, z0: -21.8, z1: -2.8, dentro: (x, z) => dentro(x, z, plana), y: (x, z) => y(x, z) });
 }

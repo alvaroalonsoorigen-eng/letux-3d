@@ -4,7 +4,7 @@ import { azar, caja, dentro, registrarSuelo, type Datos, type Edificio, type Fac
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { esMonumento, mallaMonumentos } from './monumentos';
-import { antena, pintarForja, elegirCochera, balconR, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
+import { antena, pintarForja, elegirCochera, balconR, caja_, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
 /** Casas hechas a mano: levantan ellas mismas su fachada principal. */
 type Casa = { id: string; fachada: (m: Malla, P: Pared, o: { g: (s: number) => number; ale: number }) => void; alero: (m: Malla, P: Pared, o: { ale: number; vuelo: number; pendiente: number }) => void };
@@ -31,7 +31,7 @@ function tejado(foto: string | null, t: number, nave: boolean, out: Color) {
 export type Segmento = [number, number, number, number];
 type P2 = [number, number];
 
-function alero(e: Edificio): number {
+export function alero(e: Edificio): number {
   const n = e.plantas ?? 1;
   if (e.fachada?.at) return e.fachada.at;
   if (e.at) return e.at;
@@ -257,7 +257,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     if (ruina) cFach.lerp(new Color('#7a6a56'), 0.35);
     else if (f.e === 'mal') cFach.multiplyScalar(0.95);
     if (f.c2) matiz(f.c2, rnd('f2'), 0.03, cAlta); else cAlta.copy(cFach);
-    matiz(SILLAR, t, 0.06, cPied);
+    matiz(f.qc ?? SILLAR, t, 0.06, cPied);
     const hz = f.z ? (f.zh ? f.zh : f.zc === 'piedra' ? 1.2 : 0.8 + rnd('z') * 0.35) : 0;
     if (f.z) { if (f.zc === 'piedra') cZoc.copy(cPied); else matiz(f.zc ?? '#b0553c', t, 0.04, cZoc); }
     const viejo = ruina || f.e === 'mal' || (f.m === 'r' && f.pt === undefined && (e.ano ?? 1990) < 1945 && rnd('vj') < 0.16);
@@ -492,6 +492,32 @@ function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean) {
   // Sin foto ni Street View que lo confirme, el muro se queda liso: aquí no se inventan huecos.
 }
 
+/** Hueco colocado con las medidas tomadas de la foto. */
+function exacta(m: Malla, P: Pared, c: Ctx, t: string, [cx, w, vuelo, a0, a1]: number[], g: (s: number) => number) {
+  const s = P.L - cx, gs = g(P.L / 2), h: Hueco = { a: Math.max(0.06, s - w / 2), b: Math.min(P.L - 0.06, s + w / 2), y0: gs + a0, y1: Math.min(gs + a1, c.ale - 0.12) };
+  const f = c.f, rc = f.rc ? (f.rc === 'piedra' ? SILLAR_CLARO : f.rc) : '', pared = rc ? new Color(rc) : col(c, h.y0), sem = P.x * 3 + P.z * 5 + s * 7 + a0;
+  c.cortes.push(h);
+  if (t === 'G') { portonR(c.mm, m, P, h, c.carp, f.po === 'metal', pared, sem); return; }
+  if (t === 'P') { if (rc) recercado(m, P, h, 0.13, rc, true); puertaR(c.mm, m, P, h, f.pt ?? 1, c.puerta, pared, sem, f.kc); return; }
+  if (t === 'E') {
+    // Portal metido hacia dentro, con sus tres peldaños y la puerta al fondo.
+    const D = 1.05; caja_(c.mm, P, h, D, c.pared, c.pared, MAT.enfoscado);
+    m.con(MAT.piedra, () => { for (let k = 0; k < 3; k++) { const y1 = h.y0 + 0.17 * (k + 1), d1 = -0.02 - 0.29 * k; P.caja(m, h.a, h.b, h.y0 - 0.3, y1 - 0.03, -D, d1 - 0.02, '#cfd3cf'); P.caja(m, h.a, h.b, y1 - 0.035, y1, -D, d1, '#8a4a34'); } });
+    m.con(MAT.madera, () => { P.caja(m, h.a + 0.12, h.b - 0.12, h.y0 + 0.5, h.y1 - 0.08, -D, -D + 0.06, c.carp); P.caja(m, (h.a + h.b) / 2 - 0.012, (h.a + h.b) / 2 + 0.012, h.y0 + 0.55, h.y1 - 0.12, -D, -D + 0.075, '#241512'); });
+    return;
+  }
+  if (t === 'X') {
+    // Escaparate en arco con cancela de hierro (la farmacia).
+    c.cortes.pop();
+    m.con(MAT.enfoscado, () => P.arco(m, s, w + 0.3, gs, h.y1 + 0.15, 0.03, rc || '#efeae0'));
+    m.con(MAT.vidrio, () => P.arco(m, s, w, gs + a0, h.y1, 0.045, '#30363a'));
+    m.con(MAT.metal, () => { const R = w / 2, yr = h.y1 - R; for (let k = -6; k <= 6; k++) { const o = (k * w) / 12.4, y = yr + Math.sqrt(Math.max(0, R * R - o * o)); P.caja(m, s + o - (k % 3 ? 0.009 : 0.03), s + o + (k % 3 ? 0.009 : 0.03), gs + a0, y, 0.045, k % 3 ? 0.06 : 0.08, '#232120'); } for (const y of [gs + a0 + 0.03, gs + 0.75, gs + 1.25, yr]) P.caja(m, s - R, s + R, y - 0.02, y + 0.02, 0.045, 0.085, '#232120'); });
+    return;
+  }
+  if (rc) recercado(m, P, h, 0.13, rc, t !== 'B');
+  ventanaR(c.mm, m, P, h, { reja: t === 'R' || t === 'S', persiana: t === 'V' || t === 'S' || t === 'B' ? 0.99 : 0, colorPersiana: f.kp, alfeizar: t === 'B' || t === 'v' ? undefined : f.lo ?? c.alfeizar, carp: c.carp, pared, prof: 0.2, sem, metal: f.pv === 1 });
+  if (t === 'B') balconR(m, c.mm, P, Math.max(0.1, s - vuelo / 2), Math.min(P.L - 0.1, s + vuelo / 2), h.y0, f.lo ?? LOSA);
+}
 function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => number) {
   const { e, f, ale } = c, L = P.L;
   const filas = h.split('/').map((fila) => fila.trim().split(/\s+/));
@@ -504,6 +530,8 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
   const caben = hp >= 1.5 ? filas.length : 1 + Math.max(0, Math.floor(libre / 1.5));
   const hq = filas.length > 1 && caben > 1 ? Math.min(PLANTA, libre / (caben - 1)) : PLANTA, fk = hq / PLANTA;
   const corrido = !!f.bc;
+  // Fichas medidas en foto: «V@centro:ancho:vuelo:abajo:arriba», en metros desde la izquierda y sobre la acera.
+  if (/@[^ /]*:[^ /]*:[^ /]*:/.test(h)) { for (const t of filas.flat()) if (t !== '_') exacta(m, P, c, t[0], t.split('@')[1].split(':').map(Number), g); return; }
   filas.forEach((fila, k) => {
     const n = fila.length, ancho = (L - 2 * margen) / n;
     const sx = (i: number) => L - margen - (i + 0.5) * ancho;

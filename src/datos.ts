@@ -13,6 +13,10 @@ export type Fachada = {
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
   cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
  ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string }[];
+  /** qc: color de las cadenas de esquina. */
+  qc?: string;
+  /** lo: color del vuelo de los balcones y de los alféizares. */
+  lo?: string;
 };
 export type Calle = { id: number; tipo: string; nombre?: string; ancho: number; firme?: string; p: number[] };
 export type Zona = { id?: number; tipo: string; nombre?: string; p: number[]; huecos?: number[][] };

@@ -112,8 +112,9 @@ for ref, ix in grupos.items():
             if f.get('frente') and (eds[i].get('plantas') or 1) >= 2: f.setdefault('cb', 3.05)
 sv = json.load(open(R + '/scripts/street_view.json'))
 n = 0
-solares = [e['p'] for e in eds if (sv.get(e['id'][:7]) or {}).get('solar')]
-d['edificios'] = eds = [e for e in eds if not (sv.get(e['id'][:7]) or {}).get('solar')]
+es_solar = lambda e: (sv.get(e['id'][:7]) or {}).get('solar') or (sv.get(e['id']) or {}).get('solar')
+solares = [e['p'] for e in eds if es_solar(e)]
+d['edificios'] = eds = [e for e in eds if not es_solar(e)]
 for e in eds:
     ref = e['id'].split('_')[0]
     if ref == 'fundir': continue
@@ -122,6 +123,7 @@ for e in eds:
     f = e.setdefault('fachada', {'m': 'r', 'c': '#d8ccb8', 'k': '#6a5a48'})
     for c in capas:
         for k, v in (c or {}).items():
+            if k == 'eje': e['eje'] = v; continue
             # Los huecos solo van en el volumen que da a la calle: el resto del solar no hereda puertas.
             if k == 'h' and not (f.get('frente') or (c or {}).get('frente')): continue
             if v == '' or v == 0: f.pop(k, None) if k != 'h' else f.update(h='_')
@@ -197,6 +199,11 @@ for via, z0, z1, sep, tipo in [
     (VIA, -46, -127, -4.2, {'tipo': 'encalada', 'color': '#b3a58c', 'alto': 1.9, 'remate': 'nada', 'porton': 'no'}),
     (ARTAL, -224, -300, -6.4, {'tipo': 'verja', 'marco': 2, 'murete': 1.05, 'color': '#c2a27a', 'reja_h': .75, 'reja_color': '#8d9296', 'porton': 'no'}),
 ]: MUROS.append((paralelo(via, z0, z1, sep), tipo))
+# Solar de la esquina de la plaza: muro de bloque, malla en el hueco y machón de vuelta (foto de enero de 2025).
+BLOQUE_GRIS = {'tipo': 'encalada', 'marco': 5, 'color': '#8f8c85', 'alto': 2.15, 'remate': 'nada', 'porton': 'no'}
+MUROS += [([5.95, -11.05, 6.35, -17.9], BLOQUE_GRIS), ([6.75, -22.6, 6.85, -23.65, 11.3, -22.5], BLOQUE_GRIS),
+          ([6.38, -18.1, 6.72, -22.4], {'tipo': 'malla', 'murete': .03, 'reja_h': 1.7, 'porton': 'no'})]
+def en_solar(t): return any(4.8 < t[k] < 12 and -24.5 < t[k + 1] < -11.4 for k in range(0, len(t), 2))
 def al_eje(x, z, via):
     m = 1e9
     for (ax, az), (bx, bz) in zip(via, via[1:]):
@@ -229,8 +236,10 @@ def limpia(t, b):
 d['sinContencion'] = [q for q in d.get('sinContencion') or [] if len(q) < 4] + [[round(ax + (bx - ax) * i / 6, 1), round(az + (bz - az) * i / 6, 1), 16, 1] for v in (VIA, ARTAL, [(-42, 98), (4, 101)]) for (ax, az), (bx, bz) in zip(v, v[1:]) for i in range(7)]
 tt = d.get('tapiaTipos') or [{} for _ in d['tapias']]
 antes = len(d['tapias'])
-par = [q for a, b in zip(d['tapias'], tt) if not b.get('sv') for q in limpia(a, b)] + [(a, dict(b, sv=1)) for a, b in MUROS]
+par = [q for a, b in zip(d['tapias'], tt) if not b.get('sv') and not en_solar(a) for q in limpia(a, b)] + [(a, dict(b, sv=1)) for a, b in MUROS]
 d['tapias'], d['tapiaTipos'] = [a for a, _ in par], [b for _, b in par]
 print(f'tapias: {antes} antes, {len(par)} ahora')
+# Los dos árboles de la acera este de la plaza.
+d['arboles'] = [a for a in d['arboles'] if not (3 < a[0] < 7 and -25 < a[1] < 2)] + [[5.35, -17.3, 2.4, 0], [4.95, -4.4, 2.6, 0]]
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados, {med} alturas corregidas con láser')
