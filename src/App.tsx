@@ -65,7 +65,7 @@ function Entrada() {
         </>}
         <button className="como" onClick={() => abrirAyuda(true)}>Cómo jugar</button>
         <p className="nota">{TACTIL
-          ? 'Pulgar derecho para andar, pulgar izquierdo para mirar.'
+          ? 'Mando de la derecha para andar. Arrastra el resto de la pantalla para mirar.'
           : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para andar, ratón para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>
       </div>
     </main>
@@ -102,8 +102,8 @@ function ComoJugar() {
   const ayuda = useUi((u) => u.ayuda), invertido = useUi((u) => u.invertido);
   if (!ayuda) return null;
   const pasos: [string, string][] = TACTIL ? [
-    ['Andar', 'Pulgar derecho: arrastra en la mitad derecha de la pantalla. Cuanto más lejos, más rápido.'],
-    ['Mirar', 'Pulgar izquierdo: arrastra en la mitad izquierda para girar la vista.'],
+    ['Andar', 'Usa el mando redondo de abajo a la derecha. Cuanto más lo empujes, más rápido.'],
+    ['Mirar', 'Arrastra el dedo por cualquier otra parte de la pantalla para girar la vista.'],
     ['Lugares', 'Salta directamente a la plaza, la iglesia, la ermita y otras calles.'],
     ['Vista aérea', 'Sube por encima de los tejados. Pulsa «Bajar» para volver a la calle.'],
     ['Ir rápido', 'Recorre el pueblo a más velocidad.'],
@@ -153,15 +153,16 @@ function MandosTactiles() {
   const dentro = useUi((u) => u.dentro);
   const joy = useRef<{ id: number; x: number; y: number } | null>(null);
   const mira = useRef<{ id: number; x: number; y: number } | null>(null);
-  const [pomo, setPomo] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  const base = useRef<HTMLDivElement>(null);
+  const [pomo, setPomo] = useState<{ dx: number; dy: number } | null>(null);
   const R = 56;
   if (!dentro) return null;
   const abajo = (e: React.PointerEvent) => {
     (e.target as Element).setPointerCapture(e.pointerId);
-    if (e.clientX > innerWidth * 0.55 && !joy.current) {
-      joy.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      setPomo({ x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
-    } else if (!mira.current) mira.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    // El mando de andar no se mueve de su sitio: solo responde si se toca encima. El resto de la pantalla gira la vista.
+    const b = base.current?.getBoundingClientRect(), x = b ? b.left + b.width / 2 : 0, y = b ? b.top + b.height / 2 : 0;
+    if (b && !joy.current && Math.hypot(e.clientX - x, e.clientY - y) < R * 1.3) { joy.current = { id: e.pointerId, x, y }; mueve(e); }
+    else if (!mira.current) mira.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
   const mueve = (e: React.PointerEvent) => {
     const j = joy.current, m = mira.current;
@@ -170,7 +171,7 @@ function MandosTactiles() {
       const l = Math.hypot(dx, dy);
       if (l > R) { dx *= R / l; dy *= R / l; }
       entrada.joyX = dx / R; entrada.joyY = dy / R;
-      setPomo({ x: j.x, y: j.y, dx, dy });
+      setPomo({ dx, dy });
     } else if (m && e.pointerId === m.id) {
       arrastrar(e.clientX - m.x, e.clientY - m.y);
       m.x = e.clientX; m.y = e.clientY;
@@ -182,9 +183,7 @@ function MandosTactiles() {
   };
   return (
     <div className="tactil" onPointerDown={abajo} onPointerMove={mueve} onPointerUp={arriba} onPointerCancel={arriba}>
-      {pomo
-        ? <div className="joy" style={{ left: pomo.x, top: pomo.y }}><div className="pomo" style={{ transform: `translate(${pomo.dx}px, ${pomo.dy}px)` }} /></div>
-        : <div className="joy fantasma"><div className="pomo" /></div>}
+      <div ref={base} className={pomo ? 'joy activo' : 'joy'}><div className="pomo" style={{ transform: `translate(${pomo?.dx ?? 0}px, ${pomo?.dy ?? 0}px)` }} /></div>
       <Ayuda />
     </div>
   );
@@ -194,7 +193,7 @@ function MandosTactiles() {
 function Ayuda() {
   const [ver, setVer] = useState(() => !URL_.has('foto'));
   useEffect(() => { const t = setTimeout(() => setVer(false), 6000); return () => clearTimeout(t); }, []);
-  return ver ? <div className="ayuda" aria-hidden="true"><span>Arrastra aquí para mirar</span><span>Arrastra aquí para andar</span></div> : null;
+  return ver ? <div className="ayuda" aria-hidden="true"><span>Arrastra la pantalla para mirar</span><span>Mueve el mando para andar</span></div> : null;
 }
 
 function Rotulo() {
