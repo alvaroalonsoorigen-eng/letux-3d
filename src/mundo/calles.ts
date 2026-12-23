@@ -3,7 +3,7 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 
 function firme(c: Calle): { color: string; sobre: number; mat: number } {
   // Fueros de Aragón y Constitución están asfaltadas en las fotos de fachada.
-  if (/Fueros de Arag|Constituci/.test(c.nombre ?? '') || c.firme === 'asphalt' || c.tipo === 'primary' || c.tipo === 'tertiary') return { color: '#6f6b66', sobre: c.tipo === 'primary' || c.tipo === 'tertiary' ? 0.19 : 0.16, mat: MAT.asfalto };
+  if (/Fueros de Arag|Constituci/.test(c.nombre ?? '') || c.firme === 'asphalt' || c.tipo === 'primary' || c.tipo === 'tertiary') return { color: /Carretera$|Virgen|Artal/.test(c.nombre ?? '') ? '#948b80' : '#6f6b66', sobre: c.tipo === 'primary' || c.tipo === 'tertiary' ? 0.19 : 0.16, mat: MAT.asfalto };
   if (c.nombre === 'Plaza de España') return { color: '#b9ae9b', sobre: 0.13, mat: MAT.hormigon };
   if (/Mínguez|Huerta/.test(c.nombre ?? '')) return { color: '#aa9e8e', sobre: 0.13, mat: MAT.hormigon };
   if (c.tipo === 'residential' || c.tipo === 'living_street' || c.tipo === 'pedestrian') return { color: '#cbc7be', sobre: 0.13, mat: MAT.hormigon };
@@ -65,7 +65,8 @@ export function mallaCalles(d: Datos): Malla {
         m.quad(sube(w(A[2], A[1], tr)), sube(w(A[2], A[3], tr)), sube(w(B[2], B[3], tr)), sube(w(B[2], B[1], tr)), J, [0, 1, 0]);
       }
     });
-    if (c.tipo === 'primary' || c.tipo === 'tertiary') {
+    // Dentro del pueblo la carretera no lleva líneas pintadas (comprobado en Street View).
+    if ((c.tipo === 'primary' || c.tipo === 'tertiary') && !c.nombre) {
       let acc = 0;
       for (let k = 0; k + 1 < muestras.length; k++) {
         const [ax, az] = muestras[k], [bx, bz] = muestras[k + 1], l = Math.hypot(bx - ax, bz - az);

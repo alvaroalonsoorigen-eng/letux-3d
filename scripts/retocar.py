@@ -148,8 +148,89 @@ MUROS = [
     ([-12.6, 8.5, -14, 14, -13.6, 19], {'tipo': 'piedra', 'alto': .9, 'teja': False, 'color': '#a08f74', 'porton': 'no'}),
     ([-43.2, -29.8, -40.3, -35.9], {'tipo': 'malla', 'murete': .02, 'reja_h': 1.5, 'reja_color': '#7a6248', 'porton': 'no'}),
 ]
+# Santiago Mínguez: terraza con cochera junto al 14 y final de la calle (verja, muro de piedra, cochera verde y solar abierto).
+MUROS += [
+    ([64.7, 69, 66.8, 67.3], {'tipo': 'terraza', 'marco': 1, 'alto': 3, 'color': '#dcc6a0', 'reja_color': '#e9e7e1', 'reja_h': .85, 'porton': 'no'}),
+    ([-21.7, 97.5, -10.6, 98.9], {'tipo': 'verja', 'marco': 8, 'murete': .55, 'color': '#9c6a4c', 'reja_h': .95, 'porton': 'no'}),
+    ([-10.5, 98.9, -9.6, 99], {'tipo': 'encalada', 'color': '#6d7c88', 'alto': 1.9, 'remate': 'nada', 'porton': 'no'}),
+    ([-9.5, 99, -4.9, 99.2, -1, 98.6], {'tipo': 'piedra', 'alto': 1.75, 'remate': 'piedras', 'porton': 'no'}),
+    ([-.9, 98.6, 4, 98.4], {'tipo': 'encalada', 'color': '#b3a994', 'alto': 2.5, 'porton': 'verde', 'porton_w': 2.7}),
+    ([-33.5, 93.4, -26.6, 96.6], {'tipo': 'encalada', 'color': '#d6d0c0', 'alto': 2.4, 'porton': 'verde', 'porton_w': 2.6}),
+    ([-12.6, 103.4, -3, 104.3], {'tipo': 'encalada', 'color': '#a9a79f', 'alto': 2.6, 'remate': 'losa', 'porton': 'no'}),
+]
+# Carretera (avenida de la Virgen, calle Carretera y Gregorio Artal Molinos): solo lo que se ve en Street View.
+def eje(*nombres):
+    r = []
+    for q in nombres:
+        for c in d['calles']:
+            if c.get('nombre') == q: r += [(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)]
+    return sorted(set(r), key=lambda p: -p[1])
+VIA = [p for p in eje('Avenida de la Virgen', 'Calle Carretera')]
+ARTAL = [(277, -195), (278, -202), (281, -209), (289, -220), (352, -299), (380, -333)]
+def paralelo(via, z0, z1, sep):
+    """Línea paralela al eje entre dos cotas z (de sur a norte); sep > 0 queda al este."""
+    r = []
+    for (ax, az), (bx, bz) in zip(via, via[1:]):
+        if az - bz < .5: continue
+        L = math.dist((ax, az), (bx, bz)); ux, uz = (bx - ax) / L, (bz - az) / L
+        for z in [q for q in (z0, az, bz, z1) if min(z0, az) >= q >= max(z1, bz)]:
+            k = (az - z) / (az - bz); p = (ax + (bx - ax) * k - uz * sep, z + ux * sep)
+            if not r or math.dist(r[-1], p) > .6: r.append(p)
+    return [round(v, 1) for p in r for v in p]
+BLOQUE = {'tipo': 'encalada', 'marco': 1, 'color': '#c9b48a', 'remate': 'losa', 'porton': 'no'}
+SECA = {'tipo': 'piedra', 'alto': .95, 'color': '#a98f66', 'remate': 'piedras', 'porton': 'no'}
+LADRILLO = {'tipo': 'encalada', 'marco': 8, 'color': '#b56a45', 'remate': 'nada', 'porton': 'no'}
+for via, z0, z1, sep, tipo in [
+    (VIA, 527, 487, 4.6, {'tipo': 'encalada', 'color': '#a8a294', 'alto': 2, 'remate': 'nada', 'porton': 'no'}),
+    (VIA, 500, 470, -5.6, {'tipo': 'verja', 'marco': 2, 'murete': .55, 'color': '#b89d74', 'reja_h': .8, 'porton': 'no'}),
+    (VIA, 441, 424, 4.6, dict(LADRILLO, alto=1.6)),
+    (VIA, 314, 296, -4.8, dict(BLOQUE, alto=.6)),
+    (VIA, 307, 288, 6.8, dict(BLOQUE, color='#cfc3ab', alto=2.2)),
+    (VIA, 240, 221, 4.4, {'tipo': 'verja', 'marco': 2, 'murete': 1.4, 'color': '#a8977c', 'reja_h': .7, 'porton': 'no'}),
+    (VIA, 211, 186, 4.4, dict(SECA, alto=1.25)),
+    (VIA, 128, 118, 8, {'tipo': 'verja', 'murete': .3, 'color': '#dccdb0', 'reja_color': '#dccdb0', 'reja_h': .9, 'porton': 'no'}),
+    (VIA, 100, -14, 3.5, SECA),
+    (VIA, -14, -52, 5.2, dict(BLOQUE, alto=.85)),
+    (VIA, -52, -103, 5.2, dict(BLOQUE, alto=.4)),
+    (VIA, -138, -178, 5, dict(LADRILLO, alto=1.35)),
+    (VIA, 54, 22, -5.4, {'tipo': 'verja', 'murete': .5, 'color': '#cdbf9c', 'reja_h': .9, 'porton': 'no'}),
+    (VIA, -46, -127, -4.2, {'tipo': 'encalada', 'color': '#b3a58c', 'alto': 1.9, 'remate': 'nada', 'porton': 'no'}),
+    (ARTAL, -224, -300, -6.4, {'tipo': 'verja', 'marco': 2, 'murete': 1.05, 'color': '#c2a27a', 'reja_h': .75, 'reja_color': '#8d9296', 'porton': 'no'}),
+]: MUROS.append((paralelo(via, z0, z1, sep), tipo))
+def al_eje(x, z, via):
+    m = 1e9
+    for (ax, az), (bx, bz) in zip(via, via[1:]):
+        dx, dz = bx - ax, bz - az; k = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz or 1)))
+        m = min(m, math.hypot(x - ax - k * dx, z - az - k * dz))
+    return m
+CALLES = [([(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)], c['ancho']) for c in d['calles'] if c['tipo'] in ('residential', 'tertiary', 'secondary', 'unclassified') and c.get('nombre') != 'Avenida de Gregorio Artal Molinos']
+CALLES += [([(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)], min(c['ancho'], 9)) for c in d['calles'] if c.get('nombre') == 'Avenida de Gregorio Artal Molinos']
+MINGUEZ = [(-42, 98), (-3, 101), (4, 101)]
+def sobra(x, z):
+    """Tramo automático que cae junto a la carretera, en el final de Mínguez o dentro de cualquier calzada."""
+    if al_eje(x, z, VIA) < 9.7 or al_eje(x, z, ARTAL) < 9.7 or al_eje(x, z, MINGUEZ) < 6: return True
+    return any(al_eje(x, z, v) < a / 2 - .25 for v, a in CALLES)
+def limpia(t, b):
+    r, act = [], []
+    for k in range(0, len(t) - 2, 2):
+        A, B = t[k:k + 2], t[k + 2:k + 4]; n = max(1, math.ceil(math.dist(A, B) / 1.5))
+        for q in range(n):
+            p, w = [[A[i] + (B[i] - A[i]) * f / n for i in (0, 1)] for f in (q, q + 1)]
+            if sobra((p[0] + w[0]) / 2, (p[1] + w[1]) / 2):
+                if act: r.append(act); act = []
+            else:
+                if not act: act = [*p]
+                if q == 0 or len(act) == 2 or q == n - 1: act += w
+                else: act[-2:] = w
+    if act: r.append(act)
+    if len(r) == 1 and abs(sum(math.dist(r[0][k:k + 2], r[0][k + 2:k + 4]) for k in range(0, len(r[0]) - 2, 2)) - sum(math.dist(t[k:k + 2], t[k + 2:k + 4]) for k in range(0, len(t) - 2, 2))) < .1: return [(t, b)]
+    return [([round(v, 1) for v in q], b) for q in r if sum(math.dist(q[k:k + 2], q[k + 2:k + 4]) for k in range(0, len(q) - 2, 2)) > 1.2]
+# Y sin muros de contención automáticos a lo largo de la carretera.
+d['sinContencion'] = [q for q in d.get('sinContencion') or [] if len(q) < 4] + [[round(ax + (bx - ax) * i / 6, 1), round(az + (bz - az) * i / 6, 1), 16, 1] for v in (VIA, ARTAL, [(-42, 98), (4, 101)]) for (ax, az), (bx, bz) in zip(v, v[1:]) for i in range(7)]
 tt = d.get('tapiaTipos') or [{} for _ in d['tapias']]
-par = [(a, b) for a, b in zip(d['tapias'], tt) if not b.get('sv')] + [(a, dict(b, sv=1)) for a, b in MUROS]
+antes = len(d['tapias'])
+par = [q for a, b in zip(d['tapias'], tt) if not b.get('sv') for q in limpia(a, b)] + [(a, dict(b, sv=1)) for a, b in MUROS]
 d['tapias'], d['tapiaTipos'] = [a for a, _ in par], [b for _, b in par]
+print(f'tapias: {antes} antes, {len(par)} ahora')
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados, {med} alturas corregidas con láser')

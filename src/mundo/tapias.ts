@@ -60,6 +60,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   if (reja && tt.reja_color) reja.color = tt.reja_color;
   if (reja && tt.reja_h) reja.h = tt.reja_h;
   if (tt.teja === false && remate === 'teja') remate = 'losa';
+  if (tt.marco) marco = tt.marco;
+  if (tt.remate) remate = tt.remate;
   if (remate === 'teja') matiz(TEJA, azar(id + 't'), 0.08, cRem);
   else if (remate === 'piedras') matiz('#8f8068', azar(id + 't'), 0.05, cRem);
   else cRem.copy(cMuro).offsetHSL(0, -0.03, 0.06);

@@ -36,6 +36,8 @@ export type TipoTapia = {
   alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
  reja_color?: string; reja_h?: number;
+  /** Aparejo (el mismo número que en las fachadas) y remate, cuando se han visto en la calle. */
+  marco?: number; remate?: 'teja' | 'losa' | 'piedras' | 'nada';
 };
 export type Datos = Json & { casco: Rejilla; entorno: Rejilla; colorCasco?: Uint8Array };
 
