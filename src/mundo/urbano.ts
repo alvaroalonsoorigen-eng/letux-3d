@@ -3,12 +3,12 @@ import { Color } from 'three';
 import { azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
-import { poste, prisma } from './piezas';
+import { mallaDeportes } from './deportes';
 import { type Segmento } from './edificios';
 
 const CALLES_CASCO = new Set(['residential', 'living_street', 'pedestrian', 'service', 'tertiary', 'unclassified', 'primary']);
 const ENLOSADAS = /Iglesia|Plaza/;
-const FORJA = '#1f1d1b', MADERA = '#7a5a3c';
+const FORJA = '#1f1d1b';
 const ARRIBA: V3 = [0, 1, 0];
 
 type Muro = { p: Pared; calle: Calle | null; plaza: boolean };
@@ -36,6 +36,20 @@ function distSeg(x: number, z: number, ax: number, az: number, bx: number, bz: n
   const ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez || 1;
   const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2));
   return Math.hypot(x - ax - ex * t, z - az - ez * t);
+}
+
+type Acera = { ancho: number; alto: number; color: string; mat: number; firme: number };
+/** Tipo de acera de cada calle, comprobado en Street View. Sin entrada: sin acera. */
+export function aceraDe(c: Calle | null): Acera | null {
+  const n = c?.nombre ?? '';
+  const ras = (firme: number): Acera => ({ ancho: 0.72, alto: 0.012, color: '#a88d80', mat: MAT.adoquin, firme });
+  if (/Mínguez|La Muela|Frontón|Carretería|Eras/.test(n)) return ras(0.13);
+  if (/Fueros de Arag/.test(n)) return { ancho: 0.95, alto: 0.07, color: '#a88478', mat: MAT.adoquin, firme: 0.16 };
+  if (/Constituci/.test(n)) return { ancho: 0.7, alto: 0.09, color: '#b08d80', mat: MAT.adoquin, firme: 0.16 };
+  if (/Gregorio Artal|Calle Carretera/.test(n)) return { ancho: 1.9, alto: 0.12, color: '#bdb4a4', mat: MAT.hormigon, firme: 0.15 };
+  if (/Avenida de la Virgen/.test(n)) return { ancho: 1.3, alto: 0.12, color: '#b7b0a4', mat: MAT.hormigon, firme: 0.19 };
+  if (/Avenida de Aragón/.test(n)) return { ancho: 0.6, alto: 0.1, color: '#b3aca0', mat: MAT.hormigon, firme: 0.13 };
+  return null;
 }
 
 export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
@@ -94,17 +108,24 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     return mejor;
   };
 
+  // Aceras: solo donde existen en la calle real (Street View, enero de 2025). En las calles estrechas no hay bordillo,
+  // sino una franja de ladrillo a ras del hormigón; en muchas otras el firme llega liso hasta la pared.
   for (const w of muros) {
     if (w.plaza && (!w.calle || ENLOSADAS.test(w.calle.nombre ?? ''))) continue;
-    const P = w.p, n = Math.max(1, Math.round(P.L / 1.6)), ancho = 0.85;
-    const color = w.calle && (w.calle.tipo === 'primary' || w.calle.tipo === 'tertiary') ? '#b7b0a4' : '#b48d80';
-    m.mat = MAT.adoquin;
+    const ac = aceraDe(w.calle);
+    if (!ac) continue;
+    const P = w.p, n = Math.max(1, Math.round(P.L / 2.4)), { ancho, alto, color } = ac;
+    m.mat = ac.mat;
     for (let k = 0; k < n; k++) {
       const s0 = (k * P.L) / n, s1 = ((k + 1) * P.L) / n;
-      const y = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return suelo(x, z) + 0.17; };
+      const y = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return suelo(x, z) + ac.firme + alto; };
       const a = P.en(s0, y(s0, 0), 0), b = P.en(s1, y(s1, 0), 0), c = P.en(s1, y(s1, ancho), ancho), e = P.en(s0, y(s0, ancho), ancho);
       m.quad(a, b, c, e, matiz(color, azar(P.x * 7 + P.z + k), 0.05), ARRIBA);
-      m.quad(e, c, [c[0], c[1] - 0.14, c[2]], [e[0], e[1] - 0.14, e[2]], '#9c8576', [P.nx, 0, P.nz]);
+      if (alto > 0.03) m.con(MAT.hormigon, () => {
+        const q0 = P.en(s0, y(s0, ancho) + 0.005, ancho), q1 = P.en(s1, y(s1, ancho) + 0.005, ancho), r0 = P.en(s0, y(s0, ancho) + 0.005, ancho + 0.13), r1 = P.en(s1, y(s1, ancho) + 0.005, ancho + 0.13);
+        m.quad(q0, q1, r1, r0, '#b9b3a7', ARRIBA);
+        m.quad(r0, r1, [r1[0], r1[1] - alto - 0.06, r1[2]], [r0[0], r0[1] - alto - 0.06, r0[2]], '#a49d90', [P.nx, 0, P.nz]);
+      });
     }
     m.mat = MAT.liso;
   }
@@ -128,42 +149,24 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3, w = 0.008, c = Math.cos(a), n = Math.sin(a), f = (r: number, yy: number, o: number) => P.en(s + c * r - n * o, yy, D + n * r + c * o); m.con(MAT.metal, () => m.quad(f(0.1, y + 0.05, -w), f(0.1, y + 0.05, w), f(0.162, y + 0.36, w), f(0.162, y + 0.36, -w), FORJA, [P.ux * c + P.nx * n, 0, P.uz * c + P.nz * n])); }
     tr(y + 0.35, 0.18, y + 0.39, 0.18, FORJA, MAT.metal); tr(y + 0.39, 0.18, y + 0.52, 0.05, FORJA, MAT.metal); tr(y + 0.52, 0.05, y + 0.6, 0.012, FORJA, MAT.metal);
   };
-  const banco = (P: Pared, s: number, g: number) => {
-    const a = s - 0.8, b = s + 0.8;
-    P.caja(m, a, b, g + 0.42, g + 0.47, 0.25, 0.68, MADERA);
-    P.caja(m, a, b, g + 0.55, g + 0.9, 0.22, 0.27, MADERA);
-    for (const x of [a + 0.12, b - 0.12]) P.caja(m, x - 0.03, x + 0.03, g, g + 0.42, 0.3, 0.64, FORJA);
-    const [x0, , z0] = P.en(a, 0, 0.72), [x1, , z1] = P.en(b, 0, 0.72);
-    segmentos.push([x0, z0, x1, z1]);
-  };
   const puestos: [number, number][] = (d.mobiliario ?? []).filter((p) => FAROLAS.has(p.t)).map((p) => [p.x, p.z]);
-  const bancosReales = (d.mobiliario ?? []).some((p) => p.t === 'banco');
   const libreDe = (x: number, z: number, r: number) => puestos.every(([px, pz]) => Math.hypot(px - x, pz - z) > r);
   for (const c of delCasco) {
     const pts = pares(c.p.filter((_, k) => k % 3 !== 1));
-    let acc = azar(c.id) * 20, lado = azar(c.id + 1) < 0.5 ? 1 : -1, nCable = azar(c.id + 2) * 30, nBanco = 8 + azar(c.id + 3) * 30;
+    let acc = azar(c.id) * 20, lado = azar(c.id + 1) < 0.5 ? 1 : -1, nCable = azar(c.id + 2) * 30;
     for (let k = 0; k + 1 < pts.length; k++) {
       const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L = Math.hypot(bx - ax, bz - az);
       if (L < 0.1) continue;
       const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz, nz = ux;
       for (let s = 0; s < L; s += 2) {
         const x = ax + ux * s, z = az + uz * s;
-        acc += 2; nCable -= 2; nBanco -= 2;
+        acc += 2; nCable -= 2;
         const lejos = c.ancho / 2 + 4;
         if (acc >= 22) {
           const f = fachadaHacia(x + nx * lado * 0.5, z + nz * lado * 0.5, lejos) ?? fachadaHacia(x - nx * lado * 0.5, z - nz * lado * 0.5, lejos);
           if (f) {
             const [fx, , fz] = f.w.p.en(f.s, 0, 0);
             if (libreDe(fx, fz, 12)) { farola(f.w.p, f.s, suelo(fx, fz)); puestos.push([fx, fz]); acc = 0; lado = -lado; }
-          }
-        }
-        if (!bancosReales && nBanco <= 0 && c.tipo !== 'primary' && c.tipo !== 'tertiary') {
-          const f = fachadaHacia(x + nx * lado, z + nz * lado, lejos);
-          if (f && f.s > 1.2 && f.s < f.w.p.L - 1.2) {
-            const sb = f.s;
-            const [fx, , fz] = f.w.p.en(sb, 0, 0);
-            banco(f.w.p, sb, suelo(fx, fz) + 0.17);
-            nBanco = 30 + azar(x * 3 + z) * 40;
           }
         }
         if (nCable <= 0) {
@@ -183,94 +186,11 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     }
   }
 
-  for (const q of d.zonas.filter((z) => z.tipo === 'piscina')) {
-    const r = pares(q.p);
-    if (r.length !== 4) continue;
-    piscina(m, r, suelo, segmentos);
-    const cx = r.reduce((a, p) => a + p[0] / 4, 0), cz = r.reduce((a, p) => a + p[1] / 4, 0);
-    const recinto = d.zonas.find((z) => z.tipo === 'deporte' && dentro(cx, cz, z.p));
-    if (recinto) seto(m, pares(recinto.p), suelo, enCasa, segmentos, d.calles);
-  }
+  const recinto = d.zonas.find((z) => z.nombre === 'Piscina Municipal');
+  if (recinto) seto(m, pares(recinto.p), suelo, enCasa, segmentos, d.calles);
+  mallaDeportes(d, suelo, m, segmentos);
 
   return { malla: m, segmentos, cables };
-}
-
-function piscina(m: Malla, r: [number, number][], suelo: (x: number, z: number) => number, segs: Segmento[]) {
-  const cx = r.reduce((a, p) => a + p[0] / 4, 0), cz = r.reduce((a, p) => a + p[1] / 4, 0);
-  const y = Math.max(...r.map(([x, z]) => suelo(x, z))) + 0.2;
-  const l1 = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), l2 = Math.hypot(r[2][0] - r[1][0], r[2][1] - r[1][1]);
-  const [ux, uz] = l1 >= l2 ? [(r[1][0] - r[0][0]) / l1, (r[1][1] - r[0][1]) / l1] : [(r[2][0] - r[1][0]) / l2, (r[2][1] - r[1][1]) / l2];
-  const largo = Math.max(l1, l2), ancho = Math.min(l1, l2), vx = -uz, vz = ux;
-  const en = (s: number, t: number, yy = y): V3 => [cx + ux * s + vx * t, yy, cz + uz * s + vz * t];
-  const rect = (s0: number, s1: number, t0: number, t1: number, yy: number, c: string) => m.quad(en(s0, t0, yy), en(s1, t0, yy), en(s1, t1, yy), en(s0, t1, yy), c, ARRIBA);
-  const L = largo / 2, A = ancho / 2, P = 3;
-  const GRAVA = '#6e5844', E = L + P + 9, K0 = L + P + 1.5, K1 = L + P + 6.5, KA = 2.5;
-  rect(-L - P, E, -A - P, -A, y, GRAVA); rect(-L - P, E, A, A + P, y, GRAVA);
-  rect(-L - P, -L, -A, A, y, GRAVA); rect(L, K0, -A, A, y, GRAVA); rect(K1, E, -A, A, y, GRAVA);
-  rect(K0, K1, -A, -KA, y, GRAVA); rect(K0, K1, KA, A, y, GRAVA);
-  for (let k = 0; k < 220; k++) {
-    const ss = -L - P + azar(k * 1.7) * (E + L + P), tt = -A - P + azar(k * 3.1 + 7) * (2 * A + 2 * P);
-    if ((Math.abs(ss) < L && Math.abs(tt) < A) || (ss > K0 && ss < K1 && Math.abs(tt) < KA)) continue;
-    rect(ss - 0.12, ss + 0.12, tt - 0.12, tt + 0.12, y + 0.004, azar(k) < 0.5 ? '#7d6650' : '#5c4938');
-  }
-  const borde: [number, number][] = [[-L - P, -A - P], [E, -A - P], [E, A + P], [-L - P, A + P]];
-  for (let k = 0; k < 4; k++) {
-    const [s0, t0] = borde[k], [s1, t1] = borde[(k + 1) % 4];
-    const a = en(s0, t0), b = en(s1, t1);
-    m.quad(a, b, [b[0], suelo(b[0], b[2]) - 0.3, b[2]], [a[0], suelo(a[0], a[2]) - 0.3, a[2]], '#b9b0a0', [a[0] + b[0] - 2 * cx, 0, a[2] + b[2] - 2 * cz]);
-  }
-  const vaso = (s0: number, s1: number, t0: number, t1: number, hondo: number) => {
-    rect(s0 - 0.35, s1 + 0.35, t0 - 0.35, t0, y + 0.02, '#f1eee6'); rect(s0 - 0.35, s1 + 0.35, t1, t1 + 0.35, y + 0.02, '#f1eee6');
-    rect(s0 - 0.35, s0, t0, t1, y + 0.02, '#f1eee6'); rect(s1, s1 + 0.35, t0, t1, y + 0.02, '#f1eee6');
-    const c: [number, number][] = [[s0, t0], [s1, t0], [s1, t1], [s0, t1]];
-    const [vx_, , vz_] = en((s0 + s1) / 2, (t0 + t1) / 2);
-    for (let k = 0; k < 4; k++) {
-      const [a0, b0] = c[k], [a1, b1] = c[(k + 1) % 4];
-      const p = en(a0, b0), qq = en(a1, b1);
-      m.quad(en(a0, b0, y), en(a1, b1, y), en(a1, b1, y - hondo), en(a0, b0, y - hondo), '#6fb6cf', [vx_ - (p[0] + qq[0]) / 2, 0, vz_ - (p[2] + qq[2]) / 2]);
-      segs.push([p[0], p[2], qq[0], qq[2]]);
-    }
-    rect(s0, s1, t0, t1, y - 0.12, '#4fb0d6');
-    for (let s = s0 + 2.5; s < s1 - 1; s += 2.5) rect(s - 0.06, s + 0.06, t0, t1, y - 0.11, '#7ccbe6');
-  };
-  vaso(-L, L, -A, A, 0.12);
-  vaso(K0, K1, -KA, KA, 0.3);
-  for (const s of [-L + 1.2, L - 1.2]) for (const dt of [-0.25, 0.25]) {
-    const a = en(s + dt, -A - 0.25, y), b = en(s + dt, -A + 0.15, y + 0.85);
-    poste(m, a[0], a[2], y, y + 0.85, 0.05, '#c9ced2');
-    poste(m, b[0], b[2], y - 1, y + 0.85, 0.05, '#c9ced2');
-    const [mx, , mz] = en(s + dt, -A - 0.05);
-    prisma(m, mx, mz, vx, vz, 0.42, 0.05, y + 0.83, y + 0.89, '#c9ced2');
-  }
-  {
-    const [x, , z] = en(-L - P + 0.6, -A - P + 0.6);
-    poste(m, x, z, y, y + 2.3, 0.07, '#c9ced2');
-    prisma(m, x, z, ux, uz, 0.35, 0.08, y + 2.25, y + 2.31, '#c9ced2');
-    prisma(m, x, z, ux, uz, 0.6, 0.6, y, y + 0.03, '#9aa3a8');
-    segs.push([x - 0.1, z, x + 0.1, z], [x, z - 0.1, x, z + 0.1]);
-  }
-  palmera(m, ...((q) => [q[0], q[2]] as [number, number])(en(-L - P - 2.5, A + P + 1.5)), suelo, segs);
-}
-
-export function palmera(m: Malla, x: number, z: number, suelo: (x: number, z: number) => number, segs: Segmento[]) {
-  const g = suelo(x, z), alto = 7.5, n = 10;
-  for (let k = 0; k < n; k++) {
-    const r = 0.26 - k * 0.008, y0 = g + (alto * k) / n, y1 = g + (alto * (k + 1)) / n;
-    const lx = x + Math.sin(k * 0.17) * 0.05 * k, lz = z + 0.02 * k;
-    prisma(m, lx, lz, 1, 0, r * 2, r * 2, y0 - 0.02, y1, k % 2 ? '#7a6248' : '#6c5640');
-  }
-  const cx = x + Math.sin(n * 0.17) * 0.05 * n, cz = z + 0.02 * n, cy = g + alto;
-  for (let k = 0; k < 14; k++) {
-    const a = (k / 14) * Math.PI * 2 + azar(k) * 0.3, alza = k % 2 ? 0.55 : -0.1, ca = Math.cos(a), sa = Math.sin(a);
-    const largo = 3.1 + azar(k * 7) * 0.6, ancho = 0.42, med = largo * 0.55;
-    const p0: V3 = [cx, cy, cz], p1: V3 = [cx + ca * med, cy + alza + 0.5, cz + sa * med], p2: V3 = [cx + ca * largo, cy + alza - 1.3, cz + sa * largo];
-    const l1: V3 = [p1[0] - sa * ancho, p1[1], p1[2] + ca * ancho], r1: V3 = [p1[0] + sa * ancho, p1[1], p1[2] - ca * ancho];
-    const verde = matiz('#5c7a34', azar(k * 3), 0.08, new Color());
-    m.tri(p0, r1, l1, verde, ARRIBA); m.tri(p0, l1, r1, verde, [0, -1, 0]);
-    m.tri(l1, r1, p2, verde, ARRIBA); m.tri(r1, l1, p2, verde, [0, -1, 0]);
-  }
-  prisma(m, cx, cz, 1, 0, 0.7, 0.7, cy - 0.5, cy + 0.15, '#8a7448');
-  segs.push([x - 0.25, z, x + 0.25, z], [x, z - 0.25, x, z + 0.25]);
 }
 
 function seto(m: Malla, r: [number, number][], suelo: (x: number, z: number) => number, enCasa: (x: number, z: number) => boolean, segs: Segmento[], _calles: Calle[]) {
@@ -285,7 +205,7 @@ function seto(m: Malla, r: [number, number][], suelo: (x: number, z: number) => 
       if (enCasa(mx, mz)) continue;
       const y = suelo(mx, mz), h = alto + (azar(mx * 3 + mz) - 0.5) * 0.3;
       const verde = matiz('#47612f', azar(mx + mz * 7), 0.05, new Color());
-      P.caja(m, s0, s1, y - 0.2, y + h, -g, g, verde);
+      m.con(MAT.hoja, () => P.caja(m, s0, s1, y - 0.2, y + h, -g, g, verde));
       const [x0, , z0] = P.en(s0, 0, 0), [x1, , z1] = P.en(s1, 0, 0);
       segs.push([x0, z0, x1, z1]);
     }

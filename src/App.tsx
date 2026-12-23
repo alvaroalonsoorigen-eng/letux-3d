@@ -5,8 +5,10 @@ import { LUGARES, type Lugar, SENS_DEDO, SENS_RATON, TACTIL, URL_, abrirMenu, ca
 import { Mundo } from './mundo/Mundo';
 import { cargarMateriales, type Materiales } from './mundo/aparejo';
 import { Mapa } from './ui/Mapa';
+import escudo from './escudo.webp?inline';
 
-const ESCUDO = document.getElementById('escudo-letux')?.textContent || `${import.meta.env.BASE_URL}escudo.webp`;
+// Va dentro del código: así no puede aparecer roto si falla una descarga.
+const ESCUDO = escudo;
 if (URL_.has('foto')) document.documentElement.classList.add('foto');
 
 export default function App() {
@@ -18,7 +20,7 @@ export default function App() {
   return (
     <>
       {datos && mats && (
-        <Canvas shadows="soft" dpr={[1, TACTIL ? 1.5 : 2]} camera={{ fov: TACTIL ? 72 : 68, near: 0.1, far: 9000 }}
+        <Canvas shadows="soft" dpr={[1, TACTIL ? 1.25 : 1.5]} camera={{ fov: TACTIL ? 72 : 68, near: 0.1, far: 9000 }}
           gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.18 }}>
           <Mundo datos={datos} mats={mats} />
         </Canvas>

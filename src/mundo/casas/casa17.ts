@@ -17,7 +17,7 @@ type Corte = { s0: number; s1: number; y0: number; y1: number; fondo: number };
 
 const HILADA = 0.07, JUNTA = 0.011, REHUNDIDO = 0.008, SARDINEL = 0.2476, BAJO_TABLA = 0.036;
 const ALTO_FOTO = 5.1;
-const MORTERO = '#978a72', CREMA = '#d6cfb8', BLANCO = '#dcdcd4', NEGRO = '#17181a';
+const MORTERO = '#7f6c54', CREMA = '#d6cfb8', NEGRO = '#17181a';
 
 /** Azar determinista entre -1 y 1. */
 const az = (k: string) => azar('casa17' + k) * 2 - 1;
@@ -136,7 +136,7 @@ export function fachadaCasa17(m: Malla, P: Pared, o: { g: (s: number) => number;
     if (y < alfeizar.y0 && y > alfeizar.y0 - HILADA * 1.2 && s < alfeizar.s1) { calor += 0.09; luz *= 0.97; }
     // Humedad del zócalo.
     luz *= 1 - 0.16 * Math.max(0, 1 - (y - g(s)) / 0.45);
-    return tono('#d2bb90', luz, calor);
+    return tono('#d4b184', luz, calor);
   };
   const ladrillo = (s0: number, s1: number, y0: number, y1: number, k: string, atras: number) => {
     const c = barro((s0 + s1) / 2, (y0 + y1) / 2, k);
@@ -208,6 +208,16 @@ export function fachadaCasa17(m: Malla, P: Pared, o: { g: (s: number) => number;
   ventanaBaja(m, P, baja);
   hojaPuerta(m, P, puerta, R.umbral);
   cajaContador(m, P, contador);
+  // Armario blanco de la acometida, alto y a la izquierda, sobre el mazo de cables.
+  m.con(MAT.plastico, () => {
+    const a = soga * 12.85, b = a + 0.21, y = R.banda + 0.34;
+    P.caja(m, a, b, y, y + 0.44, 0.002, 0.13, '#dcdbd3');
+    P.caja(m, a + 0.012, b - 0.012, y + 0.012, y + 0.428, 0.13, 0.136, '#e6e5de');
+    m.tri(P.en(a + 0.075, y + 0.19, 0.139), P.en(a + 0.135, y + 0.19, 0.139), P.en(a + 0.105, y + 0.245, 0.139), '#d8b22c', [P.nx, 0, P.nz]);
+    tubo(m, P, [[a + 0.09, y, 0.06], [a + 0.08, y - 0.16, 0.06], [a + 0.02, y - 0.33, 0.06]], 0.013, 6, NEGRO);
+  });
+  // Piedra vista al pie de la jamba derecha de la puerta.
+  m.con(MAT.piedra, () => { for (let k = 0; k < 5; k++) P.caja(m, 0.01, puerta.s0 - 0.01 + az('pj' + k) * 0.03, R.calle + 0.02 + k * 0.15, R.calle + 0.155 + k * 0.15, 0, 0.035 + azar('pj' + k) * 0.02, tono('#9d8a70', 1 + az('pk' + k) * 0.18)); });
   placa(m, P, soga * 2.76, R.bandaBajo - HILADA * 1.28);
   cableado(m, P, R.banda, dintelPuerta.y1);
 
@@ -231,7 +241,7 @@ function persiana(m: Malla, P: Pared, s0: number, s1: number, y0: number, y1: nu
 const soga17 = (L: number) => (L / 14.375) * 13.45;
 /** Grueso encalado de la casa nº 15 que monta sobre el ladrillo, con zócalo azul y dos tejas de remate. */
 function muroVecino(m: Malla, P: Pared, s0: number, pie: number, calle: number, top: number) {
-  const n = 26, sale = 0.06, col = (y: number) => (y < calle + 1.0 ? '#2f4f94' : '#eae7e0');
+  const n = 26, sale = 0.06, col = (y: number) => (y < calle + 1.0 ? '#3a64b0' : '#e6e1d8');
   m.mat = MAT.enfoscado;
   const borde = (i: number) => s0 + az('mv' + i) * 0.012, ys = [pie, calle + 1.0, ...Array.from({ length: n }, (_, i) => calle + 1.0 + ((top - calle - 1.0) * (i + 1)) / n)];
   for (let i = 0; i + 1 < ys.length; i++) {
@@ -247,7 +257,7 @@ function muroVecino(m: Malla, P: Pared, s0: number, pie: number, calle: number, 
 function ventanaAlta(m: Malla, P: Pared, h: Corte) {
   const { s0, s1, y0, y1 } = h, d = -0.225;
   m.mat = MAT.plastico;
-  persiana(m, P, s0 + 0.02, s1 - 0.02, y0 + 0.175, y1 - 0.01, d, '#c6c9c5', 'pa');
+  persiana(m, P, s0 + 0.02, s1 - 0.02, y0 + 0.03, y1 - 0.01, d, '#cdc5b3', 'pa');
   // Lama final, guías laterales y rendija oscura por debajo.
   P.caja(m, s0 + 0.02, s1 - 0.02, y0 + 0.15, y0 + 0.177, d - 0.006, d + 0.009, '#b4b7b4');
   m.mat = MAT.vidrio;
@@ -266,7 +276,7 @@ function ventanaAlta(m: Malla, P: Pared, h: Corte) {
 }
 
 function ventanaBaja(m: Malla, P: Pared, h: Corte) {
-  const { s0, s1, y0, y1 } = h, w = s1 - s0, dv = -0.2, corte = y1 - 0.29;
+  const { s0, s1, y0, y1 } = h, w = s1 - s0, dv = -0.2, corte = y1 - 0.5;
   // Vidrio oscuro con visillo apenas visible, carpintería gris y persiana a medio bajar.
   m.mat = MAT.vidrio;
   P.plano(m, s0, s1, y0, corte + 0.03, dv, '#1d2224');
@@ -277,7 +287,7 @@ function ventanaBaja(m: Malla, P: Pared, h: Corte) {
     m.quad(P.en(a, y0, dv + da), P.en(b, y0, dv + db), P.en(b, corte + 0.02, dv + db), P.en(a, corte + 0.02, dv + da), tono('#3a3a38', 1 + az('v' + i) * 0.35), [P.nx, 0, P.nz]);
   }
   m.mat = MAT.plastico;
-  persiana(m, P, s0 + 0.012, s1 - 0.012, corte + 0.03, y1, -0.165, '#8f938e', 'pb');
+  persiana(m, P, s0 + 0.012, s1 - 0.012, corte + 0.03, y1, -0.165, '#b7a78b', 'pb');
   P.caja(m, s0 + 0.012, s1 - 0.012, corte, corte + 0.032, -0.176, -0.156, '#a6a9a3');
   m.mat = MAT.metal;
   const gris = '#6c6f69';
@@ -289,22 +299,21 @@ function ventanaBaja(m: Malla, P: Pared, h: Corte) {
   // Tras el paño izquierdo se adivinan unas lamas estrechas.
   for (let i = 0; i < 9; i++) P.caja(m, s1 - 0.15, s1 - 0.028, corte - 0.035 - i * 0.037, corte - 0.014 - i * 0.037, dv + 0.002, dv + 0.016, '#666963');
 
-  // Reja blanca: llanta superior y nueve barrotes que se abomban hacia la calle en la parte baja.
-  const rail = y1 - 0.075, codo = rail - 0.51, vuela = 0.18, fin = y0 + 0.05;
-  P.caja(m, s0 - 0.004, s1 + 0.004, rail - 0.014, rail + 0.014, -0.012, 0.012, BLANCO);
-  for (let i = 0; i < 9; i++) {
-    const s = s1 - 0.071 - i * 0.1052 * (w / 0.99);
-    tubo(m, P, [[s, rail - 0.01, 0], [s, codo, 0], [s, codo - 0.045, vuela - 0.02], [s, codo - 0.07, vuela], [s, fin + 0.03, vuela], [s, fin, vuela - 0.03], [s, fin, -0.02]], 0.0068, 5, tono(BLANCO, 1 + az('b' + i) * 0.03));
+  // Reja recta: pletinas verticales de arriba abajo entre dos llantas, a ras del ladrillo (Street View, enero de 2025).
+  const fin = y0 + 0.05, REJA = '#a9a69c', nB = 12;
+  P.caja(m, s0 + 0.004, s1 - 0.004, y1 - 0.05, y1 - 0.022, -0.045, -0.02, REJA);
+  P.caja(m, s0 + 0.004, s1 - 0.004, y0 + 0.022, y0 + 0.05, -0.045, -0.02, REJA);
+  for (let i = 0; i < nB; i++) {
+    const s = s0 + 0.03 + ((w - 0.06) * i) / (nB - 1);
+    P.caja(m, s - 0.011, s + 0.011, y0 + 0.006, y1 - 0.004, -0.02, -0.008, tono(REJA, 1 + az('b' + i) * 0.05), false);
   }
-  P.caja(m, s0 + 0.03, s1 - 0.03, fin + 0.12, fin + 0.14, vuela - 0.021, vuela - 0.0075, BLANCO);
-  for (const s of [s0 + 0.03, s1 - 0.03]) tubo(m, P, [[s, fin + 0.13, vuela - 0.014], [s, fin + 0.13, -0.02]], 0.007, 4, BLANCO);
 
   // Mata verde que asoma en la esquina izquierda, tras la reja.
   m.mat = MAT.hoja;
-  for (let i = 0; i < 70; i++) {
-    const a = 'h' + i, s = s1 - 0.05 - azar(a + 's') * 0.24, y = fin + 0.03 + azar(a + 'y') * 0.3 * (1 - (s1 - s) * 1.4), d = -0.1 + azar(a + 'd') * 0.22;
+  for (let i = 0; i < 190; i++) {
+    const a = 'h' + i, s = s1 - 0.05 - azar(a + 's') * (w - 0.1), y = fin + 0.03 + azar(a + 'y') * 0.42 * (0.55 + 0.45 * Math.sin((s1 - s) * 9)), d = -0.15 + azar(a + 'd') * 0.1;
     const g = azar(a + 'g') * 6.28, l = 0.035 + azar(a + 'l') * 0.03, x = Math.cos(g) * l, z = Math.sin(g) * l, u = az(a + 'u') * 0.03;
-    m.quad(P.en(s, y, d), P.en(s + x / 2 - z * 0.25, y + 0.012, d + z / 2 + x * 0.25), P.en(s + x, y + u, d + z), P.en(s + x / 2 + z * 0.25, y + 0.004, d + z / 2 - x * 0.25), tono('#4d6535', 1 + az(a) * 0.35), [0, 1, 0]);
+    m.quad(P.en(s, y, d), P.en(s + x / 2 - z * 0.25, y + 0.012, d + z / 2 + x * 0.25), P.en(s + x, y + u, d + z), P.en(s + x / 2 + z * 0.25, y + 0.004, d + z / 2 - x * 0.25), tono('#55803a', 1 + az(a) * 0.35), [0, 1, 0]);
   }
 }
 
@@ -320,7 +329,7 @@ function hojaPuerta(m: Malla, P: Pared, h: Corte, y0: number) {
     const n = Math.round((b - a) / 0.03);
     for (let i = 0; i < n; i++) {
       const x0 = a + ((b - a) * i) / n, x2 = a + ((b - a) * (i + 1)) / n, x1 = x0 + (x2 - x0) * 0.72;
-      const agua = 1 + 0.16 * Math.sin(x0 * 17 + 0.6) + az('p' + k + i) * 0.07, c = tono('#74756f', agua);
+      const agua = 1 + 0.2 * Math.sin(x0 * 17 + 0.6) + az('p' + k + i) * 0.2, c = tono('#54402f', agua);
       const q = (p0: number, d0: number, p1: number, d1: number) =>
         m.quad(P.en(p0, y0 + 0.012, d0), P.en(p1, y0 + 0.012, d1), P.en(p1, top, d1), P.en(p0, top, d0), c, [P.nx, 0, P.nz]);
       const xm = (x0 + x1) / 2;
@@ -445,7 +454,7 @@ export function aleroCasa17(m: Malla, P: Pared, o: { ale: number; vuelo: number;
   const canto = vuelo - 0.03, tablas = 5;
   for (let i = 0; i < tablas; i++) {
     const a = -0.03 + ((canto + 0.03) * i) / tablas, b = -0.03 + ((canto + 0.03) * (i + 1)) / tablas - 0.006, baja = 0.034 + (i % 2) * 0.004;
-    perfil(m, P, 0, L, [[a, techo(a) - baja], [b, techo(b) - baja], [b, techo(b) - 0.012], [a, techo(a) - 0.012]], tono('#77685a', 1 + az('t' + i) * 0.12), false);
+    perfil(m, P, 0, L, [[a, techo(a) - baja], [b, techo(b) - baja], [b, techo(b) - 0.012], [a, techo(a) - 0.012]], tono('#7a4c38', 1 + az('t' + i) * 0.12), false);
   }
   // Listón liso que remata el canto y las testas del tablero.
   m.con(MAT.enfoscado, () => {
@@ -460,7 +469,7 @@ export function aleroCasa17(m: Malla, P: Pared, o: { ale: number; vuelo: number;
   const moldura: P2[] = [[0, 0.112], [0.4, 0.11], [0.49, 0.106], [0.51, 0.062], [0.56, 0.044], [0.61, 0.044], [0.67, 0.056], [0.78, 0.078], [0.87, 0.084], [0.95, 0.076], [1, 0.054]];
   const N = 8, w = 0.033;
   for (let i = 0; i < N; i++) {
-    const s = 0.05 + ((L - 0.1) * i) / (N - 1) + (i % (N - 1) ? az('k' + i) * 0.008 : 0), c = tono('#c3c2b9', 1 + az('kc' + i) * 0.06);
+    const s = 0.05 + ((L - 0.1) * i) / (N - 1) + (i % (N - 1) ? az('k' + i) * 0.008 : 0), c = tono('#94897b', 1 + az('kc' + i) * 0.06);
     m.mat = MAT.enfoscado;
     const arriba = (d: number) => techo(d) - 0.036;
     for (let q = 0; q + 1 < moldura.length; q++) {

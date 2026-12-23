@@ -62,7 +62,7 @@ function lineas(v: number[]) {
   return g;
 }
 
-const CERCA = TACTIL ? 85 : 140, ALCANCE = TACTIL ? 48 : 70;
+const CERCA = TACTIL ? 45 : 90, ALCANCE = TACTIL ? 36 : 60;
 
 function Detalles({ trozos, sombras, mat }: { trozos: { x: number; z: number; g: BufferGeometry }[]; sombras: boolean; mat: Material }) {
   const refs = useRef<(Mesh | null)[]>([]);
@@ -166,7 +166,7 @@ export function Mundo({ datos, mats }: { datos: Datos; mats: Materiales }) {
       <Cielo mats={mats} />
       {MEDIR && <Medidor montaje={montaje} tiempos={tiempos} />}
       <directionalLight ref={sol} color="#fff6e8" intensity={3.9} castShadow
-        shadow-mapSize={TACTIL ? [2048, 2048] : [4096, 4096]} shadow-bias={-0.0003} shadow-normalBias={0.035} shadow-radius={2.2}
+        shadow-mapSize={TACTIL ? [1024, 1024] : [2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.035} shadow-radius={2.2}
         shadow-camera-left={-ALCANCE} shadow-camera-right={ALCANCE} shadow-camera-top={ALCANCE} shadow-camera-bottom={-ALCANCE}
         shadow-camera-near={1} shadow-camera-far={450} />
       <mesh name="casco" geometry={casco} material={mat.base} receiveShadow />
@@ -194,7 +194,7 @@ export function Mundo({ datos, mats }: { datos: Datos; mats: Materiales }) {
 /** Si el aparato no llega a unos 30 fotogramas por segundo, baja la nitidez por pasos y, al final, quita la oclusión. */
 function Calidad() {
   const setDpr = useThree((s) => s.setDpr), dpr = useThree((s) => s.viewport.dpr);
-  const [ao, setAo] = useState(!TACTIL && !URL_.has('noao'));
+  const [ao, setAo] = useState(!TACTIL && URL_.has('maxima'));
   const m = useRef({ t: -4, n: 0 });
   useFrame((_, dt) => {
     if (document.hidden || dt > 0.5) return;

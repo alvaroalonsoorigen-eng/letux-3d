@@ -4,7 +4,7 @@ import { azar, caja, dentro, registrarSuelo, type Datos, type Edificio, type Fac
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { esMonumento, mallaMonumentos } from './monumentos';
-import { antena, bajante, balconR, cables, contador, maceta, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
+import { antena, bajante, balconR, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
 /** Casas hechas a mano: levantan ellas mismas su fachada principal. */
 type Casa = { id: string; fachada: (m: Malla, P: Pared, o: { g: (s: number) => number; ale: number }) => void; alero: (m: Malla, P: Pared, o: { ale: number; vuelo: number; pendiente: number }) => void };
@@ -34,6 +34,7 @@ type P2 = [number, number];
 function alero(e: Edificio): number {
   const n = e.plantas ?? 1;
   if (e.fachada?.at) return e.fachada.at;
+  if (e.at) return e.at;
   if (n <= 0) return 2.6;
   return BAJA + (n - 1) * PLANTA;
 }
@@ -269,7 +270,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
       return Math.abs(Math.sin(u2 - u1)) > 0.42 || Math.cos(u2 - u1) < 0;
     };
 
-    const medida = f.frente ? A_MEDIDA[e.id.split('_')[0]] : undefined;
+    const medida = f.frente && !e.id.endsWith('_part4') ? A_MEDIDA[e.id.split('_')[0]] : undefined;
     const decorada = DECORADA[e.id.split('_')[0]];
     const ctx: Ctx = {
       e, f, ale, vuelo, rnd, suelo, carp: new Color(f.k), puerta: new Color(f.k),
@@ -292,7 +293,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const P = new Pared(p[0], p[1], ux, uz, L);
         if (aMedida) aMedida.fachada(m, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale });
         else if (conFachada && a === principal && decorada) decorada(m, dm, P, suelo(p[0] + ux * L / 2 + uz * 0.6, p[1] + uz * L / 2 - ux * 0.6), ale, ctx.cortes, f.c);
-        else if (conFachada) fachada(dm, P, ctx, a === principal, nave, `${a}`);
+        else if (conFachada) fachada(dm, P, ctx, a === principal);
         if (conFachada && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
           const gm = suelo(p[0] + ux * L / 2 + uz * 0.6, p[1] + uz * L / 2 - ux * 0.6);
           if ((e.plantas ?? 1) >= 2 && a === principal) {
@@ -303,6 +304,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
             if (sv < 0.25 || sv > L - 0.25 || ctx.cortes.some((h) => h.a < sv + 0.22 && h.b > sv - 0.22 && h.y0 < y + 0.5 && h.y1 > y - 0.05)) continue;
             contador(dm, P, sv, y, rnd('ct')); break;
           }
+          if (a === principal && f.ac) aire(dm, P, gm + (f.cb ?? 3.05) + 0.45);
           if (a === principal && f.no) placa(dm, P, ctx.cortes, f.no, gm, (e.plantas ?? 1) >= 2 ? gm + (f.cb ?? 3.05) : undefined);
           if (a === principal && rnd('bj') < 0.55) bajante(dm, P, 0.09, gm + 0.1, ale - 0.12, rnd('bjc') < 0.5 ? '#d9d6cd' : '#8d8f90');
         }
@@ -391,7 +393,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
 
     if (abierta) interior(m, ext, abierta, e, suelo, undefined, datos, segmentos);
 
-    if (!nave && !ruina && (f.ch || rnd('ch') < 0.5) && (e.plantas ?? 0) >= 1) {
+    if (!nave && !ruina && f.ch && (e.plantas ?? 0) >= 1) {
       const rx = -k.tz, rz = k.tx, sh = (rnd('chs') - 0.5) * 3;
       const px = cx - k.tx * dist(cx, cz) + rx * sh, pz = cz - k.tz * dist(cx, cz) + rz * sh;
       if (dentro(px, pz, e.p)) chimenea(dm, px + k.tx * 0.6, pz + k.tz * 0.6, alto(px + k.tx * 0.6, pz + k.tz * 0.6), rnd('chc') < 0.6 ? ENCALADO : SILLAR_CLARO);
@@ -460,16 +462,10 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
   return { malla: m, segmentos, detalles: [...trozos.values()] };
 }
 
-function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean, nave: boolean, sem: string) {
-  const { e, f, ale, rnd } = c, L = P.L;
-  if (L < 2.2) return;
+function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean) {
+  const { f } = c, L = P.L;
+  if (L < 1.4) return;
   const g = (s: number) => c.suelo(...(P.en(s, 0, 0.6).filter((_, i) => i !== 1) as [number, number]));
-  const r = (k: string) => rnd(sem + k);
-  const margen = Math.min(0.8, L * 0.2);
-  const n = Math.max(1, Math.floor((L - 2 * margen + 0.4) / 2.8));
-  const sx = (i: number) => margen + ((i + 0.5) * (L - 2 * margen)) / n;
-  const plantas = Math.max(1, e.plantas ?? 1);
-  const piso = (k: number) => e.h1 + BAJA + (k - 1) * PLANTA;
 
   if (f.pu === 'ciega') return;
   if (principal && f.h) { compuesta(m, P, c, f.h, g); return; }
@@ -482,55 +478,7 @@ function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean, nave: boolean, 
     }
   }
 
-  if (nave || f.m === 'b') {
-    if (f.po !== 'no' && (principal || (L > 7 && r('p') < 0.4)) && L > 3) {
-      const i = Math.floor(r('i') * n), s = sx(i), w = Math.min(f.m === 'b' ? 3.8 : 2.6, L * 0.45);
-      const h = Math.min(f.m === 'b' ? 3.6 : 2.7, ale - g(s) - 0.4);
-      if (h > 1.6) porton(m, P, s, g(s), w, h, c.carp, f.po === 'metal' || f.m === 'b', c);
-    }
-    for (let i = 0; i < n; i++) {
-      if (r('v' + i) < 0.55) continue;
-      const s = sx(i) + 1.4, y1 = ale - 0.5;
-      if (s < L - 0.6 && y1 - 0.5 > g(s) + 2) ventana(m, P, s, y1 - 0.5, y1, 0.6, c, { persiana: false, alfeizar: false });
-    }
-    return;
-  }
-
-  const puerta = f.pu === 'no' ? -1 : principal ? (n > 2 ? 1 + Math.floor(r('p') * (n - 2)) : Math.floor(r('p') * n)) : r('p') < 0.25 ? Math.floor(r('pp') * n) : -1;
-  let porton_ = -1;
-  if (principal && f.po && n >= 2) porton_ = (puerta + 1 + Math.floor(r('po') * (n - 1))) % n;
-  const orden = [...Array(n).keys()].sort((a, b) => Math.abs(a - (puerta < 0 ? (n - 1) / 2 : puerta)) - Math.abs(b - (puerta < 0 ? (n - 1) / 2 : puerta)));
-  const balcones = new Set<string>();
-  if (plantas >= 2) {
-    let nb = principal ? (f.b ?? (r('nb') < 0.45 ? 1 + Math.floor(r('nb2') * 2) : 0)) : r('nb') < 0.12 ? 1 : 0;
-    for (let k = 1; k < plantas && nb > 0; k++) for (const i of orden) { if (nb <= 0) break; balcones.add(k + ',' + i); nb--; }
-  }
-  const mirador = principal && f.mi && plantas >= 2 ? `${plantas >= 3 ? 2 : 1},${orden[Math.min(1, n - 1)]}` : '';
-  const rejas = f.rj ? 0.8 : 0.45;
-
-  for (let i = 0; i < n; i++) {
-    const s = sx(i), gs = g(s);
-    if (i === puerta) puertaCasa(m, P, s, gs, c, principal && !!f.arco, false);
-    else if (i === porton_) porton(m, P, s, gs, Math.min(2.6, (L - 2 * margen) / n - 0.4), Math.min(2.7, ale - gs - 0.5), c.carp, f.po === 'metal', c);
-    else if (r('b' + i) > (principal ? 0.12 : 0.4)) ventana(m, P, s, gs + 1.0, gs + 2.2, 0.8, c, { reja: r('r' + i) < rejas, persiana: true, alfeizar: true });
-    const corridos = principal && f.bc ? [...balcones].filter((b) => b.startsWith('1,')).map((b) => sx(+b.split(',')[1])) : [];
-    for (let k = 1; k < plantas; k++) {
-      const y = piso(k), key = k + ',' + i;
-      if (y + 2.1 > ale - 0.2) break;
-      if (key === mirador) { mirador_(m, P, s, y, c); continue; }
-      if (balcones.has(key)) {
-        ventana(m, P, s, y + 0.02, y + 2.1, 0.95, c, { persiana: true, alfeizar: false });
-        if (!(k === 1 && corridos.length > 1)) balcon(m, P, s - 0.5, s + 0.5, y, c.mm);
-        continue;
-      }
-      if (k === plantas - 1 && plantas >= 3 && r('g' + i) < 0.6) {
-        ventana(m, P, s, y + 0.9, y + 1.5, 0.6, c, { persiana: r('gp') < 0.4, alfeizar: false });
-        continue;
-      }
-      if (r('w' + k + i) < (principal ? 0.97 : 0.75)) ventana(m, P, s, y + 0.75, y + 2.05, 0.85, c, { persiana: true, alfeizar: true });
-    }
-    if (i === 0 && corridos.length > 1) balcon(m, P, Math.min(...corridos) - 0.5, Math.max(...corridos) + 0.5, piso(1), c.mm);
-  }
+  // Sin foto ni Street View que lo confirme, el muro se queda liso: aquí no se inventan huecos.
 }
 
 function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => number) {
@@ -614,10 +562,6 @@ function puertaCasa(m: Malla, P: Pared, s: number, g: number, c: Ctx, arco: bool
   }
   const k = c.rnd('ti' + s.toFixed(1)), w = Math.min(ancho, k > 0.75 ? 1.3 : 1.0), h: Hueco = { a: s - w / 2, b: s + w / 2, y0: g + 0.12, y1: Math.min(g + 2.35, c.ale - 0.3) };
   if (h.a < 0.1 || h.b > P.L - 0.1) return;
-  if (k < 0.1 && c.f.e !== 'mal') for (const lado of [-1, 1]) {
-    const x = s + lado * (w / 2 + 0.4);
-    if (x > 0.3 && x < P.L - 0.3) maceta(m, P.en(x, g + 0.15, 0.24), 0.17, c.rnd('mc' + lado));
-  }
   c.cortes.push(h);
   const rc = c.f.rc ? (c.f.rc === 'piedra' ? SILLAR_CLARO : c.f.rc) : c.piedra ? SILLAR_CLARO : '';
   if (rc) recercado(m, P, h, 0.17, rc, true);
@@ -919,6 +863,16 @@ function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, p
     P.caja(m, 0, L, ale - 0.32, ale - 0.04, 0, 0.26, ENCALADO, true);
   }
   m.mat = MAT.liso;
+}
+
+/** Máquina exterior de aire acondicionado sobre dos escuadras. */
+function aire(m: Malla, P: Pared, y: number) {
+  const s = Math.min(P.L - 0.6, P.L * 0.72);
+  m.con(MAT.metal, () => {
+    P.caja(m, s - 0.42, s + 0.42, y, y + 0.58, 0.08, 0.38, '#e6e5df');
+    for (const o of [-0.3, 0.3]) P.caja(m, s + o - 0.02, s + o + 0.02, y - 0.05, y, 0, 0.4, '#8d8f90');
+    for (let k = 0; k < 7; k++) P.caja(m, s - 0.3, s + 0.18, y + 0.08 + k * 0.065, y + 0.1 + k * 0.065, 0.38, 0.39, '#4b4d4f');
+  });
 }
 
 function chimenea(m: Malla, x: number, z: number, y: number, col: string) {

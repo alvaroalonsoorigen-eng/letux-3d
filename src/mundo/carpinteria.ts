@@ -163,28 +163,8 @@ export function balconR(m: Malla, mm: Malla, P: Pared, s0: number, s1: number, y
     for (let i = 0; i <= n; i++) barra(m, P, a + 0.03 + i * p, y - 0.01, y + H, d, i === 0 || i === n ? 0.012 : 0.0065, FORJA);
     for (const x of [a + 0.035, b - 0.035]) for (let q = 0.1; q < d - 0.05; q += 0.115) barra(m, P, x, y - 0.01, y + H, q, 0.0065, FORJA);
   });
-  const k = azar(P.x * 13 + P.z * 7 + s0 * 3 + y);
-  if (k < 0.3) { const n = 1 + Math.floor(k * 8); for (let i = 0; i < n; i++) maceta(m, P.en(a + 0.25 + ((i + 0.5) * (b - a - 0.5)) / n, y, 0.3), 0.1, azar(k + i)); }
 }
 
-/** Maceta de barro con una mata de hojas sueltas. */
-export function maceta(m: Malla, o: V3, r: number, t: number) {
-  const n = 8, h = r * 1.7, barro = matiz('#a4583a', t, 0.12);
-  const an = (ra: number, y: number, k: number): V3 => [o[0] + Math.cos((k * 2 * Math.PI) / n) * ra, o[1] + y, o[2] + Math.sin((k * 2 * Math.PI) / n) * ra];
-  m.con(MAT.barro, () => { for (let k = 0; k < n; k++) {
-    const f: V3 = [Math.cos(((k + 0.5) * 2 * Math.PI) / n), 0, Math.sin(((k + 0.5) * 2 * Math.PI) / n)];
-    m.quad(an(r * 0.68, 0, k), an(r * 0.68, 0, k + 1), an(r * 0.95, h * 0.84, k + 1), an(r * 0.95, h * 0.84, k), barro, f);
-    m.quad(an(r * 1.06, h * 0.84, k), an(r * 1.06, h * 0.84, k + 1), an(r * 1.06, h, k + 1), an(r * 1.06, h, k), barro, f);
-    m.tri([o[0], o[1] + h * 0.93, o[2]], an(r * 1.06, h * 0.97, k), an(r * 1.06, h * 0.97, k + 1), '#3b2c20', [0, 1, 0]);
-  } });
-  const flor = ['#b8293f', '#d86a8c', '#e4d9c8', ''][Math.floor(t * 3.99)];
-  m.con(MAT.hoja, () => { const N = 46, alto = r * (2.2 + t * 2.4), e = r * 0.42; for (let i = 0; i < N; i++) {
-    const a = azar(t * 91 + i) * 6.283, f = azar(t * 37 + i * 3), q = Math.sin(f * 2.6 + 0.35) * r * 1.6 * Math.sqrt(azar(t * 5 + i * 7)), y = o[1] + h + f * alto;
-    const x = o[0] + Math.cos(a) * q, z = o[2] + Math.sin(a) * q, g = a + azar(i + t) * 2, ey = (azar(i * 11 + t) - 0.3) * e;
-    const verde = flor && i % 6 === 0 && f > 0.4 ? new Color(flor) : matiz('#4f7034', azar(i * 5 + t), 0.35);
-    m.tri([x, y, z], [x + Math.cos(g) * e, y + ey, z + Math.sin(g) * e], [x + Math.cos(g + 0.9) * e, y + ey * 0.6 + e * 0.35, z + Math.sin(g + 0.9) * e], verde, [Math.cos(a) * 0.5, 1, Math.sin(a) * 0.5]);
-  } });
-}
 
 /** Mazo de cables grapado a la fachada, con sus pequeñas combas. */
 export function cables(m: Malla, P: Pared, y: number, sem: number) {

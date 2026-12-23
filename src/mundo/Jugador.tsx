@@ -94,7 +94,7 @@ export function Jugador({ datos, paredes, libre, sol }: {
     entrada.yaw = URL_.has('yaw') ? (Number(URL_.get('yaw')) * Math.PI) / 180 : p ? 0 : ini.yaw;
     entrada.pitch = URL_.has('pitch') ? (Number(URL_.get('pitch')) * Math.PI) / 180 : p ? 0 : ini.pitch;
     camera.rotation.order = 'YXZ';
-    if (URL_.has('go')) Object.assign(window, { __jugador: pos.current });
+    if (URL_.has('go')) Object.assign(window, { __jugador: pos.current, __entrada: entrada });
   }, [datos, libre, camera]);
 
   useFrame((_, dtReal) => {
@@ -145,7 +145,7 @@ export function Jugador({ datos, paredes, libre, sol }: {
       // El sol no se mueve: la sombra solo se recalcula al cambiar de sitio.
       gl.shadowMap.autoUpdate = false;
       const k = `${gx},${gy},${gz}`;
-      if (k !== sombra.current || reloj.current > 0.38) { sombra.current = k; gl.shadowMap.needsUpdate = true; }
+      if (k !== sombra.current) { sombra.current = k; gl.shadowMap.needsUpdate = true; }
     }
 
     reloj.current += dt;

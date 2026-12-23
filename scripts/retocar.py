@@ -69,9 +69,45 @@ for ref, ix in grupos.items():
             if h: eds[i]['fachada']['h'] = h
             mov += 1
         if n and n not in ('0', 'S/N') and n.isdigit(): eds[i]['fachada']['no'] = int(n); num += 1
+sv = json.load(open(R + '/scripts/street_view.json'))
 n = 0
+solares = [e['p'] for e in eds if (sv.get(e['id'][:7]) or {}).get('solar')]
+d['edificios'] = eds = [e for e in eds if not (sv.get(e['id'][:7]) or {}).get('solar')]
 for e in eds:
-    k = t.get(e['id'].split('_')[0]) or t.get(e['id'][:7])
-    if k and e.get('fachada'): e['fachada'].update(k); n += 1
+    ref = e['id'].split('_')[0]
+    capas = [t.get(ref) or t.get(ref[:7]), sv.get(ref[:7]), sv.get(e['id'])]
+    if not any(capas): continue
+    f = e.setdefault('fachada', {'m': 'r', 'c': '#d8ccb8', 'k': '#6a5a48'})
+    for c in capas:
+        for k, v in (c or {}).items():
+            # Los huecos solo van en el volumen que da a la calle: el resto del solar no hereda puertas.
+            if k == 'h' and not (f.get('frente') or (c or {}).get('frente')): continue
+            if v == '' or v == 0: f.pop(k, None) if k != 'h' else f.update(h='_')
+            else: f[k] = v
+    n += 1
+# Alturas de cornisa medidas por láser (IGN). La medida incluye el tejado, así que se descuenta media pendiente.
+med = 0
+try: alt = json.load(open(R + '/data/raw/alturas.json'))
+except OSError: alt = {}
+for e in eds:
+    v, f = alt.get(e['id']), e.get('fachada')
+    if not v or v[2] < 40 or not e.get('plantas') or e.get('uso') in ('industrial', 'agricola') or e.get('especial'): continue
+    fijo = (sv.get(e['id']) or {}).get('at') or (sv.get(e['id'][:7]) or {}).get('at') or (t.get(e['id'][:7]) or {}).get('at')
+    if fijo: continue
+    r = pts(e['p']); fondo = min(max(x for x, _ in r) - min(x for x, _ in r), max(z for _, z in r) - min(z for _, z in r))
+    k = e['plantas']; base = 3 + (k - 1) * 2.65
+    a = v[0] - min(fondo * .5 * .32, 3.2) * .5
+    a = max(2.3 + (k - 1) * 2.2, min(base + 1.8, a))
+    if abs(a - base) > .45: e['at'] = round(a, 2); med += 1
+    else: e.pop('at', None)
+d['solares'] = d.get('solares') or solares
+# Muros y vallas vistos en Street View que no están en el Catastro.
+MUROS = [
+    ([-12.6, 8.5, -14, 14, -13.6, 19], {'tipo': 'piedra', 'alto': .9, 'teja': False, 'color': '#a08f74', 'porton': 'no'}),
+    ([-43.2, -29.8, -40.3, -35.9], {'tipo': 'malla', 'murete': .02, 'reja_h': 1.5, 'reja_color': '#7a6248', 'porton': 'no'}),
+]
+tt = d.get('tapiaTipos') or [{} for _ in d['tapias']]
+par = [(a, b) for a, b in zip(d['tapias'], tt) if not b.get('sv')] + [(a, dict(b, sv=1)) for a, b in MUROS]
+d['tapias'], d['tapiaTipos'] = [a for a, _ in par], [b for _, b in par]
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
-print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados')
+print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados, {med} alturas corregidas con láser')
