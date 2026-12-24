@@ -208,7 +208,7 @@ function acera(d: Datos, m: Malla, segs: [number, number, number, number][]) {
 }
 
 /** Restos de la casa derribada de la esquina, pegados a la medianera del número 2: cuarto azul, enlucido ocre y el muro roto. */
-function ruinaEsquina(d: Datos, m: Malla) {
+function ruinaEsquina(d: Datos, m: Malla, segs: [number, number, number, number][]) {
   const A: P2 = [14.78, -14.2], B: P2 = [15.86, -21.2], L = Math.hypot(B[0] - A[0], B[1] - A[1]), P = new Pared(A[0], A[1], (B[0] - A[0]) / L, (B[1] - A[1]) / L, L), g = alturaTerreno(d, 15, -18);
   const s = (izq: number) => L - izq;
   m.con(MAT.enfoscado, () => {
@@ -219,9 +219,17 @@ function ruinaEsquina(d: Datos, m: Malla) {
   m.con(MAT.madera, () => { P.caja(m, s(1.05), s(0.4), g + 3.2, g + 4.2, 0.09, 0.12, '#7a5a3c'); P.caja(m, s(2.35), s(1.55), g + 2.12, g + 4.25, 0.09, 0.13, '#5f8fb4'); P.plano(m, s(2.05), s(1.85), g + 3.6, g + 3.9, 0.135, '#1c2126'); });
   P.plano(m, s(0.95), s(0.5), g + 3.3, g + 4.1, 0.125, '#cbbd9f'); P.plano(m, s(3.6), s(2.6), g + 5.6, g + 6.7, 0.065, '#1d1a17');
   // Muro de la calle desmochado, en escalera hacia la esquina, y escombro al pie.
-  const N0: P2 = [11.4, -22.35], N1: P2 = [15.8, -21.1], n = 11, l = Math.hypot(N1[0] - N0[0], N1[1] - N0[1]), ux = (N1[0] - N0[0]) / l, uz = (N1[1] - N0[1]) / l;
+  const N0: P2 = [11.4, -22.35], N1: P2 = [15.8, -21.1] , l = Math.hypot(N1[0] - N0[0], N1[1] - N0[1]), ux = (N1[0] - N0[0]) / l, uz = (N1[1] - N0[1]) / l;
+  // Muro de tierra con el remate roto, la ventana sin fondo y los dos ventanucos con reja (Street View, enero de 2025; medidas estimadas).
+  const col = 44, vanos: [number, number, number, number, boolean][] = [[0.51, 0.66, 3.95, 4.7, false], [0.43, 0.51, 2.1, 2.7, true], [0.85, 0.93, 1.9, 2.45, true]];
+  for (let k = 0; k < col; k++) {
+    const t = (k + 0.5) / col, h = Math.min(6.4, 3.2 + 3.4 * t ** 1.25 + (azar('rn' + Math.floor(k / 3)) - 0.5) * 0.3 + (azar('ro' + k) - 0.5) * 0.12), x = N0[0] + (N1[0] - N0[0]) * t, z = N0[1] + (N1[1] - N0[1]) * t, v = vanos.find((q) => t > q[0] && t < q[1]);
+    const pano = (y0: number, y1: number, c: string, f = 0.42) => { if (y1 > y0) prisma(m, x, z, ux, uz, l / col + 0.01, f, g + y0, g + y1, c); }, tono = '#' + matiz('#b98f68', azar('rc' + Math.floor(k / 5)), 0.05).getHexString();
+    m.con(MAT.enfoscado, () => { pano(-0.4, 1.35 + azar('rz' + Math.floor(k / 4)) * 0.25, '#8f897c', 0.46); if (v) { pano(1.3, v[2], tono); pano(v[3], h, tono); } else pano(1.3, h, tono); });
+    if (v?.[4]) { pano(v[2], v[3], '#1c1815', 0.12); if (k % 2) m.con(MAT.metal, () => prisma(m, x - uz * -0.2, z + ux * -0.2, ux, uz, 0.02, 0.02, g + v[2], g + v[3], '#2a2624')); }
+  }
+  segs.push([N0[0], N0[1], N1[0], N1[1]]);
   m.con(MAT.piedra, () => {
-    for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, h = 0.9 + 4.6 * t * t + (azar('rn' + k) - 0.5) * 0.5; prisma(m, N0[0] + (N1[0] - N0[0]) * t, N0[1] + (N1[1] - N0[1]) * t, ux, uz, l / n + 0.01, 0.42, g - 0.4, g + h, matiz('#a8977c', azar('rc' + k), 0.08)); }
     for (let k = 0; k < 60; k++) { const a = azar('ea' + k), b = azar('eb' + k), r = 0.12 + azar('er' + k) * 0.3, x = 10 + a * 4.6, z = -20.6 + b * 3.2, an = azar('eg' + k) * 6; prisma(m, x, z, Math.cos(an), Math.sin(an), r * 1.5, r, alturaTerreno(d, x, z) - 0.1, alturaTerreno(d, x, z) + r * 0.8, matiz('#a5937a', azar('ec' + k), 0.14)); }
   });
 }
@@ -292,7 +300,7 @@ export function mallaPlaza(d: Datos, _suelo: Suelo, m: Malla, segs: [number, num
     m.con(MAT.metal, () => { cilindro(m, x, z, g, g + 0.01, 0.36, 0.36, '#6a5a4b', 24); cilindro(m, x, z, g, g + 0.013, 0.31, 0.31, '#4a3a30', 24); for (let i = -5; i <= 5; i++) { const l = Math.sqrt(0.085 - (i * 0.05) ** 2) * 2; prisma(m, x + i * 0.05, z, 0, 1, l, 0.02, g, g + 0.019, '#5a483c'); } });
   }
   fuente(m, -6.75, -18.65, y(-6.75, -18.65)); segs.push([-7.05, -18.65, -6.45, -18.65], [-6.75, -18.95, -6.75, -18.35]);
-  ruinaEsquina(d, m);
+  ruinaEsquina(d, m, segs);
   // Alcorques de los dos árboles de la acera.
   for (const [x, z] of [[5.35, -17.3], [4.95, -4.4]] as P2[]) { const g = alturaTerreno(d, x, z) + 0.235; m.con(MAT.hormigon, () => prisma(m, x, z, 1, 0.09, 0.86, 0.86, g - 0.05, g + 0.012, '#8d877b')); m.con(MAT.tierra, () => prisma(m, x, z, 1, 0.09, 0.7, 0.7, g - 0.05, g + 0.016, '#5e4c3a')); }
   m.giro = 0;

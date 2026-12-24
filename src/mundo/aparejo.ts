@@ -214,8 +214,8 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     float k1 = abs(ruido(p + uT * 0.12) - 0.5), k2 = abs(ruido(p * 1.9 - uT * 0.17 + 5.) - 0.5);
     float ca = pow(1. - min(1., (k1 + k2) * 1.7), 3.);
     vec4 z = pieza(w.xz + 0.012 * vec2(k1, k2) * 10., vec2(0.05), 0.004);
-    s.c = c * mix(1., 0.9 + 0.1 * z.z, smoothstep(12., 3., dis)) * (0.82 + 0.1 * z.w) + ca * vec3(0.2, 0.27, 0.25);
-    s.uv = w.xz; s.rel = vec3(0.5 + 0.13 * vec2(ruido(p * 2.3 + uT * 0.5) - 0.5, ruido(p * 2.1 - uT * 0.45 + 9.) - 0.5), 0.05); s.fuerza = 1.; s.rug = 0.07; return s;
+    s.c = c * mix(1., 0.9 + 0.1 * z.z, smoothstep(12., 3., dis)) * (0.82 + 0.1 * z.w) + ca * vec3(0.2, 0.27, 0.25) * smoothstep(0.08, 0.35, c.g);
+    s.uv = w.xz; s.rel = vec3(0.5 + 0.13 * vec2(ruido(p * 2.3 + uT * 0.5) - 0.5, ruido(p * 2.1 - uT * 0.45 + 9.) - 0.5), 0.05); s.fuerza = 1.; s.rug = mix(0.45, 0.07, smoothstep(0.08, 0.35, c.g)); return s;
   }
   if (m == 21) {
     vec2 q = fract(plano / vec2(0.166)); float li = step(0.05, min(q.x, q.y));
@@ -227,6 +227,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   else if (m == 4) { s.rug = 0.06; s.met = 0.; s.c *= 0.7 + 0.6 * nubes(plano * 0.8); return s; }
   else if (m == 5) { capa = 0.; t = 2.4; }
   else if (m == 6) { capa = 8.; t = 3.; f = 0.7; rel = 0.5;
+    if (ny <= 0.7) w = vec3(plano.x, w.y, plano.y); // en los cantos, el dibujo sigue la cara y no se estira
     float p = nubes(w.xz * 0.16); s.c *= 0.86 + 0.26 * p; s.c *= 1. - 0.16 * smoothstep(0.56, 0.62, nubes(w.xz * 0.55 + 31.));
     s.c *= grano(w.xz / 4.6, 9., 0.32) * mix(1., 0.9, smoothstep(0.4, 0.75, ruido(w.xz * 1.7)));
     s.c *= mix(vec3(1.), vec3(0.8, 0.77, 0.72), smoothstep(0.52, 0.75, nubes(w.xz * 0.09 + 77.)));
@@ -261,6 +262,8 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     vec3 o1 = textureGrad(tOrto, uo, dFdx(uo), dFdy(uo)).rgb;
     vec2 ul = (w.xz - uLejos.xy) / uLejos.zw;
     vec3 o = mix(texture(tLejos, ul).rgb, o1, enO);
+    // Azules y violetas de la foto aérea (sombras, coches, toldos): a gris tierra.
+    o = mix(o, dot(o, vec3(0.3, 0.6, 0.1)) * vec3(1.08, 1., 0.86), smoothstep(-0.01, 0.03, o.b - min(o.r, o.g) * 0.97));
     s.c = mix(o, mix(o, c, 0.6), cerca) * 0.95;
     float verde = smoothstep(0.0, 0.09, s.c.g - max(s.c.r, s.c.b) * 0.97);
     s.uv = w.xz / 2.;
@@ -308,7 +311,7 @@ export const comunes = { uT: { value: 0 }, u2k: { value: 0 }, tGrano2: { value: 
 /** Un único material para todo lo que sale de Malla. `capa` separa superficies casi coplanares. */
 export function materialMuros(mats: Materiales, capa = 0) {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide });
-  if (capa) { m.polygonOffset = true; m.polygonOffsetFactor = -capa; m.polygonOffsetUnits = -capa; }
+  if (capa) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -capa * 4; } // sin factor de pendiente: hacía asomar los cantos a través de otras piezas
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comunes);
     s.uniforms.tGrano = { value: mats.grano };
@@ -329,7 +332,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros4';
+  m.customProgramCacheKey = () => 'muros7';
   return m;
 }
 

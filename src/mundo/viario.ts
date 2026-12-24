@@ -4,6 +4,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { azar, dentro, type Datos } from '../datos';
 import { anotaCable } from './bordes';
 import { Malla, MAT, matiz, type V3 } from './malla';
+import LETRAS from './letras.json';
 import { Pared } from './pared';
 import { poste } from './piezas';
 import type { Segmento } from './edificios';
@@ -13,26 +14,25 @@ type Suelo = (x: number, z: number) => number;
 export type Pegada = (x: number, z: number, alto: number) => { P: Pared; s: number; g: number; tope: number } | null;
 const GRIS = '#9aa0a4', NEGRO = '#22252a', ROJO = '#c2262d', BLANCO = '#f2f1ec', HORMIGON = '#a39d92', ARRIBA: V3 = [0, 1, 0];
 
-// Letras de trazo sobre una cuadrícula de 4 x 6.
-const L: Record<string, string> = {
-  A: '00 26 40|12 32', B: '00 06 36 45 44 33 03|33 42 41 30 00', C: '45 36 16 05 01 10 30 41', D: '00 06 26 44 42 20 00', E: '40 00 06 46|03 33', F: '00 06 46|03 33', G: '45 36 16 05 01 10 30 41 43 23', H: '00 06|40 46|03 43', I: '20 26', J: '46 41 30 10 01', L: '06 00 40',
-  M: '00 06 23 46 40', N: '00 06 40 46', O: '10 01 05 16 36 45 41 30 10', P: '00 06 36 45 44 33 03', R: '00 06 36 45 44 33 03|23 40', S: '01 10 30 41 42 33 13 04 05 16 36 45', T: '06 46|20 26', U: '06 01 10 30 41 46', V: '06 20 46', X: '00 46|06 40', Y: '06 23 46|20 23', Z: '06 46 00 40',
-  'Ó': '10 01 05 16 36 45 41 30 10|27 38', '.': '10 11',
-  '0': '10 01 05 16 36 45 41 30 10', '4': '30 36 02 42',
-};
+/** Letras de verdad para las señales: contornos de Inter Bold (licencia libre OFL), con la mayúscula de altura 1. */
+const GLIFOS = LETRAS as unknown as Record<string, [number, number[][]]>, TRIS: Record<string, P2[][]> = {};
+const area2 = (q: Vector2[]) => q.reduce((s, a, k) => { const b = q[(k + 1) % q.length]; return s + a.x * b.y - b.x * a.y; }, 0);
+function glifo(ch: string): P2[][] {
+  if (TRIS[ch]) return TRIS[ch];
+  const cs = (GLIFOS[ch]?.[1] ?? []).map((l) => Array.from({ length: l.length / 2 }, (_, k) => new Vector2(l[k * 2], l[k * 2 + 1]))), mayor = [...cs].sort((a, b) => Math.abs(area2(b)) - Math.abs(area2(a)))[0], sg = mayor ? Math.sign(area2(mayor)) : 1;
+  const fuera = cs.filter((c) => Math.sign(area2(c)) === sg), huecos = cs.filter((c) => Math.sign(area2(c)) !== sg), o: P2[][] = [];
+  const caben = (c: Vector2[], h: Vector2[]) => { const X = c.map((v) => v.x), Y = c.map((v) => v.y); return h.every((v) => v.x >= Math.min(...X) && v.x <= Math.max(...X) && v.y >= Math.min(...Y) && v.y <= Math.max(...Y)); };
+  for (const c of fuera) { const h = huecos.filter((q) => caben(c, q)), v = [...c, ...h.flat()]; for (const f of ShapeUtils.triangulateShape(c, h)) o.push(f.map((k): P2 => [v[k].x, v[k].y])); }
+  return (TRIS[ch] = o);
+}
 
 export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], pegada: Pegada, colgar: (P: Pared, s: number, g: number) => void) {
   const hacia = (x: number, z: number, h: P2) => { const l = Math.hypot(h[0] - x, h[1] - z), nx = (h[0] - x) / l, nz = (h[1] - z) / l, p = new Pared(x, z, nz, -nx, 1); p.nx = nx; p.nz = nz; return p; };
   const reves = (P: Pared) => { const q = new Pared(P.x, P.z, P.ux, P.uz, 1); q.nx = -P.nx; q.nz = -P.nz; return q; };
   /** `g` invierte el avance cuando la pared crece hacia la izquierda del que mira. */
   const texto = (P: Pared, t: string, s: number, y: number, h: number, dd: number, c: string, g: 1 | -1 = 1) => {
-    const u = h / 6, paso = u * 5.4, w = h * 0.075; let x0 = -(t.length * paso - u * 1.4) / 2;
-    m.con(MAT.plastico, () => { for (const ch of t) {
-      for (const tr of (L[ch] ?? '').split('|').filter(Boolean)) { const q = tr.split(' ').map((v): P2 => [x0 + +v[0] * u, y + +v[1] * u]);
-        for (let k = 0; k + 1 < q.length; k++) { const [a, b] = [q[k], q[k + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = ((b[0] - a[0]) / l) * w, ey = ((b[1] - a[1]) / l) * w, e = (px: number, py: number) => P.en(s + px * g, py, dd);
-          m.quad(e(a[0] - ex - ey, a[1] - ey + ex), e(b[0] + ex - ey, b[1] + ey + ex), e(b[0] + ex + ey, b[1] + ey - ex), e(a[0] - ex + ey, a[1] - ey - ex), c, [P.nx, 0, P.nz]); } }
-      x0 += paso;
-    } });
+    const an = (ch: string) => (GLIFOS[ch]?.[0] ?? 0.4) * h; let x0 = -[...t].reduce((q, ch) => q + an(ch), 0) / 2;
+    m.con(MAT.plastico, () => { for (const ch of t) { for (const f of glifo(ch)) { const [a, b, q] = f.map(([u, v]) => P.en(s + (x0 + u * h) * g, y + v * h, dd)); m.tri(a, b, q, c, [P.nx, 0, P.nz]); } x0 += an(ch); } });
   };
   const disco = (P: Pared, y: number, r: number, dd: number, c: string, n = 24) => { for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, b = ((k + 1) / n) * Math.PI * 2; m.tri(P.en(0, y, dd), P.en(Math.cos(a) * r, y + Math.sin(a) * r, dd), P.en(Math.cos(b) * r, y + Math.sin(b) * r, dd), c, [P.nx, 0, P.nz]); } };
   const poli = (P: Pared, q: P2[], dd: number, c: string) => { for (const [i, j, k] of ShapeUtils.triangulateShape(q.map((v) => new Vector2(...v)), [])) m.tri(P.en(q[i][0], q[i][1], dd), P.en(q[j][0], q[j][1], dd), P.en(q[k][0], q[k][1], dd), c, [P.nx, 0, P.nz]); };
@@ -94,13 +94,15 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
 
   // ==== Lo visto ====
   // Faroles de pared.
-  for (const [x, z] of [[232.9, -145], [190.9, -76.8], [200.4, -68.4], [201.1, -91.7], [150.6, -0.5], [155.6, -12.9], [123.8, 29.2], [178.3, 94], [213, 122.2], [203, 113.8], [206.4, 131.3], [211.3, 155.8], [227.5, 60.1], [212.6, -113.5], [-9.4, -121.5], [-23.4, -78.4], [-6.7, -150], [142.4, 139.8], [154.4, 260.4]] as P2[]) { const q = pegada(x, z, 4.6); if (q) colgar(q.P, q.s, q.g); }
+  for (const [x, z] of [[232.9, -145], [190.9, -76.8], [200.4, -68.4], [201.1, -91.7], [150.6, -0.5], [155.6, -12.9], [123.8, 29.2], [178.3, 94], [213, 122.2], [203, 113.8], [206.4, 131.3], [211.3, 155.8], [227.5, 60.1], [212.6, -113.5], [-9.4, -121.5], [-23.4, -78.4], [-6.7, -150], [142.4, 139.8], [154.4, 260.4], [-26.1, 19.9], [-24.4, 31.5]] as P2[]) { const q = pegada(x, z, 4.6); if (q) colgar(q.P, q.s, q.g); }
   // Cruce de la avenida de Aragón con la carretera: paso de peatones, bancos y señales.
   cebra(214.5, 147, 4); { const n = alBorde(210, 143.6), s = alBorde(220, 148.4); peatones(n[0], n[1], [n[0] + 0.6, n[1] - 9]); peatones(s[0], s[1], [s[0] - 0.6, s[1] + 9]); }
   { const p = alBorde(220.3, 168.1); resalto40(p[0], p[1], [p[0] - 1.6, p[1] + 9]); } { const p = libre([207.3, 113.4], [207, 125]); galones(p[0], p[1], [207, 125]); }
-  banco(222.9, 122.9, [221, 127]); banco(220.8, 135.2, [218.4, 131.6]);
+  banco(222.9, 122.9, [221, 127]); banco(217, 141.7, [221, 137]);
+  // Plaza del palacio: panel informativo azul con dos postes blancos. No se lee el texto: se deja liso.
+  { const P = hacia(-26.2, 12.3, [-20, 11.4]), g = suelo(-26.2, 12.3); m.con(MAT.metal, () => { for (const o of [-0.62, 0.62]) P.caja(m, o - 0.03, o + 0.03, g - 0.3, g + 2, -0.03, 0.03, '#e8e8e4'); P.caja(m, -0.6, 0.6, g + 0.95, g + 1.85, -0.015, 0.015, '#d9dcdc'); }); m.con(MAT.plastico, () => { P.plano(m, -0.57, 0.57, g + 0.98, g + 1.82, 0.02, '#2c5f96'); P.plano(m, -0.5, 0.5, g + 1.62, g + 1.74, 0.024, '#dfe6ea'); }); segs.push([-26.2 - 0.09, 12.3 - 0.61, -26.2 + 0.09, 12.3 + 0.61]); }
   reductor(123.4, 31.2, true); reductor(232.5, -141.8, false); reductor(43.9, -59.8, true, d.calles.filter((c) => /Fueros de Arag/.test(c.nombre ?? '')));
-  placa(119.1, 29.1, 'AVENIDA', 'DE ARAGÓN'); placa(156.7, -11, 'AVENIDA D. GREGORIO', 'ARTAL MOLINOS'); placa(118.8, 21.1, 'CALLE', 'FUEROS DE ARAGÓN');
+  placa(120.3, 31.1, 'AVENIDA', 'DE ARAGÓN'); placa(156.7, -11, 'AVENIDA D. GREGORIO', 'ARTAL MOLINOS'); placa(118.8, 21.1, 'CALLE', 'FUEROS DE ARAGÓN');
   // Plazuela de Artal: fuente de pilar y farola negra con globo. Posición vista; medidas y molduras, estimadas.
   { const [x, z] = alBorde(216.2, -85.1, 0.8), e = eje(x, z), P = hacia(x, z, e.p), g = suelo(x, z), C = '#b9ac93';
     m.con(MAT.piedra, () => { P.caja(m, -0.42, 0.42, g - 0.3, g + 0.18, -0.36, 0.36, C); P.caja(m, -0.27, 0.27, g + 0.18, g + 1.25, -0.24, 0.24, C); P.caja(m, -0.34, 0.34, g + 1.25, g + 1.36, -0.31, 0.31, C);

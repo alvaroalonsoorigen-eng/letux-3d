@@ -31,5 +31,5 @@ export function faldonCerrado(m: Malla, r: P2[], suelo: Suelo, sobre: number, co
   l.push(l[0]); n.push(n[0]);
   if (!recto) { faldon(m, l, (k) => n[k], suelo, color, mat, Math.round(r[0][0] * 3), salta); return; }
   // Canto de obra: baja en vertical hasta enterrarse, para que la acera sea un cuerpo macizo.
-  m.con(mat, () => { for (let k = 0; k + 1 < l.length; k++) { const a = l[k], b = l[k + 1]; m.quad(a, b, [b[0], b[1] - sobre - 0.2, b[2]], [a[0], a[1] - sobre - 0.2, a[2]], matiz(color, 0.2, 0.2), [n[k][0], 0, n[k][1]]); } });
+  m.con(MAT.hormigon, () => { for (let k = 0; k + 1 < l.length; k++) { const a = l[k], b = l[k + 1]; m.quad(a, b, [b[0], b[1] - sobre - 0.2, b[2]], [a[0], a[1] - sobre - 0.2, a[2]], matiz(color, 0.2, 0.2), [n[k][0], 0, n[k][1]]); } });
 }

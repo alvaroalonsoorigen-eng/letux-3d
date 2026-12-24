@@ -1,6 +1,6 @@
 // Lámina de agua de los ríos (Aguasvivas y Cámaras) sobre el trazado de OpenStreetMap. La anchura es orientativa.
 import { alturaTerreno, azar, type Datos } from '../datos';
-import { Malla, matiz, type V3 } from './malla';
+import { Malla, MAT, matiz, type V3 } from './malla';
 
 export function mallaRio(d: Datos): Malla {
   const m = new Malla(), c = d.casco;
@@ -24,8 +24,8 @@ export function mallaRio(d: Datos): Malla {
         for (let f = 0; f < 4; f++) m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], matiz(color, azar(k * 5 + f), 0.07), [0, 1, 0]);
       }
     };
-    tira(semi + 1.1, 0.05, '#8f8767');
-    tira(semi, 0.09, '#5f8f96');
+    tira(semi + 1.1, 0.05, '#6f6a52');
+    m.con(MAT.agua, () => tira(semi, 0.09, '#39423a'));
   }
   return m;
 }

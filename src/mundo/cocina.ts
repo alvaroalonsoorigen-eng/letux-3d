@@ -5,6 +5,7 @@ import { mallaCalles } from './calles';
 import { mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
 import { mallaRio } from './rio';
+import { mallaPuentes, registrarPuentes } from './puentes';
 import { mallaTapias } from './tapias';
 import { mallaCasco, mallaEntorno } from './terreno';
 import { mallaUrbano } from './urbano';
@@ -73,7 +74,9 @@ function envasar(s: Saco, P: Paquete, suave: boolean) {
 /** `soloParedes` devuelve los muros de la colisión sin levantar nada más (scripts/pasos.mjs). */
 export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Float32Array) => void) {
   const suelo = (x: number, z: number) => alturaSuelo(d, x, z);
-  const ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), urb = mallaUrbano(d, suelo), mob = mallaMobiliario(d, suelo);
+  registrarPuentes(d);
+  // Primero la calle: las puertas se apoyan en la acera que de verdad se ha puesto.
+  const urb = mallaUrbano(d, suelo), ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), mob = mallaMobiliario(d, suelo); mallaPuentes(d, mob.malla);
   const troncos = (d.arboles ?? []).flatMap(([x, z]) => { const r = 0.25; return [x - r, z - r, x + r, z - r, x + r, z - r, x + r, z + r, x + r, z + r, x - r, z + r, x - r, z + r, x - r, z - r]; });
   const segs = new Float32Array([...[...ed.segmentos, ...tap.segmentos, ...urb.segmentos, ...mob.segmentos].flat(), ...troncos]);
   if (soloParedes) { soloParedes(segs); return { base: new Uint8Array(), celdas: [] }; }

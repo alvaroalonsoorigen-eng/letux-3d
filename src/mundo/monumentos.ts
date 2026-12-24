@@ -249,6 +249,7 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: Suelo): Segmento[] {
     for (let i = 0; i < 6; i++) q.caja(a - 0.85, a + 0.85, i ? i * 0.16 : -0.4, (i + 1) * 0.16, 1.9 - i * 0.29, i % 2 ? '#b0694c' : '#a45f45');
     const b = desde(17.7); // bodega, con su ventanuco
     q.rect(b - 0.6, b + 0.6, 0, 2.15, 0.04, '#7a5c42'); q.rect(b - 0.01, b + 0.01, 0, 2.1, 0.05, '#3d2a1c'); q.rect(b - 1.7, b + 1.7, 3.05, 3.12, 0.04, '#5b4634'); q.arco(b, 0.4, 3.15, 3.6, 0.05, HUECO);
+    q.caja(desde(12.4) - 0.05, desde(12.4) + 0.05, 0, 9.3, 0.11, '#8a5a3c'); // bajante de color óxido, de arriba abajo
     { // portada de sillería con frontón y escudo
       const c = desde(24), G = '#b3a07e';
       for (const o of [-1, 1]) { q.caja(c + o * 1.75 - 0.42, c + o * 1.75 + 0.42, 0, 3.7, 0.12, G); q.caja(c + o * 1.75 - 0.5, c + o * 1.75 + 0.5, 0, 0.5, 0.18, G); }

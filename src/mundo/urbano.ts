@@ -40,6 +40,8 @@ function distSeg(x: number, z: number, ax: number, az: number, bx: number, bz: n
   return Math.hypot(x - ax - ex * t, z - az - ez * t);
 }
 
+/** Tramos de acera con bordillo ya colocados; los lee scripts/revisar.mjs. */
+export const ACERAS_PUESTAS: { x: number; z: number; nx: number; nz: number; ancho: number; y: number; alza: number; calle: string }[] = [];
 type Acera = { ancho: number; alto: number; color: string; mat: number; firme: number };
 /** Tipo de acera de cada calle, comprobado en Street View. Sin entrada: sin acera. */
 export function aceraDe(c: Calle | null, z = -999): Acera | null {
@@ -62,7 +64,7 @@ export function aceraDe(c: Calle | null, z = -999): Acera | null {
 }
 
 export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
-  const m = new Malla(), segmentos: Segmento[] = [], cables: number[] = [];
+  const m = new Malla(), segmentos: Segmento[] = [], cables: number[] = []; ACERAS_PUESTAS.length = 0;
 
   const casas = new Rejilla<{ p: number[]; b: ReturnType<typeof caja> }>();
   for (const e of d.edificios) { const b = caja(e.p); casas.meter(b.x0, b.z0, b.x1, b.z1, { p: e.p, b }); }
@@ -83,6 +85,13 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   };
   const plazas = d.zonas.filter((z) => z.tipo === 'plaza');
   const enPlaza = (x: number, z: number) => plazas.some((q) => dentro(x, z, q.p));
+
+  const vallas = new Rejilla<[number, number, number, number]>();
+  for (const t of d.tapias ?? []) for (let k = 0; k + 3 < t.length; k += 2) vallas.meter(t[k], t[k + 1], t[k + 2], t[k + 3], [t[k], t[k + 1], t[k + 2], t[k + 3]]);
+  /** Metros libres delante de una fachada, hasta la casa o la tapia de enfrente. */
+  const frente = (P: Pared, s: number) => { for (let t = 0.6; t < 14; t += 0.2) { const [x, , z] = P.en(s, 0, t); if (enCasa(x, z) || [...vallas.cerca(x, z, 0.4)].some((q) => distSeg(x, z, ...q) < 0.3)) return t; } return 14; };
+  /** ¿Mira esta fachada a su calle? Las traseras y medianeras no llevan acera. */
+  const mira = (P: Pared, s: number, c: Calle | null) => { if (!c) return false; const [x, , z] = P.en(s, 0, 0); let D = Infinity, dx = 0, dz = 0; for (let i = 0; i + 3 < c.p.length; i += 3) { const ex = c.p[i + 3] - c.p[i], ez = c.p[i + 5] - c.p[i + 2], t = Math.max(0, Math.min(1, ((x - c.p[i]) * ex + (z - c.p[i + 2]) * ez) / (ex * ex + ez * ez || 1))), qx = c.p[i] + ex * t - x, qz = c.p[i + 2] + ez * t - z, l = Math.hypot(qx, qz); if (l < D) { D = l; dx = qx; dz = qz; } } return D < 0.6 || (dx * P.nx + dz * P.nz) / D > 0.45; };
 
   const muros: Muro[] = [];
   const porMuro = new Rejilla<Muro>();
@@ -129,7 +138,12 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     const P = w.p, n = Math.max(1, Math.round(P.L / 2.4)), { alto, color } = ac;
     // La acera nunca se come la calzada: se mide hasta la casa de enfrente y se deja paso para los coches.
     let ancho = ac.ancho;
-    if (alto > 0.03) { let g = 14; for (const f of [0.15, 0.5, 0.85]) for (let t = 0.5; t < g; t += 0.25) { const [x, , z] = P.en(P.L * f, 0, t); if (enCasa(x, z)) { g = t; break; } } ancho = Math.max(0.45, Math.min(ancho, (g - 3.6) / 2)); }
+    if (alto > 0.03) {
+      let g = 14; for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) g = Math.min(g, frente(P, P.L * f));
+      // Con menos de 3,7 m entre paredes no cabe acera levantada y paso para un coche: el firme llega a la pared.
+      if (g < 3.7 || !mira(P, P.L / 2, w.calle)) continue;
+      ancho = Math.max(0.3, Math.min(ancho, (g - 2.9) / 2 - 0.13));
+    }
     m.mat = ac.mat; m.giro = Math.atan2(P.uz, P.ux);
     // Junto a la carretera la acera llega hasta el asfalto: sin franja de tierra suelta entre bordillo y calzada.
     const anchoEn = (s: number) => {
@@ -148,6 +162,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
         m.quad(r0, r1, [r1[0], r1[1] - alto - ac.firme - 0.12, r1[2]], [r0[0], r0[1] - alto - ac.firme - 0.12, r0[2]], '#a49d90', [P.nx, 0, P.nz]);
       });
     }
+    if (alto > 0.03) for (let k = 0; k < n; k++) { const s = ((k + 0.5) * P.L) / n, w0 = anchoEn(s), [x, , z] = P.en(s, 0, 0), [bx, , bz] = P.en(s, 0, w0); ACERAS_PUESTAS.push({ x, z, nx: P.nx, nz: P.nz, ancho: w0, y: suelo(bx, bz) + ac.firme + alto, alza: ac.firme + alto, calle: w.calle?.nombre ?? '' }); }
     if (alto > 0.03) for (const s of [0, P.L]) { const [x, , z] = P.en(s, 0, 0), [tx, , tz] = P.en(s, 0, anchoEn(s) + 0.13), k = Math.round(x * 4) + ',' + Math.round(z * 4);
       (puntas.get(k) ?? puntas.set(k, []).get(k)!).push({ q: [x, z], t: [tx, suelo(tx, tz) + ac.firme + alto, tz], c: w.calle, y: suelo(x, z) + ac.firme + alto, color, mat: ac.mat, n: [P.nx, P.nz] }); }
     // Testeros: la acera es un cuerpo macizo también en los extremos.

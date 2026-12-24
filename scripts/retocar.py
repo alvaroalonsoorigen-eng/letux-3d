@@ -276,7 +276,15 @@ MUROS += [
 MUROS += [(q, {'tipo': 'encalada', 'marco': 5, 'color': '#a99c88', 'alto': 1.9, 'remate': 'nada', 'porton': 'no'}) for q in json.load(open(AQUI + '/medianeras.json'))]
 MUROS += [(q, {'tipo': 'encalada', 'color': '#b8a98f', 'alto': 2.2, 'remate': 'losa', 'porton': 'no'}) for q in json.load(open(AQUI + '/cierres.json'))]
 # Tapias automáticas que esos cierres sustituyen.
-SUSTITUIDAS = [(60.2, 121), (66.4, 115.8), (91.1, 98.6), (-5.3, 16)]
+PIEDRA_PALACIO = {'tipo': 'piedra', 'color': '#b39b76', 'remate': 'losa', 'porton': 'no'}
+# Alrededores del palacio y calle Frontón: lo que se ve en Street View (enero de 2025); alturas estimadas. La parcela 4096805 está abierta de verdad.
+MUROS += [([-72.1, 14.8, -71.9, 10.5], {'tipo': 'piedra', 'color': '#a98f6c', 'alto': 1.7, 'remate': 'piedras', 'porton': 'no'}),
+          ([-63.8, 55.9, -66, 51.9, -67.8, 47.6, -69, 41.5, -70, 35.2, -70.9, 26.8, -71.4, 22.4], dict(PIEDRA_PALACIO, alto=2)),
+          ([-29.2, 44.5, -40.7, 46.8, -54.1, 52.3, -63.3, 55.8], dict(PIEDRA_PALACIO, alto=2.5)),
+          ([17.4, 31.4, 13.6, 32.4, 11.6, 33], {'tipo': 'piedra', 'color': '#b08d62', 'alto': 1.5, 'remate': 'piedras', 'porton': 'no'})]
+# Pretil bajo de piedra del borde del río, situado por su sombra en la foto aérea del IGN.
+MUROS += [([-82.2, 6, -81.2, 16, -79.6, 28, -79, 37], dict(PIEDRA_PALACIO, alto=.55))]
+SUSTITUIDAS = [(17, 29), (-70.9, 26.8), (-67.8, 47.6), (-63.8, 55.9), (-52.3, 57.7), (-45.6, 64.2), (60.2, 121), (66.4, 115.8), (91.1, 98.6), (-5.3, 16)]
 def recto(t):
     p = pts(t); r = p[:1]
     for i in range(1, len(p) - 1):
@@ -348,5 +356,26 @@ d['tapias'], d['tapiaTipos'] = [a for a, _ in par], [b for _, b in par]
 print(f'tapias: {antes} antes, {len(par)} ahora')
 # Los dos árboles de la acera este de la plaza.
 d['arboles'] = [a for a in d['arboles'] if not (3 < a[0] < 7 and -25 < a[1] < 2)] + [[5.35, -17.3, 2.4, 0], [4.95, -4.4, 2.6, 0]]
+# Las calles secundarias acaban en el borde de la carretera: si llegan al eje, el hormigón asoma entre el asfalto como una raya clara.
+_car = [c for c in d['calles'] if c['tipo'] in ('primary', 'secondary', 'tertiary')]
+_n = 0
+for c in d['calles']:
+    if c in _car or c.get('firme') == 'asphalt': continue
+    for i, j in ((0, 3), (len(c['p']) - 3, len(c['p']) - 6)):
+        x, z, x1, z1 = c['p'][i], c['p'][i + 2], c['p'][j], c['p'][j + 2]
+        L = math.hypot(x1 - x, z1 - z)
+        def dentro(px, pz):
+            m = -9
+            for o in _car:
+                q = o['p']
+                for k in range(0, len(q) - 3, 3):
+                    ex, ez = q[k + 3] - q[k], q[k + 5] - q[k + 2]
+                    t = max(0, min(1, ((px - q[k]) * ex + (pz - q[k + 2]) * ez) / (ex * ex + ez * ez or 1)))
+                    m = max(m, o['ancho'] / 2 - math.hypot(px - q[k] - ex * t, pz - q[k + 2] - ez * t))
+            return m
+        r = 0
+        while r < L - 1 and dentro(x + (x1 - x) * r / L, z + (z1 - z) * r / L) > 0.45: r += 0.1
+        if r > 0.1: c['p'][i], c['p'][i + 2] = round(x + (x1 - x) * r / L, 2), round(z + (z1 - z) * r / L, 2); _n += 1
+print(f'{_n} extremos de calle recortados al borde de la carretera')
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados, {med} alturas corregidas con láser')

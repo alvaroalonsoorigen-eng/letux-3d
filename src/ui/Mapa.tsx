@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Datos } from '../datos';
 import { TACTIL, abrirAyuda, abrirMenu, alternarAereo, alternarRapido, capturarRaton, entrada, setUi, useUi } from '../entrada';
+import { colocar, encuadre, pintarRotulos, type Rotulo } from './rotulos';
 
 const ZONAS: Record<string, string> = {
   verde: '#9bb36e', bosque: '#7d9460', piscina: '#6cc3e3', deporte: '#c9c2b0', plaza: '#e3d6b8',
   aparcamiento: '#c8c1b4', cementerio: '#bfb39c', cultivo: '#e2d2a4',
 };
 
+/** El plano abarca todos los lugares con nombre: algunos caen fuera del cuadro del casco. */
+function marco(d: Datos) {
+  const c = d.casco, l = lugares(d), M = 260, X = [...l.map((p) => p.x), c.x0 + M], Z = [...l.map((p) => p.z), c.z0 + M], x0 = Math.min(...X) - M, z0 = Math.min(...Z) - M;
+  return { x0, z0, w: Math.max(...X, c.x0 + (c.nx - 1) * c.paso - M) + M - x0, h: Math.max(...Z, c.z0 + (c.nz - 1) * c.paso - M) + M - z0 };
+}
+const lugares = (d: Datos) => d.pois.filter((p) => !(p.tipo ?? '').startsWith('place=') && p.tipo !== 'tourism=attraction');
+
 function dibujarPlano(d: Datos) {
-  const c = d.casco, W = (c.nx - 1) * c.paso, H = (c.nz - 1) * c.paso;
+  const c = marco(d), W = c.w, H = c.h;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d')!;
@@ -40,7 +48,9 @@ export function Mapa({ datos }: { datos: Datos }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let f = 0;
-    const c = datos.casco;
+    const c = marco(datos), yo: [number, number] = [entrada.x, entrada.z];
+    const pois = lugares(datos);
+    let clave = '', rotulos: Rotulo[] = [];
     const pintar = () => {
       f = requestAnimationFrame(pintar);
       const cv = ref.current;
@@ -53,8 +63,8 @@ export function Mapa({ datos }: { datos: Datos }) {
       const px = entrada.x - c.x0, pz = entrada.z - c.z0;
       let esc: number, ox: number, oz: number;
       if (grande) {
-        esc = Math.min(w / plano.width, h / plano.height);
-        ox = (w - plano.width * esc) / 2; oz = (h - plano.height * esc) / 2;
+        const e = encuadre(pois, yo, w, h);
+        esc = e.esc; ox = w / 2 - (e.cx - c.x0) * esc; oz = h / 2 - (e.cz - c.z0) * esc;
       } else {
         esc = w / 220;
         ox = w / 2 - px * esc; oz = h / 2 - pz * esc;
@@ -62,19 +72,12 @@ export function Mapa({ datos }: { datos: Datos }) {
       g.imageSmoothingEnabled = true;
       g.drawImage(plano, ox, oz, plano.width * esc, plano.height * esc);
       if (grande) {
-        g.font = '600 13px system-ui, sans-serif'; g.textAlign = 'center';
-        const puestos: [number, number, number][] = [];
-        for (const p of datos.pois) {
-          if (p.tipo === 'place=village' || p.tipo === 'tourism=attraction') continue;
-          const x = ox + (p.x - c.x0) * esc, y = oz + (p.z - c.z0) * esc;
-          g.fillStyle = '#2e261d'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill();
-          const mw = g.measureText(p.nombre).width / 2 + 3;
-          let ty = y - 8;
-          while (puestos.some(([px, py, pw]) => Math.abs(px - x) < pw + mw && Math.abs(py - ty) < 15)) ty += 15;
-          puestos.push([x, ty, mw]);
-          g.lineWidth = 3; g.strokeStyle = 'rgba(255,250,240,0.9)'; g.strokeText(p.nombre, x, ty);
-          g.fillText(p.nombre, x, ty);
-        }
+        g.font = '600 12.5px system-ui, sans-serif';
+        const en = (x: number, z: number): [number, number] => [ox + (x - c.x0) * esc, oz + (z - c.z0) * esc], k = `${w},${h}`;
+        if (k !== clave) { clave = k; rotulos = colocar(pois, en, (t) => g.measureText(t).width, w, h, [[w - 170, 0, w, 54], [ox + px * esc - 10, oz + pz * esc - 11, ox + px * esc + 10, oz + pz * esc + 11]]); }
+        g.fillStyle = '#2e261d';
+        for (const p of pois) { const [x, y] = en(p.x, p.z); g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); }
+        pintarRotulos(g, rotulos);
       }
       const x = ox + px * esc, y = oz + pz * esc;
       g.save(); g.translate(x, y); g.rotate(-entrada.yaw);

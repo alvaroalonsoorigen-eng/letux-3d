@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, Group, type Material, Mesh as MeshCls, type Mesh, MeshStandardMaterial, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture } from 'three';
+import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, Group, type Material, Mesh as MeshCls, type Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture } from 'three';
 import { alturaSuelo, caja, dentro, type Datos } from '../datos';
 import { TACTIL, URL_, getUi } from '../entrada';
 import { Paredes } from './colision';
@@ -139,7 +139,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
   const { fijas, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
     const t0 = performance.now();
     const M: Record<string, Material> = { base: materialMuros(mats), calle: materialMuros(mats, 2), urbano: materialMuros(mats, 3) };
-    const rio = new MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    const rio = materialMuros(mats, 1);
     const fijas = new Group();
     for (const p of pueblo.mallas) fijas.add(malla(p, p.capa === 'rio' ? rio : M[p.capa] ?? M.base, p.capa === 'muros' || p.capa === 'urbano'));
     const suelo = (x: number, z: number) => alturaSuelo(datos, x, z), segs: Segmento[] = [];

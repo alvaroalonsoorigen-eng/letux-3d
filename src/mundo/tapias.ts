@@ -1,7 +1,7 @@
 import { Color } from 'three';
 import { azar, caja, dentro, type Datos, type TipoTapia } from '../datos';
 import { prisma } from './piezas';
-import { Malla, matiz, type V3 } from './malla';
+import { Malla, MAT, matiz, type V3 } from './malla';
 
 const PIEDRAS = ['#b49a72', '#a89070', '#b8a07a', '#a8957a', '#b09670'];
 const ENCALADO = '#ebe6dc', TEJA = '#9a5c46', MADERA = '#6a4a32';
@@ -94,11 +94,13 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     const ya = g0 + alto, yb = g1 + alto;
     const P = (p: [number, number], s: number, y: number): V3 => [p[0] + nx * s, y, p[1] + nz * s];
     if (alto > 0.05) {
-      m.marco = marco ? { ox: ax, oz: az, ux, uz, tipo: marco, L } : null;
+      m.marco = marco ? { ox: ax - ux * acum, oz: az - uz * acum, ux, uz, tipo: marco, L } : null; // el aparejo sigue de un tramo a otro
       for (const s of [h, -h]) m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);
-      m.marco = null;
+      // Testeros con el mismo aparejo que el muro.
+      m.marco = marco ? { ox: ax, oz: az, ux: nx, uz: nz, tipo: marco, L: grueso } : null;
       if (k === 0) m.quad(P(p0, h, g0 - 0.6), P(p0, -h, g0 - 0.6), P(p0, -h, ya), P(p0, h, ya), cMuro, [-ux, 0, -uz]);
       if (k === pts.length - 2) m.quad(P(p1, -h, g1 - 0.6), P(p1, h, g1 - 0.6), P(p1, h, yb), P(p1, -h, yb), cMuro, [ux, 0, uz]);
+      m.marco = null;
       if (remate === 'teja') {
         const v = h + 0.1, c = 0.22;
         for (const s of [1, -1]) m.quad(P(p0, s * v, ya - 0.06), P(p1, s * v, yb - 0.06), P(p1, 0, yb + c), P(p0, 0, ya + c), cRem, [nx * s, 1, nz * s]);
@@ -146,7 +148,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       const s0 = Math.max(0.1, porton - acum), w = Math.min(tt.porton_w ?? (tt.porton ? 2.3 : 2.6), L - s0 - 0.1);
       if (w > (tt.porton_w ? 0.6 : 1.6)) {
         const q0: [number, number] = [ax + ux * s0, az + uz * s0], q1: [number, number] = [ax + ux * (s0 + w), az + uz * (s0 + w)];
-        const gq = Math.min(suelo(...q0), suelo(...q1)), hp = Math.min(alto - 0.3, tt.porton_h ?? (tt.porton === 'arco' ? 2.6 : 2.3));
+        const gq = Math.max(suelo(...q0), suelo(...q1)) + 0.15, hp = Math.min(alto - 0.42, tt.porton_h ?? (tt.porton === 'arco' ? 2.6 : 2.3));
         const qm: [number, number] = [(q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2];
         for (const s of [h + 0.03, -h - 0.03]) {
           const sg = Math.sign(s), N: V3 = [nx * sg, 0, nz * sg];
@@ -170,6 +172,19 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
               const f = i / nn, c: [number, number] = [q0[0] + (q1[0] - q0[0]) * f, q0[1] + (q1[1] - q0[1]) * f];
               m.quad(P([c[0] - ux * 0.015, c[1] - uz * 0.015], s * 1.015, gq), P([c[0] + ux * 0.015, c[1] + uz * 0.015], s * 1.015, gq),
                 P([c[0] + ux * 0.015, c[1] + uz * 0.015], s * 1.015, gq + hp), P([c[0] - ux * 0.015, c[1] - uz * 0.015], s * 1.015, gq + hp), oscuro, N);
+            }
+            // Marco, umbral, bisagras y tirador en relieve: la hoja no es un rectángulo pintado.
+            const en = (a: number, b: number, y0: number, y1: number, f0: number, f1: number, c: string | Color) => prisma(m, q0[0] + ux * ((a + b) / 2) + nx * sg * ((f0 + f1) / 2), q0[1] + uz * ((a + b) / 2) + nz * sg * ((f0 + f1) / 2), ux, uz, b - a, f1 - f0, gq + y0, gq + y1, c);
+            const f0 = Math.abs(s), marcoC = tt.porton === 'madera' ? '#5d4633' : tt.porton === 'blanco' ? '#e3e1da' : oscuro, doble = w > 1.3;
+            en(-0.07, 0, 0, hp + 0.07, f0 - 0.04, f0 + 0.05, marcoC); en(w, w + 0.07, 0, hp + 0.07, f0 - 0.04, f0 + 0.05, marcoC); en(0, w, hp, hp + 0.07, f0 - 0.04, f0 + 0.05, marcoC);
+            m.con(MAT.hormigon, () => en(-0.07, w + 0.07, -0.4, 0, f0 - 0.04, f0 + 0.1, '#a49a8a'));
+            m.con(MAT.metal, () => {
+              for (const y of [0.25, hp * 0.5, hp - 0.3]) for (const x of doble ? [0.015, w - 0.015] : [0.015]) en(x - 0.018, x + 0.018, y, y + 0.12, f0, f0 + 0.045, '#4b4a48');
+              const x = doble ? w / 2 + 0.09 : w - 0.1; en(x - 0.02, x + 0.02, 0.94, 1.14, f0, f0 + 0.015, '#6d6a64'); en(x - 0.055, x + 0.055, 1.07, 1.09, f0 + 0.035, f0 + 0.055, '#8f8c86'); en(x - 0.008, x + 0.008, 1.07, 1.09, f0, f0 + 0.05, '#8f8c86');
+            });
+            // Puerta blanca de chapa: dos cuarterones hundidos con su moldura.
+            if (tt.porton === 'blanco') for (const [a, b] of doble ? [[0, w / 2], [w / 2, w]] : [[0, w]]) for (const [y0, y1] of [[0.14, 0.86], [1.2, hp - 0.14]]) if (y1 - y0 > 0.2) {
+              const l = a + 0.12, r = b - 0.12, C = '#cfcdc6'; en(l, r, y0, y0 + 0.025, f0, f0 + 0.014, C); en(l, r, y1 - 0.025, y1, f0, f0 + 0.014, C); en(l, l + 0.025, y0, y1, f0, f0 + 0.014, C); en(r - 0.025, r, y0, y1, f0, f0 + 0.014, C);
             }
           }
         }
@@ -234,6 +249,8 @@ function contencion(d: Datos, suelo: (x: number, z: number) => number, m: Malla,
           }
           return { ex, ez, base, top, ok: !malo && top - base > 0.95 };
         });
+        // Un muro de contención de menos de 6 m seguidos es ruido del relieve, no un muro: quedaba como un bloque suelto.
+        for (let i = 0; i <= n; ) { let j = i; while (j <= n && perfil[j].ok) j++; if (j > i && (i > 0 || L > 6) && (j <= n || L > 6) && (j - i - 1) * (L / n) < 6) for (let q = i; q < j; q++) perfil[q].ok = false; i = Math.max(j, i + 1); }
         const id = `${ci}:${k}:${sg}`, horm = azar(id + 'h') < 0.2;
         matiz(horm ? '#b4ada2' : '#9c8668', azar(id), 0.06, cMuro);
         matiz(horm ? '#c4beb4' : '#b2a084', azar(id + 'r'), 0.05, cRem);
@@ -242,7 +259,7 @@ function contencion(d: Datos, suelo: (x: number, z: number) => number, m: Malla,
           if (!a.ok || !b.ok) continue;
           const ya = a.top + 0.15, yb = b.top + 0.15, G = 0.5;
           const A = (y: number, o = 0): V3 => [a.ex + nx * o, y, a.ez + nz * o], B = (y: number, o = 0): V3 => [b.ex + nx * o, y, b.ez + nz * o];
-          m.marco = { ox: a.ex, oz: a.ez, ux, uz, tipo: horm ? 3 : 2, L: 2 };
+          m.marco = { ox: perfil[0].ex, oz: perfil[0].ez, ux, uz, tipo: horm ? 3 : 2, L: 2 };
           m.quad(B(b.base - 0.4), A(a.base - 0.4), A(ya), B(yb), cMuro, [-nx, 0, -nz]);
           m.marco = null;
           m.quad(A(ya), A(ya, G), B(yb, G), B(yb), cRem, [0, 1, 0]);

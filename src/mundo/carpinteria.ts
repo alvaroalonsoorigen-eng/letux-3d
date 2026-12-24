@@ -4,7 +4,7 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 import type { Pared } from './pared';
 
 /** Piezas con relieve de las fachadas. `mm` es la malla general (se ve siempre); `m`, la de detalles (solo de cerca). */
-export type Hueco = { a: number; b: number; y0: number; y1: number };
+export type Hueco = { a: number; b: number; y0: number; y1: number; paso?: boolean; peldano?: boolean };
 /** Color de rejas y balcones de la casa que se está levantando: negro salvo que Street View diga otra cosa. */
 let FORJA = '#1d1b1a';
 export const pintarForja = (c = '#1d1b1a') => { FORJA = c; };
@@ -84,7 +84,7 @@ export function reja(m: Malla, P: Pared, a: number, b: number, y0: number, y1: n
 }
 
 /** Tipos de puerta: 0 cuarterones de madera, 1 tablas viejas, 2 metálica con vidrio y barrotes, 3 cortina de calle. */
-export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c: C, pared: C, sem: number, cortina?: string) {
+export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c: C, pared: C, sem: number, cortina?: string) { h.paso = true;
   const D = 0.24, { a, b, y0, y1 } = h, w = b - a, H = y1 - y0, osc = tono(c, 0.72), d = -D;
   const mat = tipo === 2 ? MAT.metal : MAT.madera;
   caja_(mm, P, h, D, pared, c, mat, '#9b9488');
@@ -126,7 +126,7 @@ export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c
 let COCHERA = '';
 export const elegirCochera = (v?: string) => { COCHERA = v ?? ''; };
 
-export function portonR(mm: Malla, m: Malla, P: Pared, h: Hueco, c: C, metal: boolean, pared: C, sem: number) {
+export function portonR(mm: Malla, m: Malla, P: Pared, h: Hueco, c: C, metal: boolean, pared: C, sem: number) { h.paso = true;
   const D = 0.2, { a, b, y0, y1 } = h, w = b - a, osc = tono(c, 0.7);
   caja_(mm, P, h, D, pared, c, metal ? MAT.plastico : MAT.madera, '#8f8a80');
   if (COCHERA === 'basculante') {
@@ -182,16 +182,24 @@ export function balconR(m: Malla, mm: Malla, P: Pared, s0: number, s1: number, y
 }
 
 
-/** Mazo de cables grapado a la fachada, con sus pequeñas combas. */
-export function cables(m: Malla, P: Pared, y: number, sem: number) {
-  const L = P.L, n = Math.max(3, Math.round(L / 0.45));
+/** Mazo de cables grapado a la fachada, con sus pequeñas combas. En las esquinas pasa a la altura exacta (ya, yb), la misma que usa la casa vecina: el tendido no se corta. */
+export function cables(m: Malla, P: Pared, ya: number, yb: number, sem: number) {
+  const L = P.L, n = Math.max(3, Math.round(L / 0.45)), r = 0.011;
   m.con(MAT.plastico, () => { for (let c = 0; c < 3; c++) {
-    const yy = (i: number) => y + c * 0.028 + 0.05 * (azar(sem + 1) - 0.5) - 0.022 * Math.abs(Math.sin((i * L) / n * 2.1 + c)) + 0.008 * azar(sem + i * 3 + c), r = 0.011;
+    const yy = (i: number) => {
+      const t = i / n, libre = i === 0 || i === n ? 0 : 1;
+      return ya + (yb - ya) * t + c * 0.028 - libre * (0.022 * Math.abs(Math.sin(t * L * 2.1 + c)) - 0.008 * azar(sem + i * 3 + c));
+    };
+    const d = 0.022 + (c % 2) * 0.018;
     for (let i = 0; i < n; i++) {
-      const s0 = (i * L) / n, s1 = ((i + 1) * L) / n, d = 0.022 + (c % 2) * 0.018, a = yy(i), b = yy(i + 1);
+      const s0 = (i * L) / n, s1 = ((i + 1) * L) / n, a = yy(i), b = yy(i + 1);
       m.quad(P.en(s0, a - r, d + r), P.en(s1, b - r, d + r), P.en(s1, b + r, d + r), P.en(s0, a + r, d + r), CABLE, [P.nx, 0, P.nz]);
       m.quad(P.en(s0, a + r, d - r), P.en(s1, b + r, d - r), P.en(s1, b + r, d + r), P.en(s0, a + r, d + r), CABLE, [0, 1, 0]);
       m.quad(P.en(s0, a - r, d - r), P.en(s1, b - r, d - r), P.en(s1, b - r, d + r), P.en(s0, a - r, d + r), CABLE, [0, -1, 0]);
+    }
+    for (const [sv, y, k] of [[0, ya, -1], [L, yb, 1]]) {
+      const v = y + c * 0.028;
+      m.quad(P.en(sv, v - r, d - r), P.en(sv, v - r, d + r), P.en(sv, v + r, d + r), P.en(sv, v + r, d - r), CABLE, [P.ux * k, 0, P.uz * k]);
     }
   } });
 }

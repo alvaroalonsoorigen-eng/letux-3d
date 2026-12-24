@@ -1,8 +1,11 @@
 import { alturaSuelo, azar, dentro, type Calle, type Datos } from '../datos';
 import { faldon } from './bordes';
+import { enPuente } from './puentes';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
 function firme(c: Calle): { color: string; sobre: number; mat: number } {
+  // La A 1506 es de asfalto con línea blanca en los bordes (Street View, enero de 2025).
+  if (c.tipo === 'secondary') return { color: '#85807a', sobre: 0.19, mat: MAT.asfalto };
   if (c.firme === 'tierra') return { color: '#b3a07e', sobre: 0.1, mat: MAT.tierra };
   // Fueros de Aragón es de hormigón claro con juntas (Street View, enero de 2025); al norte de La Muela pasa a asfalto.
   if (/Fueros de Arag/.test(c.nombre ?? '') && c.firme !== 'asphalt') return { color: '#bfb9ad', sobre: 0.13, mat: MAT.hormigon };
@@ -19,7 +22,7 @@ const ENLOSADA = /Iglesia/;
 
 export function mallaCalles(d: Datos): Malla {
   const m = new Malla();
-  const carreteras = d.calles.filter((c) => c.tipo === 'primary' || c.tipo === 'tertiary');
+  const carreteras = d.calles.filter((c) => c.tipo === 'primary' || c.tipo === 'tertiary' || c.tipo === 'secondary');
   const cruces: [number, number][] = [];
   for (const c of carreteras) for (const k of [0, c.p.length - 3]) {
     const x = c.p[k], z = c.p[k + 2];
@@ -65,6 +68,7 @@ export function mallaCalles(d: Datos): Malla {
     for (let k = 0; k + 1 < filas.length; k++) {
       for (let f = 0; f + 1 < ancho.length; f++) {
         if ([filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f]].every(enPlaza)) continue;
+        if ([filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f]].some((v) => enPuente(v[0], v[2], 0.15))) continue;
         const col = losas ? (k % 9 === 4 ? matiz('#b27f6c', azar(k * 7 + f), 0.06) : matiz('#a29b92', azar(c.id * 131 + k * 17 + f * 3), 0.05))
           : matiz(color, azar(c.id * 131 + Math.floor(k / 2) * 5), 0.045);
         m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], col, [0, 1, 0]);
@@ -79,7 +83,7 @@ export function mallaCalles(d: Datos): Malla {
     }
     // Bordes y testeros: el firme se deshace en un arcén que baja al terreno, sin canto de lámina.
     { const u = ancho.length - 1, dir = (k: number, g: number): [number, number] => { const a = filas[k][0], b = filas[k][u], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [((b[0] - a[0]) / l) * g, ((b[2] - a[2]) / l) * g]; };
-      const y = (x: number, z: number) => alturaSuelo(d, x, z), no = (x: number, z: number) => enOtra(c, x, z) || plazas.some((q) => dentro(x, z, q.p)), tr = mat === MAT.tierra ? matizado(color) : '#80766a';
+      const y = (x: number, z: number) => alturaSuelo(d, x, z), no = (x: number, z: number) => enPuente(x, z, 3) || enOtra(c, x, z) || plazas.some((q) => dentro(x, z, q.p)), tr = mat === MAT.tierra ? matizado(color) : '#80766a';
       faldon(m, filas.map((q) => q[0]), (k) => dir(k, -1), y, color, m.mat, c.id % 997, no, tr); faldon(m, filas.map((q) => q[u]), (k) => dir(k, 1), y, color, m.mat, (c.id % 997) + 1, no, tr);
       for (const [k, h] of [[0, 1], [filas.length - 1, filas.length - 2]]) { const a = filas[k][Math.floor(u / 2)], b = filas[h][Math.floor(u / 2)], l = Math.hypot(a[0] - b[0], a[2] - b[2]) || 1, e: [number, number] = [(a[0] - b[0]) / l, (a[2] - b[2]) / l]; faldon(m, filas[k], () => e, y, color, m.mat, c.id % 991, no, tr); } }
     // Juntas de retracción del hormigón y su línea central, como en las calles reales del pueblo.
@@ -94,7 +98,7 @@ export function mallaCalles(d: Datos): Malla {
       }
     });
     // Dentro del pueblo la carretera no lleva líneas pintadas (comprobado en Street View).
-    if ((c.tipo === 'primary' || c.tipo === 'tertiary') && !c.nombre) {
+    if (c.tipo === 'secondary' || ((c.tipo === 'primary' || c.tipo === 'tertiary') && !c.nombre)) {
       let acc = 0;
       for (let k = 0; k + 1 < muestras.length; k++) {
         const [ax, az] = muestras[k], [bx, bz] = muestras[k + 1], l = Math.hypot(bx - ax, bz - az);
@@ -107,7 +111,7 @@ export function mallaCalles(d: Datos): Malla {
           m.quad(p(ax, az, -0.5), p(ax, az, 0.5), p(bx, bz, 0.5), p(bx, bz, -0.5), '#d5d2c8', [0, 1, 0]);
         };
         tira(semi - 0.35, 0.12); tira(-(semi - 0.35), 0.12);
-        if (acc % 7.5 < 3.5) tira(0, 0.12);
+        if (c.tipo !== 'secondary' && acc % 7.5 < 3.5) tira(0, 0.12);
       }
     }
   }

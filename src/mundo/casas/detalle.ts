@@ -6,7 +6,7 @@ import { MAT, type Malla } from '../malla';
 import type { Pared } from '../pared';
 
 type P2 = [number, number];
-type Ctx = { mm: Malla; cortes: Hueco[]; ale: number; pared: Color; paredAlta: Color; yAlta: number };
+type Ctx = { mm: Malla; cortes: Hueco[]; ale: number; pared: Color; paredAlta: Color; yAlta: number; pisa?: (P: Pared, h: Hueco) => void };
 const HIERRO = '#26262a', OXIDO = '#4a3228', CABLE = '#26262a', BARRO = '#a65f42';
 
 class Kit {
@@ -15,6 +15,7 @@ class Kit {
   s(x: number) { return this.P.L - (x - this.off); }
   hueco(l: number, r: number, y0: number, y1: number): Hueco {
     const h = { a: Math.max(0.03, this.s(r)), b: Math.min(this.P.L - 0.03, this.s(l)), y0: this.g + y0, y1: this.g + y1 };
+    if (y0 < 0.45) this.c.pisa?.(this.P, h); // puertas y ventanucos de sótano: que no los tape la acera
     this.c.cortes.push(h); return h;
   }
   caja(l: number, r: number, y0: number, y1: number, d0: number, d1: number, c: string, mat: number = MAT.enfoscado, m = this.m) {

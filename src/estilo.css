@@ -100,5 +100,12 @@ kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; display: inline-block; pa
   .creditos > button { padding: 2px 5px; font-size: 8px; line-height: 1.3; background: rgba(251, 248, 241, 0.6); }
   .creditos.abierto > button { padding: 6px 10px; font-size: 12px; background: var(--cal); }
 }
+/* Zona de toque de 44 px sin agrandar los botones a la vista */
+@media (max-width: 640px), (max-height: 480px) {
+  .mandos { gap: 12px; padding-top: 6px; }
+  .mandos button, .creditos > button { position: relative; }
+  .mandos button::after { content: ''; position: absolute; inset: -6px -8px; }
+  .creditos:not(.abierto) > button::after { content: ''; position: absolute; inset: -30px -10px -6px; }
+}
 @media (prefers-reduced-motion: reduce) { .ayuda { animation: none; } }
 .foto #root > :not(:first-child) { display: none; }
