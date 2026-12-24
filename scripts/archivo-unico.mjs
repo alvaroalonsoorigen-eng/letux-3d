@@ -15,6 +15,9 @@ const mats = readdirSync(new URL('public/mat/512/', raiz)).map((f) => {
 const cocido = readdirSync(new URL('public/cocido/', raiz)).filter((f) => f.endsWith('.letux')).map((f) => `<script type="text/plain" id="coc-${f.replace(/\W/g, '-')}">${lee('public/cocido/' + f).toString('base64')}</script>`).join('\n');
 let html = lee('dist/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`);
 html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\s*/g, '').replace('</head>', () => `<link rel="icon" href="${b64('public/favicon-48.png', 'image/png')}" /></head>`);
+// La guía es otra página de la web: en un archivo suelto el enlace no llevaría a ningún sitio. El de la portada lo quita App.tsx.
+html = html.replace(/\s*<p><a href="\.\/que-ver-en-letux\/">.*?<\/a><\/p>/, '');
+if (html.includes('que-ver-en-letux')) throw new Error('Queda un enlace a la guía en el archivo único');
 html = html.replace('</body>', () => `${mats}
 ${cocido}
 <script type="text/plain" id="mat-hojas-webp">${b64('public/mat/hojas.webp', 'image/webp')}</script>

@@ -70,9 +70,104 @@ vec3 granoVario(vec2 uv, float capa, float fuerza) {
   float k = smoothstep(0.35, 0.65, ruido(uv * 0.63 + 3.));
   return mix(grano(uv, capa, fuerza), grano(uv.yx * vec2(0.83, -0.83) + 0.37, capa, fuerza), k);
 }
+// Materiales de los monumentos (tipos 41 a 48): los usan iglesia.ts, palacio.ts y ermita.ts. a.w es la cota de la calle.
+Sup iglesia(vec3 c, vec4 a, vec3 w, vec3 n, float tipo) {
+  Sup s; s.rel = vec3(0.5, 0.5, 0.9); s.fuerza = 0.; s.rug = 0.93; s.met = 0.; s.uv = a.xy;
+  float u = a.x, v = a.y, fb = max(fwidth(u), fwidth(v)) * 0.7; vec2 q = a.xy;
+  if (tipo > 47.5) {
+    // Mampostería de piedra rodada y partida (48): cada piedra con su forma y su tono, tendel ancho y sin dibujo que se repita.
+    vec2 g = vec2(u / 0.31, v / 0.145) + 0.5 * (vec2(ruido(q * 1.9), ruido(q * 1.9 + 9.)) - 0.5), b = floor(g), e = g - b, id = b, ce = vec2(0.);
+    float f1 = 9., f2 = 9.;
+    for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) {
+      vec2 k = vec2(float(i), float(j)), o = k + 0.5 + 0.62 * (vec2(h21(b + k + 1.3), h21(b + k + 7.9)) - 0.5) - e; float d = dot(o * vec2(1., 1.12), o * vec2(1., 1.12)) * (0.8 + 0.5 * h21(b + k + 4.4));
+      if (d < f1) { f2 = f1; f1 = d; id = b + k; ce = o; } else if (d < f2) f2 = d;
+    }
+    float nit = smoothstep(0.075, 0.015, fb), r1 = h21(id + 3.), r2 = h21(id + 17.), bd = sqrt(f2) - sqrt(f1) + 0.14 * (ruido(q * 17.) - 0.5), pz = smoothstep(0.08 - fb * 3., 0.17 + fb * 3., bd);
+    vec3 to = mix(vec3(0.84, 0.81, 0.78), vec3(1.14, 1.11, 1.07), r1); to = mix(to, vec3(1.24, 1.26, 1.28), step(0.93, r2)); to = mix(to, to * vec3(1.03, 0.93, 0.82), step(r2, 0.2));
+    vec3 cl = c * to * (0.84 + 0.22 * nubes(q * 5. + r1 * 9.) + 0.12 * ruido(q * vec2(16., 30.))), mo = c * vec3(0.8, 0.79, 0.79) * (0.92 + 0.16 * ruido(q * 26.));
+    s.c = mix(c * 0.93, mix(mo, cl, pz), nit) * (0.9 + 0.2 * nubes(q * 0.33 + 5.)); s.c *= 1. - 0.2 * nit * (1. - pz) * smoothstep(0.1, -0.25, ce.y);
+    s.rel = vec3(0.5 - 0.3 * nit * normalize(ce + 1e-3) * vec2(1., 1.) * smoothstep(0.42, 0.1, bd) * step(0.05, bd) + 0.12 * nit * (vec2(ruido(q * 23.), ruido(q * 23. + 7.)) - 0.5), 0.85); s.fuerza = 1.1;
+    float h = v - a.w; s.c *= mix(vec3(1.), vec3(0.7, 0.655, 0.61), smoothstep(2.3, 1.5, h + 0.9 * (nubes(vec2(u * 0.7, v)) - 0.5)) * (0.7 + 0.3 * ruido(q * 2.1))); s.c *= mix(0.74, 1., smoothstep(-0.02, 0.2, h));
+    return s;
+  }
+  if (tipo > 45.5) {
+    // Ladrillo cara vista del Ayuntamiento (46, a soga; 47, a sardinel): 24 x 5 cm, esmaltado, con llaga clara rehundida.
+    bool de = tipo > 46.5; float hil = 0.06, fila = de ? 0. : floor(v / hil), lar = de ? hil : 0.25, uu = u + mod(fila, 2.) * 0.125;
+    vec2 id = vec2(floor(uu / lar), fila), f2 = vec2(fract(uu / lar) * lar, de ? 0.03 : fract(v / hil) * hil), bo = min(f2, vec2(lar, hil) - f2);
+    float nit = smoothstep(0.0145, 0.005, fb), lad = smoothstep(0.0035 - fb, 0.0065 + fb, min(bo.x, bo.y) + 0.0015 * (ruido(q * 60.) - 0.5)), r1 = h21(id + 3.), r2 = h21(id + 17.);
+    vec3 cl = c * mix(vec3(0.72, 0.7, 0.72), vec3(1.2, 1.16, 1.1), r1) * mix(vec3(1.), vec3(0.62, 0.6, 0.66), step(0.94, r2)) * (0.92 + 0.16 * ruido(q * vec2(22., 60.)));
+    vec3 mo = vec3(0.42, 0.33, 0.23) * (0.85 + 0.3 * ruido(q * 24.));
+    s.c = mix(mix(c, mo, 0.24), mix(mo, cl, lad), nit) * (0.86 + 0.26 * nubes(q * 0.45));
+    s.rel = vec3(0.5 + 0.34 * nit * (f2.x < 0.0095 ? -1. : f2.x > lar - 0.0095 ? 1. : 0.) + nit * 0.05 * (r1 - 0.5), 0.5 + (de ? 0. : 0.34 * nit * (f2.y < 0.0095 ? -1. : f2.y > hil - 0.0095 ? 1. : 0.)) + nit * 0.05 * (r2 - 0.5), 0.9); s.fuerza = 0.9; s.rug = mix(0.6, mix(0.95, 0.46, lad), nit);
+    return s;
+  }
+  if (tipo < 41.5) {
+    // Sillería de arenisca: dos hiladas por cada 92 cm, llagas desiguales y cada bloque con su propio encuadre del grano.
+    float par = floor(v / 0.92), alt = 0.4 + 0.12 * h21(vec2(par, 5.)), vv = v - par * 0.92, arriba = step(alt, vv);
+    float fila = par * 2. + arriba, hf = arriba > 0.5 ? 0.92 - alt : alt, y = arriba > 0.5 ? vv - alt : vv;
+    float an = 0.68 + 0.32 * h21(vec2(fila, 3.)), uu = u / an + 7. * h21(vec2(fila, 7.)), k = floor(uu);
+    float j0 = k + 0.5 * (h21(vec2(k, fila)) - 0.5), j1 = k + 1. + 0.5 * (h21(vec2(k + 1., fila)) - 0.5);
+    if (uu < j0) { k -= 1.; j1 = j0; j0 = k + 0.5 * (h21(vec2(k, fila)) - 0.5); }
+    else if (uu > j1) { k += 1.; j0 = j1; j1 = k + 1. + 0.5 * (h21(vec2(k + 1., fila)) - 0.5); }
+    vec2 id = vec2(k, fila), xy = vec2((uu - j0) * an, y), tam = vec2((j1 - j0) * an, hf), bo = min(xy, tam - xy);
+    float r1 = h21(id + 1.7), r2 = h21(id + 9.3), r3 = h21(id + 4.1), nit = smoothstep(0.14, 0.02, fb);
+    float abre = 0.004 + 0.007 * smoothstep(0.62, 0.8, ruido(q * 1.1 + 5.)), dj = min(bo.x, bo.y) + 0.012 * (ruido(q * 9.) - 0.5) * smoothstep(0.03, 0., min(bo.x, bo.y)) - 0.012 * smoothstep(0.7, 0.86, ruido(q * 3.7 + 2.)) * smoothstep(0.05, 0., min(bo.x, bo.y));
+    float pz = smoothstep(abre - fb, abre + 0.008 + fb, dj);
+    vec3 to = mix(vec3(0.88, 0.84, 0.8), vec3(1.1, 1.08, 1.04), r1);
+    to = mix(to, to * vec3(1.03, 0.94, 0.88), step(0.78, r2)); to = mix(to, to * vec3(1.05, 1.06, 1.05), step(r2, 0.16));
+    vec2 gq = (r3 > 0.5 ? xy : -xy) + vec2(r1, r2) * 23.;
+    float veta = ruido(vec2(gq.x * 1.3, gq.y * 13.)), mancha = nubes(gq * 2.3), poro = smoothstep(0.7, 0.88, ruido(gq * 34.)) * smoothstep(0.02, 0.004, fb);
+    vec3 cl = c * mix(vec3(1.), to, 0.35 + 0.65 * nit) * (0.86 + 0.2 * mancha + 0.09 * veta) * mix(vec3(1.), grano(gq / 1.3, 8., 0.55), nit);
+    cl *= 1. - 0.13 * poro; cl *= 0.93 + 0.12 * nubes(q * 0.28 + 3.);
+    s.c = mix(cl * 0.96, mix(c * vec3(0.5, 0.46, 0.42), cl, pz), nit);
+    vec2 g = vec2(xy.x < tam.x * 0.5 ? -1. : 1., y < hf * 0.5 ? -1. : 1.) * step(bo, vec2(0.02)) * nit;
+    s.rel = vec3(0.5 + 0.34 * g + 0.16 * vec2(ruido(gq * 21.) - 0.5, ruido(gq * 21. + 9.) - 0.5) * smoothstep(0.03, 0.006, fb), 0.9); s.fuerza = 0.9;
+    float h = v - a.w, pieS = smoothstep(1.3, 0.1, h - 0.7 * nubes(vec2(u * 0.8, v * 0.7)));
+    float pat = smoothstep(0.52, 0.74, nubes(q * 0.55 + 11.)) * (0.35 + 0.65 * ruido(q * 6.)); s.c *= mix(vec3(1.), vec3(0.8, 0.77, 0.75), pat * 0.7); s.c *= mix(vec3(1.), vec3(0.68, 0.64, 0.61), pieS * (0.55 + 0.5 * ruido(q * vec2(2.3, 3.1)))); s.c *= mix(0.78, 1., smoothstep(-0.02, 0.16, h));
+    return s;
+  }
+  if (tipo < 42.5) {
+    // Ladrillo aragonés: 30 x 4,2 cm con tendel claro de yeso.
+    float hil = 0.056, fila = floor(v / hil), uu = u + mod(fila, 2.) * 0.15 + 0.03 * h21(vec2(fila, 2.));
+    vec2 id = vec2(floor(uu / 0.31), fila), f2 = vec2(fract(uu / 0.31) * 0.31, fract(v / hil) * hil), bo = min(f2, vec2(0.31, hil) - f2);
+    float nit = smoothstep(0.022, 0.005, fb), lad = smoothstep(0.0035 - fb, 0.008 + fb, min(bo.x, bo.y) + 0.003 * (ruido(q * 30.) - 0.5)), r1 = h21(id + 3.);
+    vec3 cl = c * mix(vec3(0.84, 0.8, 0.78), vec3(1.12, 1.1, 1.06), r1) * (0.9 + 0.2 * ruido(q * vec2(16., 40.)));
+    vec3 mo = mix(c, vec3(0.6, 0.49, 0.37), 0.6) * 0.92;
+    s.c = mix(mix(c, mo, 0.18) * (0.9 + 0.2 * ruido(q * vec2(4., 16.))), mix(mo, cl, lad), nit) * (0.8 + 0.34 * nubes(q * 0.6));
+    s.rel = vec3(0.5, 0.5 + 0.3 * nit * (f2.y < 0.009 ? -1. : f2.y > hil - 0.009 ? 1. : 0.), 0.9); s.fuerza = 0.8;
+    return s;
+  }
+  if (tipo < 43.5) {
+    // Piedra labrada de la portada: grano fino, tono vivo, líquenes en lo que mira al cielo y sombra bajo los vuelos.
+    float m1 = 0.5 * (nubes(w.xy * 2.1) + nubes(w.zy * 2.1 + 5.)), m2 = 0.5 * (ruido(w.xy * 17.) + ruido(w.zy * 17. + 3.));
+    s.c = c * (0.8 + 0.3 * m1 + 0.1 * m2) * grano(vec2(w.x - w.z, w.y * 1.4) / 1.5, 8., 0.4);
+    s.c *= 1. - 0.12 * smoothstep(0.62, 0.8, 0.5 * (ruido(w.xy * 42.) + ruido(w.zy * 42.))) * smoothstep(0.02, 0.004, fb);
+    s.c = mix(s.c, s.c * vec3(0.66, 0.64, 0.6), smoothstep(0.45, 0.9, n.y) * (0.45 + 0.75 * m1)); s.c *= 1. - 0.16 * smoothstep(0.3, 0.9, -n.y);
+    s.c *= mix(vec3(0.8, 0.76, 0.72), vec3(1.), smoothstep(0.05, 0.8, v - a.w + 0.5 * m1));
+    return s;
+  }
+  if (tipo < 44.5) {
+    // Tablón de madera: vetas a lo largo, alguna aguada más oscura y nudos sueltos.
+    float t0 = floor(u * 5.) * 3.7, v1 = ruido(vec2(u * 62. + 1.6 * ruido(vec2(u * 6., v * 1.7)), v * 1.6 + t0)), v2 = ruido(vec2(u * 170., v * 4. + t0));
+    vec2 nq = vec2(u * 5., v * 0.95 + t0), ni = floor(nq), nf = (fract(nq) - vec2(0.3 + 0.4 * h21(ni), 0.5)) * vec2(1., 3.2); float nudo = step(0.62, h21(ni + 8.)) * smoothstep(0.13, 0.05, length(nf));
+    float cer = smoothstep(0.02, 0.004, fb);
+    s.c = c * mix(1., 0.72 + 0.4 * v1 + 0.14 * v2, 0.35 + 0.65 * cer) * (0.88 + 0.22 * nubes(vec2(u * 3., v * 0.7) + t0));
+    s.c = mix(s.c, s.c * vec3(0.5, 0.42, 0.36), nudo * 0.8);
+    s.rel = vec3(0.5 + 0.22 * (v1 - 0.5) * cer, 0.5, 0.7); s.fuerza = 0.7; s.rug = 0.72;
+    return s;
+  }
+  // Cornisa de piezas aplantilladas puestas de canto: junta fina cada 7 cm.
+  float ps = 0.072, k = floor(u / ps), x = fract(u / ps) * ps, nit = smoothstep(0.03, 0.006, fb), ju = smoothstep(0.002 - fb, 0.008 + fb, min(x, ps - x));
+  float m1 = 0.5 * (nubes(w.xy * 1.7) + nubes(w.zy * 1.7 + 5.));
+  s.c = c * (0.82 + 0.28 * m1) * mix(1., 0.82 + 0.3 * h21(vec2(k, 3.)), nit) * mix(1. - 0.08, mix(0.52, 1., ju), nit) * (0.94 + 0.1 * ruido(vec2(u * 40., v * 25.)));
+  s.c = mix(s.c, s.c * vec3(0.66, 0.64, 0.6), smoothstep(0.5, 0.95, n.y) * (0.4 + 0.7 * m1)); s.c *= 1. - 0.12 * smoothstep(0.3, 0.9, -n.y);
+  s.rel = vec3(0.5 + 0.3 * nit * (x < 0.011 ? -1. : x > ps - 0.011 ? 1. : 0.), 0.5, 0.9); s.fuerza = 0.8;
+  return s;
+}
 Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   Sup s; s.c = c; s.rel = vec3(0.5, 0.5, 0.9); s.fuerza = 0.; s.rug = 0.9; s.met = 0.; s.uv = vec2(0.);
   float tipo = floor(a.z + 0.5);
+  if (tipo > 40.5) return iglesia(c, a, w, n, tipo);
   if (tipo > 0.5) {
     float u = a.x, v = a.y, pie = a.w, L = 1e3;
     float esq = floor(tipo / 10.); tipo -= esq * 10.;
@@ -337,7 +432,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros27';
+  m.customProgramCacheKey = () => 'muros28';
   return m;
 }
 

@@ -3,6 +3,8 @@ import { azar } from '../../datos';
 import { barra, caja_, type Hueco, puertaR, reja } from '../carpinteria';
 import { MAT, type Malla, matiz, type V3 } from '../malla';
 import type { Pared } from '../pared';
+import { farolCorona } from '../cantera';
+import { Plano } from '../taller';
 
 const PINO = '#a4682c', LADRILLO = '#9c5538', FORJA = '#1b1a19', N = 14;
 
@@ -70,10 +72,15 @@ export function fachadaAyuntamiento(m: Malla, d: Malla, P: Pared, g: number, ale
     for (const s of [c0 + 0.01, c1 - 0.01]) for (let q = 0.1; q < v - 0.1; q += 0.115) barra(d, P, s, suelo1, suelo1 + 0.96, q, 0.0065, FORJA);
   });
   // Faroles, aparato de aire y banderas en su mástil.
-  for (const px of [430, 782]) { const s = S(px), f = yA - 0.35;
-    d.con(MAT.metal, () => { P.caja(d, s - 0.03, s + 0.03, f - 0.3, f + 0.02, 0, 0.03, FORJA); P.caja(d, s - 0.015, s + 0.015, f - 0.12, f - 0.09, 0, 0.24, FORJA); P.caja(d, s - 0.11, s + 0.11, f + 0.36, f + 0.41, 0.11, 0.33, FORJA); P.caja(d, s - 0.05, s + 0.05, f + 0.41, f + 0.5, 0.17, 0.27, FORJA); });
-    d.con(MAT.vidrio, () => P.caja(d, s - 0.085, s + 0.085, f - 0.08, f + 0.36, 0.135, 0.305, '#c9c8bc')); }
-  d.con(MAT.plastico, () => { const a = S(412), b = S(342); P.caja(d, a, b, suelo1 + 0.05, suelo1 + 0.72, 0.18, 0.46, '#dedcd4'); P.plano(d, a + 0.06, a + 0.5, suelo1 + 0.12, suelo1 + 0.64, 0.465, '#6f7272'); });
+  { const F = P.en(L, 0, 0), I = P.en(0, 0, 0), Q = new Plano([F[0], F[2]], [I[0], I[2]], 0); for (const px of [430, 782]) farolCorona(d, d, Q, L - S(px), yA - 0.3, 0.45, 0.32); }
+  d.con(MAT.plastico, () => { const a = S(412), b = S(342); P.caja(d, a, b, suelo1 + 0.05, suelo1 + 0.72, 0.18, 0.46, '#dedcd4'); P.plano(d, a + 0.06, a + 0.5, suelo1 + 0.12, suelo1 + 0.64, 0.465, '#cfcec6'); P.arco(d, a + 0.3, 0.46, suelo1 + 0.15, suelo1 + 0.61, 0.47, '#4e5152'); for (const q of [0.05, 0.1, 0.15, 0.2]) for (let k = 0; k < 20; k++) { const e = (n: number, r: number): V3 => P.en(a + 0.3 + Math.cos((n * Math.PI) / 10) * r, suelo1 + 0.38 + Math.sin((n * Math.PI) / 10) * r, 0.476); d.quad(e(k, q), e(k + 1, q), e(k + 1, q + 0.012), e(k, q + 0.012), '#a9aaa6', n0(P)); } });
+  // Placas solares sobre el faldón de la plaza: seis columnas por cuatro filas (foto de 2026 y foto aérea).
+  // El faldón cae según el eje de la casa y la fachada va algo girada: la cota sale de la distancia a la esquina baja, no de la fachada.
+  { const eje: [number, number] = [-0.9923, -0.124], esq = P.en(0, 0, 0), fin = P.en(L, 0, 0), hondo = (x: number, z: number) => (x - esq[0]) * -eje[1] + (z - esq[2]) * eje[0], baja = Math.min(0, hondo(fin[0], fin[2])), x0 = L - 6.35, w = 0.985, hh = 1.12, q = (s: number, t: number, e = 0): V3 => { const p = P.en(s, 0, -t); return [p[0], ale + 0.32 * (hondo(p[0], p[2]) - baja) + 0.17 + e, p[2]]; }; for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) { const a = x0 + i * w, t = 0.42 + k * hh; m.con(MAT.metal, () => m.quad(q(a, t), q(a + w - 0.015, t), q(a + w - 0.015, t + hh - 0.015), q(a, t + hh - 0.015), '#c6cace', [0, 1, 0])); m.con(MAT.placa, () => m.quad(q(a + 0.03, t + 0.03, 0.006), q(a + w - 0.045, t + 0.03, 0.006), q(a + w - 0.045, t + hh - 0.045, 0.006), q(a + 0.03, t + hh - 0.045, 0.006), '#23345a', [0, 1, 0])); }
+    m.con(MAT.metal, () => m.quad(q(x0, 0.42), q(x0 + 6 * w, 0.42), q(x0 + 6 * w, 0.42, -0.12), q(x0, 0.42, -0.12), '#8d9196', n0(P))); }
+  // Entre las dos puertas (foto de abril de 2026): buzón amarillo de Correos y cartel de la alarma, sin letra legible.
+  d.con(MAT.plastico, () => { const s = S(620); P.caja(d, s - 0.24, s + 0.24, y + 0.98, y + 1.52, 0, 0.2, '#e3c51c'); P.caja(d, s - 0.26, s + 0.26, y + 1.52, y + 1.57, 0, 0.23, '#d8b915'); P.plano(d, s - 0.17, s + 0.17, y + 1.43, y + 1.46, 0.205, '#3a3416'); P.plano(d, s - 0.2, s - 0.02, y + 1.08, y + 1.16, 0.205, '#efeee9'); P.caja(d, s - 0.12, s + 0.12, y + 2.2, y + 2.52, 0, 0.012, '#e9e6e6'); P.plano(d, s - 0.12, s + 0.12, y + 2.2, y + 2.4, 0.014, '#b8303c'); P.caja(d, s - 0.06, s + 0.06, y + 2.02, y + 2.15, 0, 0.012, '#c13a44'); });
+  d.con(MAT.metal, () => P.caja(d, S(905) - 0.12, S(905) + 0.12, suelo1 - 0.62, suelo1 - 0.28, 0, 0.12, '#bdbbb4'));
   [[449, '#eceae4', '#eceae4'], [537, '#b3202c', '#e0b021'], [641, '#e0b021', '#b3202c'], [739, '#26397c', '#26397c']].forEach(([px, a, b], k) => {
     const s = S(px as number), t = ale + 0.12, D = v - 0.02;
     d.con(MAT.metal, () => barra(d, P, s, suelo1, t, D, 0.013, '#b9bbbb'));

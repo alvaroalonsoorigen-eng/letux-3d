@@ -69,9 +69,17 @@ export class Malla {
       nor[k] = nx; nor[k + 1] = ny; nor[k + 2] = nz;
       if (!asp) { this.tipo[k + 2] = this.mat; this.tipo[k + 1] = Math.round(this.giro * 40); }
       // u, v en metros sobre el muro; g es la cota de la calle para la suciedad del pie.
-      else if (f) { asp[k] = (v[0] - f.ox) * f.ux + (v[2] - f.oz) * f.uz; asp[k + 1] = v[1]; asp[k + 2] = f.tipo; asp[k + 3] = f.tipo >= 10 && f.tipo < 30 ? f.L : f.g === undefined ? -999 : f.g + ((f.g1 ?? f.g) - f.g) * Math.max(0, Math.min(1, asp[k] / (f.L || 1))); }
+      else if (f) { asp[k] = (v[0] - f.ox) * f.ux + (v[2] - f.oz) * f.uz; asp[k + 1] = v[1]; asp[k + 2] = f.tipo; asp[k + 3] = (f.tipo >= 10 && f.tipo < 30) || f.tipo > 40 ? f.L : f.g === undefined ? -999 : f.g + ((f.g1 ?? f.g) - f.g) * Math.max(0, Math.min(1, asp[k] / (f.L || 1))); }
       else { asp[k + 2] = this.mat; asp[k + 1] = Math.round(this.giro * 40); }
     }
+  }
+
+  /** Triángulo con una normal por vértice, para superficies curvas (bolas, molduras, figuras). */
+  triS(a: V3, b: V3, c: V3, na: V3, nb: V3, nc: V3, color: Color | string) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    if ((uy * vz - uz * vy) * (na[0] + nb[0] + nc[0]) + (uz * vx - ux * vz) * (na[1] + nb[1] + nc[1]) + (ux * vy - uy * vx) * (na[2] + nb[2] + nc[2]) < 0) { let t = b; b = c; c = t; t = nb; nb = nc; nc = t; }
+    const i = this.n; this.tri(a, b, c, color);
+    [na, nb, nc].forEach((v, q) => { const l = 127 / (Math.hypot(v[0], v[1], v[2]) || 1), k = (i + q) * 4; this.nor[k] = v[0] * l; this.nor[k + 1] = v[1] * l; this.nor[k + 2] = v[2] * l; });
   }
 
   quad(a: V3, b: V3, c: V3, d: V3, color: Color | string, hacia?: V3) {

@@ -21,6 +21,10 @@ export type Fachada = {
   pl?: number; sp?: number;
   /** pr: color del pretil de celosía de una cubierta plana. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */
   pr?: string; ya?: number;
+  /** bd: franjas de color en esquinas y entre pisos: color, cotas sobre h1 y ancho. */
+  bd?: { c: string; y: number[]; w?: number };
+  /** un: tejado de una sola agua; 1 o -1, el lado del caballete donde queda la cumbre. */
+  un?: number;
   /** qc: color de las cadenas de esquina. */
   qc?: string;
   /** lo: color del vuelo de los balcones y de los alféizares. */

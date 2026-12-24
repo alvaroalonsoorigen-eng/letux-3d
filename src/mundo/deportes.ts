@@ -43,8 +43,8 @@ function fronton(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
   const raya = (s: number, t: number, largo: number, ancho: number) => { const q = p(s, t); losa(m, suelo, q[0], q[1], u[0], u[1], largo, ancho, 0.085, () => LINEA, 2); };
   raya(FONDO / 2, 8.6, FONDO, 0.08); raya(9.2, 4.4, 0.08, 8.4);
 
-  // Pared izquierda: sube desde la calle hasta la altura del frontis.
-  const A = pared(p(0, 0.02), p(FONDO, 0.02), centro), desde = Math.hypot(A.x - o[0], A.z - o[1]) > 3; // el origen puede quedar al revés
+  // Pared izquierda: sube desde la calle hasta la altura del frontis. Separada 22 cm para que no asome el alero de la casa de detrás.
+  const A = pared(p(0, 0.22), p(FONDO, 0.22), centro), desde = Math.hypot(A.x - o[0], A.z - o[1]) > 3; // el origen puede quedar al revés
   const alto = (s: number) => { const k = desde ? A.L - s : s; return g + 5.2 + 3.1 * Math.max(0, Math.min(1, (k - 1.5) / (FONDO - 4))); };
   const N = 12;
   m.con(MAT.enfoscado, () => {
@@ -84,7 +84,7 @@ function fronton(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
     m.con(MAT.hormigon, () => prisma(m, q[0], q[1], u[0], u[1], 12, 0.7, g - 0.6, g + h, k ? '#4a7548' : '#527d4f'));
   }
   const seg = (a: P2, b: P2) => segs.push([...a, ...b]);
-  seg(p(0, 0.15), p(FONDO, 0.15)); seg(p(FONDO, 0), p(FONDO, ANCHO)); seg(p(FONDO + 0.35, 0), p(FONDO + 0.35, ANCHO)); seg(p(FONDO, ANCHO), p(FONDO - 3.2, ANCHO)); seg(p(2.4, ANCHO + 1.25), p(14.4, ANCHO + 1.25));
+  seg(p(0, 0.35), p(FONDO, 0.35)); seg(p(FONDO, 0), p(FONDO, ANCHO)); seg(p(FONDO + 0.35, 0), p(FONDO + 0.35, ANCHO)); seg(p(FONDO, ANCHO), p(FONDO - 3.2, ANCHO)); seg(p(2.4, ANCHO + 1.25), p(14.4, ANCHO + 1.25));
 }
 
 function vaso(m: Malla, r: P2[], y: number, segs: Segmento[], calles: number, ancho = 0.5) {
