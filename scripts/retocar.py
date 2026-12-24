@@ -118,6 +118,19 @@ n = 0
 es_solar = lambda e: (sv.get(e['id'][:7]) or {}).get('solar') or (sv.get(e['id']) or {}).get('solar')
 solares = [e['p'] for e in eds if es_solar(e)]
 d['edificios'] = eds = [e for e in eds if not es_solar(e)]
+# Construcciones que el Catastro no dibuja y sí se ven en la foto aérea, el láser y la calle.
+eds[:] = [e for e in eds if not e.get('nuevo')]
+for _i, _p, _pl, _at, _col, _uso in [
+    ('4296714XL8649E_part9', [177.9, 7.2, 184.2, 12, 187.3, 8.8, 181.3, 3.4], 1, 2.6, '#a7a79f', 'residencial'),
+    ('4295605XL8649E_part9', [212.6, 83.3, 214.1, 81.4, 217.6, 83.4, 216, 85.8], 1, 2.9, '#b59a86', 'residencial'),
+    ('4396304XL8649E_part9', [253.9, -2.3, 257.9, -2.3, 259.6, -7, 254.2, -7], 1, 2.8, '#a7a79f', 'residencial'),
+    ('4396304XL8649E_part8', [259, -22.6, 264.5, -20.4, 263, -15.8, 256.7, -19.2], 1, 2.7, '#b59a86', 'residencial'),
+    ('50140A00700509XX_part9', [-295.8, -337.95, -295.5, -335.3, -292.4, -335.5, -292.6, -338.15], 3, 7.4, '#b59a86', 'residencial')]:
+    _v = min((e for e in eds if e['id'] != _i), key=lambda e: math.dist(e['p'][:2], _p[:2]))
+    eds.append({'id': _i, 'p': _p, 'plantas': _pl, 'h0': _v['h0'], 'h1': _v['h1'], 'at': _at, 'color': _col, 'uso': _uso, 'ano': 1960, 'nuevo': 1})
+for e in eds:
+    if e['id'].startswith('50140A00700509') and e['id'].endswith('_part1'): e['plantas'] = 2; e['at'] = 5.4
+_c = json.load(open(R + '/scripts/cobertizos.json')); d['cobertizos'], d['rollizos'] = _c['cobertizos'], _c['rollizos']
 # Medianeras afinadas con Street View: el Catastro parte dos fachadas que en la calle son una sola.
 for viejo, nuevo, refs in [((105.2, 1.4), (105.4, 1.88), ('4196612', '4196613')), ((114.2, 14.8), (114.48, 15.16), ('4196615', '4196616')), ((34.8, 101.2), (34.97, 101.08), ('4195811',))]:
     for e in eds:
@@ -284,7 +297,36 @@ MUROS += [([-72.1, 14.8, -71.9, 10.5], {'tipo': 'piedra', 'color': '#a98f6c', 'a
           ([17.4, 31.4, 13.6, 32.4, 11.6, 33], {'tipo': 'piedra', 'color': '#b08d62', 'alto': 1.5, 'remate': 'piedras', 'porton': 'no'})]
 # Pretil bajo de piedra del borde del río, situado por su sombra en la foto aérea del IGN.
 MUROS += [([-82.2, 6, -81.2, 16, -79.6, 28, -79, 37], dict(PIEDRA_PALACIO, alto=.55))]
-SUSTITUIDAS = [(17, 29), (-70.9, 26.8), (-67.8, 47.6), (-63.8, 55.9), (-52.3, 57.7), (-45.6, 64.2), (60.2, 121), (66.4, 115.8), (91.1, 98.6), (-5.3, 16)]
+# Barrido de parcelas: cierres vistos en Street View (enero de 2025) o en la foto del Catastro, sobre el lindero. Alturas estimadas.
+_BL = {'tipo': 'encalada', 'marco': 5, 'color': '#a5a29a', 'remate': 'nada', 'porton': 'no'}
+_OC = {'tipo': 'encalada', 'color': '#c08a34', 'alto': 2.3, 'remate': 'teja', 'porton': 'no'}
+_PI = {'tipo': 'piedra', 'color': '#b99c72', 'remate': 'piedras', 'porton': 'no'}
+MUROS += [
+    ([3.9, 69.4, -.8, 69.9, -4.7, 68.7, -5.9, 66.3, -7.5, 61], {'tipo': 'malla', 'marco': 5, 'color': '#a09c92', 'murete': 1.6, 'reja_h': 1.2, 'porton': 'no'}),
+    ([37, 8.4, 36.6, 11, 33.7, 22.2], {'tipo': 'malla', 'murete': .03, 'reja_h': 1.4, 'porton': 'no'}),
+    ([-27.95, -72, -30.6, -64.3], {'tipo': 'encalada', 'color': '#b9a88c', 'alto': 1.6, 'remate': 'nada', 'porton': 'no'}),
+    ([-13.8, -109.3, -14.75, -107], {'tipo': 'encalada', 'color': '#ab9f8c', 'alto': 2.4, 'remate': 'nada', 'porton': 'madera', 'porton_en': [-14.45, -107.7], 'porton_w': 1, 'porton_h': 1.9}),
+    ([168.4, 92.2, 170.4, 94.5], dict(HUECO, alto=1.9)),
+    ([80.6, -88, 97.6, -84.4, 101.4, -85.9], dict(_PI, alto=2.2, remate='losa')),
+    ([272.4, -210.8, 276.2, -209.1, 269.1, -198.4], {'tipo': 'encalada', 'color': '#e9e6de', 'alto': 1.3, 'remate': 'losa', 'porton': 'no'}),
+    ([248.2, -7, 253.8, -2.4], dict(HUECO, alto=2.4)), ([257.95, -2.3, 259.8, -7.3, 260.4, -8.9, 261.6, -11.8, 262.9, -15.4], dict(_PI, alto=2.3)),
+    ([107.8, -171.4, 103.6, -170.8], dict(_OC, porton='madera', porton_w=3.7, porton_h=2.2)), ([103.6, -170.8, 93.6, -169.4], _OC), ([93.6, -169.4, 90.1, -168.9], dict(_OC, alto=2.5, porton='madera', porton_w=1.7, porton_h=2)),
+    ([89.1, -140.6, 97.4, -139.6, 106.1, -138.7], _OC),
+    ([216.1, -33, 217.2, -32.1, 219.6, -30.3], dict(_PI, alto=2.3, remate='teja', porton='madera', porton_w=2.8, porton_h=2.1)), ([219.6, -30.3, 224.9, -26.2, 228.7, -23.2, 244.1, -10.3], {'tipo': 'tapial', 'color': '#a8987c', 'alto': 2.3, 'remate': 'teja', 'porton': 'no'}),
+    ([47.6, 174.4, 47.2, 177.4, 44.4, 185.4, 43.7, 187.5], dict(_PI, alto=2.4, remate='teja')), ([43.7, 187.5, 46.3, 189.4], dict(_PI, alto=2.6, remate='teja', porton='gris', porton_en=[45, 188.45], porton_w=2.2, porton_h=2.3)), ([46.3, 189.4, 50, 192.2], dict(_PI, alto=2.4, remate='teja')),
+    ([-97.2, 271.8, -99.3, 261.4], {'tipo': 'tapial', 'color': '#b3a184', 'alto': 1.7, 'remate': 'losa', 'porton': 'no'}), ([-99.3, 261.4, -100.4, 256.1], dict(_BL, alto=2.2, porton='gris', porton_w=3.6, porton_h=2.2)),
+    ([-32.9, 200.9, -44.8, 208.5], dict(_PI, alto=.9)), ([-44.8, 208.5, -47, 212.1], dict(_BL, alto=2, porton='verde', porton_w=3, porton_h=2)),
+    ([105.9, -187.9, 96.8, -178.4], dict(_BL, color='#c9b67e', alto=2, porton='gris', porton_w=4.2, porton_h=2)),
+    ([135.6, -216.2, 141, -227.8], dict(_BL, alto=2.2)), ([141, -227.8, 146.3, -234.9], dict(_BL, alto=2.2, porton='gris', porton_w=3.6, porton_h=2.2)), ([146.3, -234.9, 154.2, -241.6], dict(_BL, alto=2.2)),
+    ([416.5, -134.3, 419.7, -121.5], dict(_BL, alto=2.2, porton='azul', porton_w=3.6, porton_h=2.3)),
+    # Cierres de corrales que ya existían: van en el lindero y no se pueden perder al recolocar las tapias.
+    ([-2.7, 148.4, -2.5, 147.2, -6.3, 146.4, -7.5, 145, -9.2, 143.2], {'tipo': 'encalada', 'color': '#b8a98f', 'alto': 2.2, 'remate': 'losa', 'porton': 'no'}),
+    ([-24.3, 54.3, -26.2, 56, -27.5, 57.3], {'porton': 'no'}), ([-71.9, 10.5, -71.8, 9.7, -70.6, 9.8], {'tipo': 'piedra', 'color': '#a98f6c', 'alto': 1.7, 'remate': 'piedras', 'porton': 'no'}),
+    ([208, 505, 207.5, 493.5, 219, 493, 231, 494], dict(_PI, alto=2.2)),
+]
+# Solares abiertos en la foto: sin tapia delante.
+ABIERTOS = [(32, 42, -16, -9), (49, 74, -76, -40), (38, 56, -158, -151), (31, 36.5, -17, -13), (52, 62, 116.5, 123)][:4]
+SUSTITUIDAS = [(49.2, 191.7), (17, 29), (-70.9, 26.8), (-67.8, 47.6), (-63.8, 55.9), (-52.3, 57.7), (-45.6, 64.2), (60.2, 121), (66.4, 115.8), (91.1, 98.6), (-5.3, 16)]
 def recto(t):
     p = pts(t); r = p[:1]
     for i in range(1, len(p) - 1):
@@ -352,6 +394,53 @@ for _b in _re.findall(r'<cp:CadastralParcel .*?</cp:CadastralParcel>', open(AQUI
     if not _r or _r.group(1)[:7] not in _con or _r.group(1).startswith('50140'): continue
     _q = [float(v) for v in _re.search(r'posList[^>]*>([^<]+)', _b).group(1).split()]
     d['parcelas'].append([round(v, 1) for k in range(0, len(_q) - 3, 2) for v in ((_q[k + 1] - d['origen']['lon']) * d['metrosPorGrado']['lon'], (d['origen']['lat'] - _q[k]) * d['metrosPorGrado']['lat'])])
+# Las tapias automáticas (no vistas en foto) van sobre el lindero del Catastro; si no hay lindero paralelo cerca, no existen.
+_LC = {}
+for _s in LINDES:
+    for _i in range(int(min(_s[0][0], _s[1][0]) // 8), int(max(_s[0][0], _s[1][0]) // 8) + 1):
+        for _j in range(int(min(_s[0][1], _s[1][1]) // 8), int(max(_s[0][1], _s[1][1]) // 8) + 1): _LC.setdefault((_i, _j), []).append(_s)
+def _pie(p, a, b):
+    dx, dz = b[0] - a[0], b[1] - a[1]; k = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz or 1)))
+    q = (a[0] + dx * k, a[1] + dz * k); return math.dist(p, q), q
+_VISTOS = [(t[k:k + 2], t[k + 2:k + 4]) for t, b in par if b.get('sv') or b.get('vista') for k in range(0, len(t) - 2, 2)]
+_OBRA = [pts(e['p']) for e in d['edificios'] if e.get('nuevo')] + [pts(c['p']) for c in d['cobertizos']]
+def en_obra(q): return any(dentro(q[0], q[1], r) or any(_pie(q, a, b)[0] < .7 for a, b in zip(r, r[1:] + r[:1])) for r in _OBRA)
+def en_linde(t, b, tope=2.5):
+    """Devuelve los trozos de la tapia llevados a su lindero (0, 1 o varios)."""
+    r, act = [], []
+    for k in range(0, len(t) - 2, 2):
+        A, B = t[k:k + 2], t[k + 2:k + 4]; L = math.dist(A, B)
+        if L < .05: continue
+        u = ((B[0] - A[0]) / L, (B[1] - A[1]) / L); n = max(1, round(L))
+        for i in range(n + 1):
+            p = [A[j] + (B[j] - A[j]) * i / n for j in (0, 1)]; m = (tope, None)
+            for a_, b_ in {id(s): s for x in (-1, 0, 1) for z in (-1, 0, 1) for s in _LC.get((int(p[0] // 8) + x, int(p[1] // 8) + z), [])}.values():
+                l = math.dist(a_, b_)
+                if abs(u[0] * (b_[0] - a_[0]) + u[1] * (b_[1] - a_[1])) / l < .85: continue
+                m = min(m, _pie(p, a_, b_), key=lambda v: v[0])
+            q = m[1]
+            if q is not None and m[0] <= .35: q = tuple(p)
+            # Pegada a una casa o repetida sobre un muro visto no hace falta.
+            if q is not None and any(_pie(q, a_, b_)[0] < .8 for a_, b_ in _VISTOS if math.dist(a_, b_) > .05): q = None
+            if q is not None and (tapado(*q) or en_obra(q)): q = None
+            if q is None or (act and math.dist(act[-1], q) > 2.4):
+                if len(act) > 1: r.append(act)
+                act = []
+            if q is not None and (not act or math.dist(act[-1], q) > .3): act.append(q)
+    if len(act) > 1: r.append(act)
+    sale = []
+    for q in r:
+        g = [q[0]]
+        for i in range(1, len(q) - 1):
+            if _pie(q[i], g[-1], q[i + 1])[0] > .08: g.append(q[i])
+        g.append(q[-1])
+        if sum(math.dist(x, y) for x, y in zip(g, g[1:])) > 1.5: sale.append(([round(v, 2) for w in g for v in w], b))
+    return sale
+par = [(t, b) for t, b in par if b.get('sv') or b.get('vista') or not any(x0 < t[k] < x1 and z0 < t[k + 1] < z1 for x0, x1, z0, z1 in ABIERTOS for k in range(0, len(t), 2))]
+_m = lambda l: sum(math.dist(t[k:k + 2], t[k + 2:k + 4]) for t, b in l if not (b.get('sv') or b.get('vista')) for k in range(0, len(t) - 2, 2))
+_a = _m(par)
+par = [q for a, b in par for q in ([(a, b)] if b.get('sv') or b.get('vista') else en_linde(a, b))]
+print(f'tapias sin foto: {_a:.0f} m antes, {_m(par):.0f} m sobre lindero')
 d['tapias'], d['tapiaTipos'] = [a for a, _ in par], [b for _, b in par]
 print(f'tapias: {antes} antes, {len(par)} ahora')
 # Los dos árboles de la acera este de la plaza.

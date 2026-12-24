@@ -85,6 +85,8 @@ export function arbol(e: Especie, cerca: boolean, sem: number): BufferGeometry {
   const P = new Planta(), r = semilla(sem), centro = new Vector3(0, e.alto, 0), verde = new Color(e.verde), cort = new Color(e.corteza);
   const base = new Vector3(0, -0.15, 0), cruz = new Vector3((r() - 0.5) * 0.12, e.tronco, (r() - 0.5) * 0.12);
   P.rama(base, cruz, e.grueso * 1.25, e.grueso * 0.8, cort, cerca ? 8 : 4);
+  // La guía sigue por dentro de la copa y se afina: el tronco no acaba cortado en plano.
+  if (cerca || !e.ramas) P.rama(cruz, new Vector3(cruz.x, e.ramas ? e.alto : e.alto + e.copa[1] * 0.6, cruz.z), e.grueso * 0.8, e.grueso * 0.12, cort, cerca ? 6 : 4);
   if (cerca) for (let k = 0; k < e.ramas; k++) {
     const a = (k / e.ramas) * 6.283 + r(), t = new Vector3(Math.cos(a) * e.copa[0] * 0.6, e.alto + (r() - 0.35) * e.copa[1] * 0.9, Math.sin(a) * e.copa[2] * 0.6);
     const m = cruz.clone().lerp(t, 0.5); m.y += 0.08;

@@ -54,7 +54,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     case 'verja': matiz(tt.color ?? SILLAR, azar(id + 'c'), 0.03, cMuro); marco = 1; remate = 'losa'; alto = tt.murete ?? 0.45; grueso = 0.35; reja = { h: 0.9, color: HIERRO, paso: 0.13 }; break;
     case 'barandilla': matiz(tt.color ?? '#b8a888', azar(id + 'c'), 0.03, cMuro); remate = 'losa'; alto = tt.murete ?? 0.35; grueso = 0.35; reja = { h: 0.95, color: VERDE_TUBO, paso: 0.16 }; break;
     case 'jardin': matiz(tt.color ?? '#cdbb98', azar(id + 'c'), 0.03, cMuro); marco = 5; remate = 'losa'; alto = tt.murete ?? 0.7; grueso = 0.3; reja = { h: 0.85, color: '#7a5a3c', paso: 0, tablas: true }; break;
-    case 'malla': cMuro.set(tt.color ?? '#b9b3a8'); marco = tt.murete ? 2 : 0; remate = 'losa'; alto = tt.murete ?? 0.25; grueso = 0.2; reja = { h: 1.65, color: GRIS, paso: 0, malla: true }; break;
+    case 'malla': cMuro.set(tt.color ?? '#b9b3a8'); marco = tt.marco ?? (tt.murete ? 2 : 0); remate = 'losa'; alto = tt.murete ?? 0.25; grueso = 0.2; reja = { h: 1.65, color: GRIS, paso: 0, malla: true }; break;
     default: matiz(tt.color ?? PIEDRAS[Math.floor(azar(id + 'c') * PIEDRAS.length)], azar(id + 'm'), 0.05, cMuro);
   }
   if (reja && tt.reja_color) reja.color = tt.reja_color;
@@ -103,7 +103,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       m.marco = null;
       if (remate === 'teja') {
         const v = h + 0.1, c = 0.22;
-        for (const s of [1, -1]) m.quad(P(p0, s * v, ya - 0.06), P(p1, s * v, yb - 0.06), P(p1, 0, yb + c), P(p0, 0, ya + c), cRem, [nx * s, 1, nz * s]);
+        m.con(MAT.teja, () => { for (const s of [1, -1]) m.quad(P(p0, s * v, ya - 0.06), P(p1, s * v, yb - 0.06), P(p1, 0, yb + c), P(p0, 0, ya + c), cRem, [nx * s, 1, nz * s]); });
+        for (const [q, y, e] of [[p0, ya, -1], [p1, yb, 1]] as const) m.tri(P(q, v, y - 0.06), P(q, -v, y - 0.06), P(q, 0, y + c), cRem, [ux * e, 0, uz * e]);
       } else if (remate === 'losa') {
         const v = h + 0.05;
         m.quad(P(p0, v, ya + 0.08), P(p0, -v, ya + 0.08), P(p1, -v, yb + 0.08), P(p1, v, yb + 0.08), cRem, [0, 1, 0]);
@@ -111,7 +112,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       } else if (remate === 'piedras') {
         const nP = Math.max(1, Math.round(L / 0.45));
         for (let i = 0; i < nP; i++) {
-          const f0 = i / nP, f1 = (i + 1) / nP, r = azar(id + k + 'r' + i), hh = 0.12 + r * 0.14;
+          const f0 = i / nP, f1 = (i + 1) / nP, r = azar(id + k + 'r' + i), hh = 0.11 + r * 0.05;
           const q0: [number, number] = [p0[0] + (p1[0] - p0[0]) * f0, p0[1] + (p1[1] - p0[1]) * f0], q1: [number, number] = [p0[0] + (p1[0] - p0[0]) * f1, p0[1] + (p1[1] - p0[1]) * f1];
           const y0 = ya + (yb - ya) * f0, y1 = ya + (yb - ya) * f1;
           for (const s of [h, -h]) m.quad(P(q0, s * 0.9, y0), P(q1, s * 0.9, y1), P(q1, s * 0.7, y1 + hh), P(q0, s * 0.7, y0 + hh), cRem, [nx * Math.sign(s), 0.6, nz * Math.sign(s)]);
@@ -127,16 +128,21 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         const f = i / nPost, x = ax + ux * L * f, z = az + uz * L * f, y = base0 + (base1 - base0) * f;
         prisma(m, x, z, ux, uz, reja.tablas ? 0.09 : 0.05, reja.tablas ? 0.09 : 0.05, y - (reja.malla ? 0.2 : 0), y + H + (reja.malla ? 0.2 : 0), reja.color);
       }
-      const mx = (ax + bx) / 2, mz = (az + bz) / 2, ym = (base0 + base1) / 2;
+      // Los largueros siguen la pendiente del murete, no quedan horizontales en el aire.
+      const largo = (dy: number, g: number, alt: number, c: string) => {
+        const w = g / 2, q = (f: number, s: number, y: number): V3 => [ax + ux * L * f + nx * s, (f ? base1 : base0) + dy + y, az + uz * L * f + nz * s];
+        for (const s of [w, -w]) m.quad(q(0, s, 0), q(1, s, 0), q(1, s, alt), q(0, s, alt), c, [nx * Math.sign(s), 0, nz * Math.sign(s)]);
+        m.quad(q(0, w, alt), q(1, w, alt), q(1, -w, alt), q(0, -w, alt), c, [0, 1, 0]);
+      };
       if (reja.tablas) {
-        for (const hh of [0.12, 0.42, 0.72]) prisma(m, mx, mz, ux, uz, L, 0.03, ym + hh, ym + hh + 0.2, reja.color);
+        for (const hh of [0.12, 0.42, 0.72]) largo(hh, 0.03, 0.2, reja.color);
       } else if (reja.malla) {
-        prisma(m, mx, mz, ux, uz, L, 0.05, ym + H + 0.15, ym + H + 0.2, GRIS);
-        if (tt.opaca) prisma(m, mx, mz, ux, uz, L, 0.02, ym + 0.05, ym + H + 0.1, '#2f5a3c');
-        else for (const hh of [0.35, 0.75, 1.15]) prisma(m, mx, mz, ux, uz, L, 0.015, ym + hh, ym + hh + 0.015, '#9ea5a9');
+        largo(H + 0.15, 0.05, 0.05, GRIS);
+        if (tt.opaca) largo(0.05, 0.02, H + 0.05, '#2f5a3c');
+        else for (const hh of [0.35, 0.75, 1.15]) if (hh < H) largo(hh, 0.015, 0.015, '#9ea5a9');
       } else {
-        prisma(m, mx, mz, ux, uz, L + 0.04, 0.05, ym + H - 0.05, ym + H, reja.color);
-        prisma(m, mx, mz, ux, uz, L, 0.03, ym + 0.08, ym + 0.11, reja.color);
+        largo(H - 0.05, 0.05, 0.05, reja.color);
+        largo(0.08, 0.03, 0.03, reja.color);
         const nb = Math.max(1, Math.round(L / reja.paso));
         for (let i = 1; i < nb; i++) {
           const f = i / nb;

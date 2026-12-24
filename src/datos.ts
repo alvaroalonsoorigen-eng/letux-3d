@@ -1,3 +1,5 @@
+import { baja } from './baja';
+
 export type Edificio = {
   id: string; p: number[]; huecos?: number[][]; plantas: number | null; sotanos?: number;
   h0: number; h1: number; color: string | null; uso?: string; estado?: string; ano?: number;
@@ -34,6 +36,9 @@ type Json = {
   tapiaTipos?: TipoTapia[];
   sinContencion?: number[][];
   marquesinas?: number[][];
+  cobertizos?: { id: string; p: number[]; h: [number, number]; sube: [number, number]; color: string; muros?: number[]; pared?: string; aparejo?: number; pilar?: string }[];
+  /** Rollizos entre dos medianeras: x, z, x, z y altura. */
+  rollizos?: number[][];
   mobiliario?: { t: string; x: number; z: number; r?: number }[];
   attribution: { texto: string; fuentes: { nombre: string; licencia: string; url: string }[] };
 };
@@ -53,8 +58,8 @@ export async function cargarDatos(): Promise<Datos> {
   const dentroPagina = (id: string) => document.getElementById(id)?.textContent;
   const texto = dentroPagina('datos-pueblo'), b64 = dentroPagina('datos-terreno');
   const [json, bin] = texto && b64 ? [JSON.parse(texto) as Json, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer] : await Promise.all([
-    fetch(`${base}${import.meta.env.SSR ? 'data/pueblo.json' : 'cocido/pueblo.json'}`).then((r) => r.json() as Promise<Json>),
-    fetch(`${base}data/terreno.bin`).then((r) => r.arrayBuffer()),
+    baja(`${base}${import.meta.env.SSR ? 'data/pueblo.json' : 'cocido/pueblo.json'}`).then((b) => JSON.parse(new TextDecoder().decode(b)) as Json),
+    baja(`${base}data/terreno.bin`),
   ]);
   const rejilla = (m: MetaRejilla): Rejilla => ({ ...m, v: new Int16Array(bin, m.offset, m.nx * m.nz) });
   const c = json.terreno.casco, oc = json.terreno.colorCasco;

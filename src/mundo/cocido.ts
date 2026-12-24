@@ -1,6 +1,7 @@
 // Carga los trozos precocinados por scripts/cocer.mjs.
 import { BufferGeometry, BufferAttribute, InterleavedBuffer, InterleavedBufferAttribute, Mesh, Sphere, Vector3, type Material } from 'three';
 import { registrarSuelo, type Datos } from '../datos';
+import { baja } from '../baja';
 import { expande, type Tramo } from './codec';
 
 type Ficha = { capa: string; i: number; j: number; o: number[]; esc: number; r: number; grande: number; medio: number; p: Tramo; n: Tramo; c: Tramo; m: Tramo | null; x: Tramo };
@@ -10,9 +11,8 @@ export type Pueblo = { mallas: Pieza[]; segs: Float32Array; cables: Float32Array
 
 async function lee(n: string): Promise<{ cab: Cabecera; b: Uint8Array }> {
   const id = 'coc-' + n.replace(/\W/g, '-'), dentro = document.getElementById(id)?.textContent;
-  const r = await fetch(dentro ? 'data:application/octet-stream;base64,' + dentro : `${import.meta.env.BASE_URL}cocido/${n}`);
-  if (!r.ok || !r.body) throw new Error('No se ha podido descargar ' + n);
-  const a = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), L = new DataView(a).getUint32(0, true);
+  const z = await baja(dentro ? 'data:application/octet-stream;base64,' + dentro : `${import.meta.env.BASE_URL}cocido/${n}`);
+  const a = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), L = new DataView(a).getUint32(0, true);
   return { cab: JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, L))) as Cabecera, b: new Uint8Array(a, 4 + L) };
 }
 

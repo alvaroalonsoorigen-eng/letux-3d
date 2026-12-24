@@ -135,6 +135,8 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     if (w.plaza && (!w.calle || ENLOSADAS.test(w.calle.nombre ?? ''))) continue;
     const ac = aceraDe(w.calle, w.p.z);
     if (!ac) continue;
+    // Sin parches de ladrillo sueltos en paños de menos de 1,6 m.
+    if (ac.alto < 0.03 && w.p.L < 1.6) continue;
     const P = w.p, n = Math.max(1, Math.round(P.L / 2.4)), { alto, color } = ac;
     // La acera nunca se come la calzada: se mide hasta la casa de enfrente y se deja paso para los coches.
     let ancho = ac.ancho;
@@ -142,7 +144,9 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
       let g = 14; for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) g = Math.min(g, frente(P, P.L * f));
       // Con menos de 3,7 m entre paredes no cabe acera levantada y paso para un coche: el firme llega a la pared.
       if (g < 3.7 || !mira(P, P.L / 2, w.calle)) continue;
-      ancho = Math.max(0.3, Math.min(ancho, (g - 2.9) / 2 - 0.13));
+      // Las dos aceras juntas dejan siempre 3 m libres y nunca pasan de la mitad del hueco entre fachadas.
+      ancho = Math.min(ancho, (g - 3.1) / 2 - 0.13, g / 4 - 0.1);
+      if (ancho < 0.3) continue;
     }
     m.mat = ac.mat; m.giro = Math.atan2(P.uz, P.ux);
     // Junto a la carretera la acera llega hasta el asfalto: sin franja de tierra suelta entre bordillo y calzada.

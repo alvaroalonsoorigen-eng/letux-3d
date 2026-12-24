@@ -7,6 +7,7 @@ import { mallaMobiliario } from './mobiliario';
 import { mallaRio } from './rio';
 import { mallaPuentes, registrarPuentes } from './puentes';
 import { mallaTapias } from './tapias';
+import { mallaCobertizos } from './cobertizos';
 import { mallaCasco, mallaEntorno } from './terreno';
 import { mallaUrbano } from './urbano';
 import { puestos } from './Matas';
@@ -77,8 +78,9 @@ export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Fl
   registrarPuentes(d);
   // Primero la calle: las puertas se apoyan en la acera que de verdad se ha puesto.
   const urb = mallaUrbano(d, suelo), ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), mob = mallaMobiliario(d, suelo); mallaPuentes(d, mob.malla);
+  const cob = mallaCobertizos(d, suelo);
   const troncos = (d.arboles ?? []).flatMap(([x, z]) => { const r = 0.25; return [x - r, z - r, x + r, z - r, x + r, z - r, x + r, z + r, x + r, z + r, x - r, z + r, x - r, z + r, x - r, z - r]; });
-  const segs = new Float32Array([...[...ed.segmentos, ...tap.segmentos, ...urb.segmentos, ...mob.segmentos].flat(), ...troncos]);
+  const segs = new Float32Array([...[...ed.segmentos, ...tap.segmentos, ...urb.segmentos, ...mob.segmentos, ...cob.segmentos].flat(), ...troncos]);
   if (soloParedes) { soloParedes(segs); return { base: new Uint8Array(), celdas: [] }; }
   const sacos = new Map<string, Saco>(), finos = new Map<string, Saco>();
   const echa = (g: BufferGeometry, capa: string, modo: 'todo' | 'fino' | 'reparte', lado = LADO) => {
@@ -103,7 +105,7 @@ export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Fl
   };
   const g = (m: Malla, suave = false) => m.geometria(suave);
   echa(g(mallaCasco(d), true), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400);
-  echa(g(mallaCalles(d)), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte');
+  echa(g(mallaCalles(d)), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte'); echa(g(cob.malla), 'muros', 'reparte');
   echa(g(urb.malla), 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
   ed.detalles.forEach((q) => echa(g(q.malla), 'fino', 'fino'));
   const B = new Paquete(), mallas = [...sacos.values()].map((s) => envasar(s, B, s.capa === 'suelo' || s.capa === 'lejos'));

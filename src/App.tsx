@@ -15,10 +15,11 @@ if (URL_.has('foto')) document.documentElement.classList.add('foto');
 export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [mats, setMats] = useState<Materiales | null>(null), [pueblo, setPueblo] = useState<Pueblo | null>(null);
-  const dentro = useUi((u) => u.dentro);
+  const dentro = useUi((u) => u.dentro), error = useUi((u) => u.error), [intento, setIntento] = useState(0);
+  const reintentar = () => { setUi({ error: null }); setIntento((n) => n + 1); };
   useEffect(() => {
     Promise.all([cargarDatos().then(async (d) => ({ d, p: await cargarPueblo(d) })), cargarMateriales(TACTIL)]).then(([{ d, p }, mt]) => { setMats(mt); setPueblo(p); setDatos(d); setUi({ cargado: true }); }, (e) => setUi({ error: String(e) }));
-  }, []);
+  }, [intento]);
   return (
     <>
       {datos && mats && pueblo && (
@@ -33,12 +34,24 @@ export default function App() {
       {datos && <Creditos texto={datos.attribution.texto} />}
       <Menu />
       <ComoJugar />
-      <Entrada />
+      {error && dentro && <Fallo reintentar={reintentar} />}
+      <Entrada reintentar={reintentar} />
     </>
   );
 }
 
-function Entrada() {
+/** Si se corta la descarga cuando ya se está dentro (enlace directo a un lugar): aviso y botón, en vez de una pantalla vacía. */
+function Fallo({ reintentar }: { reintentar: () => void }) {
+  return (
+    <div className="velo"><div className="panel" role="alertdialog" aria-modal="true" aria-label="No se ha podido cargar">
+      <h2>No se ha podido cargar el pueblo</h2>
+      <p>Parece que se ha cortado la conexión. Comprueba la cobertura y vuelve a intentarlo.</p>
+      <button className="principal" autoFocus onClick={reintentar}>Reintentar</button>
+    </div></div>
+  );
+}
+
+function Entrada({ reintentar }: { reintentar: () => void }) {
   const dentro = useUi((u) => u.dentro), cargado = useUi((u) => u.cargado), error = useUi((u) => u.error);
   const [yaEntro, setYaEntro] = useState(false);
   if (dentro) return null;
@@ -57,10 +70,10 @@ function Entrada() {
         <h1>Letux 3D</h1>
         <p className="sub">Campo de Belchite, Zaragoza</p>
         <p className="intro">Pasea por las calles de Letux desde el navegador, sin instalar nada.</p>
-        <button className="principal" disabled={!cargado} onClick={() => entrar()} aria-live="polite">
-          {error ? 'No se ha podido cargar' : !cargado ? 'Preparando el pueblo…' : yaEntro ? 'Seguir paseando' : 'Entrar en el pueblo'}
+        <button className="principal" disabled={!cargado && !error} onClick={() => (error ? reintentar() : entrar())} aria-live="polite">
+          {error ? 'Reintentar' : !cargado ? 'Preparando el pueblo…' : yaEntro ? 'Seguir paseando' : 'Entrar en el pueblo'}
         </button>
-        {error && <p className="fallo">Recarga la página. Si sigue igual, prueba con otro navegador actualizado.</p>}
+        {error && <p className="fallo">No se ha podido cargar el pueblo. Comprueba la cobertura y vuelve a intentarlo. Si sigue igual, prueba con otro navegador actualizado.</p>}
         {!error && <>
           <p className="empieza">o empieza en</p>
           <div className="lugares">{LUGARES.slice(1, 5).map((l) => <button key={l.nombre} disabled={!cargado} onClick={() => entrar(l)}>{l.nombre}</button>)}</div>

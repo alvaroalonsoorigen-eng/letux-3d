@@ -7,6 +7,7 @@ export type Puente = { a: P2; b: P2; ancho: number; alza: number; madera: boolea
 export const PUENTES: Puente[] = [
   { a: [-101.5, 16.2], b: [-87.3, 13], ancho: 1.7, alza: 0.38, madera: true },
   { a: [-74.2, 254.8], b: [-82.2, 270.7], ancho: 3.8, alza: 0.55, madera: false },
+  { a: [-351, 418], b: [-360, 408], ancho: 3.6, alza: 0.5, madera: false },
 ];
 const medida = (q: Puente) => { const L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), u: P2 = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L]; return { L, u }; };
 /** Tablero recto entre las dos orillas, con una rampa corta en cada punta. */

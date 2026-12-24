@@ -1,3 +1,4 @@
+import { insiste } from '../baja';
 import { DataArrayTexture, DoubleSide, LinearMipmapLinearFilter, MeshStandardMaterial, RGBAFormat, RepeatWrapping, SRGBColorSpace, Texture, UnsignedByteType, Vector4, type WebGLRenderer } from 'three';
 
 import ORTO from './orto.json';
@@ -78,7 +79,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     if (esq > 0.5) { L = a.w; pie = -999.; }
     vec2 q = vec2(u, v);
     float capa = 0., t = 2.4, f = 0.9, rel = 0.8;
-    if (tipo == 1.) { capa = 2.; t = 2.6; rel = 1.0; }
+    if (tipo == 1.) { capa = 2.; t = 2.6; f = 0.62; rel = 1.0; if (esq < 0.5) q.x += floor(h21(vec2(floor(v / 2.6), 7.)) * 5.) * 0.52; }
     else if (tipo == 2.) { capa = 3.; t = 2.3; f = 1.0; rel = 1.3; }
     else if (tipo == 4.) { capa = 4.; t = 1.9; f = 0.85; rel = 0.9; }
     else if (tipo == 5.) { capa = 5.; t = 2.6; rel = 0.8; }
@@ -341,10 +342,7 @@ const incrustado = (id: string): string | undefined => { const e = document.getE
 const ruta = (n: string) => incrustado('mat-' + n.replace(/\W/g, '-')) || `${import.meta.env.BASE_URL}mat/${n}`;
 
 async function imagen(n: string): Promise<HTMLImageElement> {
-  const i = new Image();
-  i.src = ruta(n);
-  await i.decode();
-  return i;
+  return insiste(async () => { const i = new Image(); i.src = ruta(n); await i.decode(); return i; });
 }
 
 /** Descomprime y apila las fotos en otro hilo, para que la página no se quede parada. */
@@ -352,8 +350,9 @@ function pila(talla: number, letra: string, anis: number, capas = Array.from({ l
   return new Promise((ok, mal) => {
     const w = new Apila();
     w.onerror = (e) => { w.terminate(); mal(new Error(e.message)); };
-    w.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => {
+    w.onmessage = ({ data }: MessageEvent<ArrayBuffer | string>) => {
       w.terminate();
+      if (typeof data === 'string') { mal(new Error(data)); return; }
       const t = new DataArrayTexture(new Uint8Array(data), talla, talla, capas.length);
       t.format = RGBAFormat; t.type = UnsignedByteType;
       t.wrapS = t.wrapT = RepeatWrapping;
