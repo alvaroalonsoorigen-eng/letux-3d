@@ -70,7 +70,8 @@ ISLETAS = [Polygon([(51.5, -57), (54.2, -59.2), (56.3, -58.6), (56.9, -55.5), (5
 SOLARES = [Polygon([(-43.2, -29.8), (-40.3, -35.9), (-38.1, -40.9), (-49, -44.5), (-54, -34)]), Polygon([(11.6, 36.4), (7.5, 37.4), (6.3, 38.1), (8.9, 46.2), (13.5, 45.5)])]
 libre = libre.difference(unary_union(ISLETAS[1:] + SOLARES))
 # Carretera, 213,111: la acera acaba afilándose contra la pared, como en la foto aérea, y enfrente no hay ninguna.
-SIN_ACERA = unary_union([Polygon([(217, 102.8), (213.9, 110.3), (213, 114.5), (216, 114.5)]), Polygon([(217.5, 106.5), (221, 106.5), (221, 113), (217.5, 113)])])
+# En Virgen 11 la acera va por fuera de la verja: entre la verja y la casa es patio.
+SIN_ACERA = unary_union([Polygon([(212.27, 240.84), (215.2, 229.6), (221, 231), (218, 242.5)]), Polygon([(217, 102.8), (213.9, 110.3), (213, 114.5), (216, 114.5)]), Polygon([(217.5, 106.5), (221, 106.5), (221, 113), (217.5, 113)])])
 hecho, capas = Polygon(), {}
 def partes(g): return [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and not q.is_empty]
 def pon(g, e, eje=None):
@@ -84,6 +85,8 @@ def pon(g, e, eje=None):
 calles = [c for c in d['calles'] if c['tipo'] in ('residential', 'service', 'tertiary') and estilo(c) and linea(c).intersects(CAJA) and (c['tipo'] != 'tertiary' or c in CARR)]
 orden = lambda c: (0 if c in CARR else 1 if re.search('Constituci|Ronda|Goya|Travesía', c.get('nombre') or '') else 2 if c.get('nombre') else 3, -c['ancho'])
 k = (T, '#8f8562', None); capas[k] = ISLETAS[0]; hecho = ISLETAS[0]
+# Artal 47: la calzada acaba en el murete, a 5,2 m del eje (lindero del Catastro y foto aérea); detrás, el hormigón claro de la entrada.
+k = (H, '#cbc7be', None); capas[k] = Polygon([(277, -211), (281.9, -219.1), (280, -220.1), (275.1, -211.7)]).intersection(libre); hecho = hecho.union(capas[k])
 for _, m, col, p in [q for q in MANCHAS if q[1] == A]: pon(Polygon(p).buffer(0), (m, col, 0, None))
 for c in sorted(calles, key=orden):  # primero el centro de cada calle; luego, lo que queda hasta la pared
     e = estilo(c); pon(linea(c).buffer(c['ancho'] / 2, cap_style=1 if c['tipo'] != 'service' else 2), e, linea(c))

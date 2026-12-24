@@ -312,7 +312,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const k = cumbrera(ext, nave ? (f.ej ? e.eje : undefined) : f.gi ? undefined : e.eje ?? dirP);
     // Ficha `un`: una sola agua, con la cumbre en el borde de ese lado.
     if (f.un) { k.centro += f.un * k.semi; k.semi *= 2; }
-    const pendienteTejado = f.bd?.az ? 0 : f.pd ?? (nave ? 0.2 : 0.32);
+    const pendienteTejado = f.bd?.az || f.pl ? 0 : f.pd ?? (nave ? 0.2 : 0.32);
     const sube = Math.min(k.semi * pendienteTejado, nave ? 2.5 : 3.2);
     const dist = (x: number, z: number) => x * k.tx + z * k.tz - k.centro;
     // Ficha `cu`: tejado a cuatro aguas, con un faldón en cada testero.
@@ -670,10 +670,14 @@ function celosia(m: Malla, P: Pared, y: number, c: string) {
   });
 }
 
+/** Balcones dibujados: la barandilla sobresale por los lados y las farolas no pueden tocarla. */
+const BALCONES: { x: number; z: number; nx: number; nz: number; y: number; w: number }[] = [];
+
 /** Cada farola va en el paño libre más cercano: nunca encima de una ventana ni de un balcón. */
 function cuelgaFarolas(m: Malla) {
   for (const { P, s, y, pinta } of FAROLAS_PARED) {
     const hs = HUECOS.flatMap((h) => { const vx = h.x - P.x, vz = h.z - P.z; return Math.abs(vx * P.nx + vz * P.nz) < 0.5 && h.nx * P.nx + h.nz * P.nz > 0.9 && h.y0 < y + 1.2 && h.y1 > y - 0.55 ? [{ s: vx * P.ux + vz * P.uz, w: h.w / 2 + (!h.puerta && h.y1 - h.y0 > 1.75 ? 0.75 : 0.32) }] : []; });
+    for (const b of BALCONES) { const vx = b.x - P.x, vz = b.z - P.z; if (Math.abs(vx * P.nx + vz * P.nz) < 0.5 && b.nx * P.nx + b.nz * P.nz > 0.9 && b.y < y + 1.2 && b.y + 1.05 > y - 0.55) hs.push({ s: vx * P.ux + vz * P.uz, w: b.w / 2 + 0.3 }); }
     const holgura = (v: number) => Math.min(9, ...hs.map((h) => Math.abs(h.s - v) - h.w));
     let mejor = s;
     for (let k = 0; k <= 60 && holgura(mejor) < 0; k++) for (const v of [s + k * 0.1, s - k * 0.1]) if (v > 0.25 && v < P.L - 0.25 && holgura(v) > holgura(mejor)) mejor = v;
@@ -1156,6 +1160,7 @@ function salaEstrecha(m: Malla, ins: P2[], ab: { s0: number; s1: number; y: numb
 }
 
 function balcon(m: Malla, P: Pared, s0: number, s1: number, y: number, mm: Malla = m) {
+  const [x, , z] = P.en((s0 + s1) / 2, 0, 0); BALCONES.push({ x, z, nx: P.nx, nz: P.nz, y, w: s1 - s0 + 0.56 });
   balconR(m, mm, P, s0, s1, y, LOSA);
 }
 

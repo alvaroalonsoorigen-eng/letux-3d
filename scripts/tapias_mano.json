@@ -68,6 +68,10 @@
   [
    225.9,
    45.6
+  ],
+  [
+   78.5,
+   223.4
   ]
  ],
  "pon": [
@@ -764,6 +768,20 @@
    ],
    "porton_w": 3.8,
    "porton_h": 3
+  },
+  {
+   "n": "Huerto junto a la Ronda: la tapia sigue por el lado oeste hasta donde se ve su sombra en la foto aérea; trazado por el lindero del Catastro. Acabado sin foto",
+   "p": [
+    92.05,
+    255.4,
+    78.45,
+    223.25,
+    82.95,
+    218.85,
+    107.7,
+    232.15
+   ],
+   "porton": "no"
   }
  ]
 }
