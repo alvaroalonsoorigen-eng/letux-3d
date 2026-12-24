@@ -1,3 +1,4 @@
+import { COTA_FIRME, firmeEn } from './calles';
 import { FAROLAS } from './mobiliario';
 import { azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
@@ -9,7 +10,6 @@ import { alero, type Segmento } from './edificios';
 import { esMonumento } from './monumentos';
 
 const CALLES_CASCO = new Set(['residential', 'living_street', 'pedestrian', 'service', 'tertiary', 'unclassified', 'primary']);
-const ENLOSADAS = /Iglesia|Plaza/;
 const FORJA = '#1f1d1b';
 const ARRIBA: V3 = [0, 1, 0];
 
@@ -42,26 +42,6 @@ function distSeg(x: number, z: number, ax: number, az: number, bx: number, bz: n
 
 /** Tramos de acera con bordillo ya colocados; los lee scripts/revisar.mjs. */
 export const ACERAS_PUESTAS: { x: number; z: number; nx: number; nz: number; ancho: number; y: number; alza: number; calle: string }[] = [];
-type Acera = { ancho: number; alto: number; color: string; mat: number; firme: number };
-/** Tipo de acera de cada calle, comprobado en Street View. Sin entrada: sin acera. */
-export function aceraDe(c: Calle | null, z = -999): Acera | null {
-  const n = c?.nombre ?? '';
-  if (c?.firme === 'tierra') return null;
-  // El arranque de Gregorio Artal es estrecho: franja de ladrillo de menos de un metro a cada lado.
-  if (/Gregorio Artal/.test(n) && z > -62) return { ancho: 0.85, alto: 0.09, color: '#a88478', mat: MAT.adoquin, firme: 0.15 };
-  // Avenida de Aragón, tramo del casco: ladrillo rojizo con bordillo bajo.
-  if (/Avenida de Aragón/.test(n) && z < 128) return { ancho: 0.95, alto: 0.08, color: '#a88478', mat: MAT.adoquin, firme: 0.13 };
-  const ras = (firme: number): Acera => ({ ancho: 0.95, alto: 0.012, color: '#b39a8c', mat: MAT.adoquin, firme });
-  if (/Mínguez|La Muela|Frontón|Carretería|Eras/.test(n)) return ras(0.13);
-  // Calle Huerta: franja de hormigón liso a ras, más clara que las losas del centro, sin ladrillo ni bordillo.
-  if (/Huerta/.test(n)) return { ancho: 0.95, alto: 0.012, color: '#b3a692', mat: MAT.hormigon, firme: 0.13 };
-  if (/Fueros de Arag/.test(n)) return { ancho: 0.95, alto: 0.07, color: '#a88478', mat: MAT.adoquin, firme: 0.13 };
-  if (/Constituci/.test(n)) return { ancho: 0.7, alto: 0.09, color: '#b08d80', mat: MAT.adoquin, firme: 0.16 };
-  if (/Gregorio Artal|Calle Carretera/.test(n)) return { ancho: 1.9, alto: 0.12, color: '#bdb4a4', mat: MAT.hormigon, firme: 0.15 };
-  if (/Avenida de la Virgen/.test(n)) return { ancho: 1.3, alto: 0.12, color: '#b7b0a4', mat: MAT.hormigon, firme: 0.19 };
-  if (/Avenida de Aragón/.test(n)) return { ancho: 0.6, alto: 0.1, color: '#b3aca0', mat: MAT.hormigon, firme: 0.13 };
-  return null;
-}
 
 /** Farolas de pared ya situadas. Las cuelga edificios.ts, que sabe dónde quedan las ventanas y los balcones. */
 export const FAROLAS_PARED: { P: Pared; s: number; y: number; pinta: (m: Malla, s: number) => void }[] = [];
@@ -88,13 +68,6 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   };
   const plazas = d.zonas.filter((z) => z.tipo === 'plaza');
   const enPlaza = (x: number, z: number) => plazas.some((q) => dentro(x, z, q.p));
-
-  const vallas = new Rejilla<[number, number, number, number]>();
-  for (const t of d.tapias ?? []) for (let k = 0; k + 3 < t.length; k += 2) vallas.meter(t[k], t[k + 1], t[k + 2], t[k + 3], [t[k], t[k + 1], t[k + 2], t[k + 3]]);
-  /** Metros libres delante de una fachada, hasta la casa o la tapia de enfrente. */
-  const frente = (P: Pared, s: number) => { for (let t = 0.6; t < 14; t += 0.2) { const [x, , z] = P.en(s, 0, t); if (enCasa(x, z) || [...vallas.cerca(x, z, 0.4)].some((q) => distSeg(x, z, ...q) < 0.3)) return t; } return 14; };
-  /** ¿Mira esta fachada a su calle? Las traseras y medianeras no llevan acera. */
-  const mira = (P: Pared, s: number, c: Calle | null) => { if (!c) return false; const [x, , z] = P.en(s, 0, 0); let D = Infinity, dx = 0, dz = 0; for (let i = 0; i + 3 < c.p.length; i += 3) { const ex = c.p[i + 3] - c.p[i], ez = c.p[i + 5] - c.p[i + 2], t = Math.max(0, Math.min(1, ((x - c.p[i]) * ex + (z - c.p[i + 2]) * ez) / (ex * ex + ez * ez || 1))), qx = c.p[i] + ex * t - x, qz = c.p[i + 2] + ez * t - z, l = Math.hypot(qx, qz); if (l < D) { D = l; dx = qx; dz = qz; } } return D < 0.6 || (dx * P.nx + dz * P.nz) / D > 0.45; };
 
   const muros: Muro[] = [];
   const porMuro = new Rejilla<Muro>();
@@ -131,59 +104,13 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     return mejor;
   };
 
-  // Aceras: solo donde existen en la calle real (Street View, enero de 2025). En las calles estrechas no hay bordillo,
-  // sino una franja de ladrillo a ras del hormigón; en muchas otras el firme llega liso hasta la pared.
-  const puntas = new Map<string, { q: [number, number]; t: V3; c: Calle | null; y: number; color: string; mat: number; n: [number, number] }[]>();
-  for (const w of muros) {
-    if (w.plaza && (!w.calle || ENLOSADAS.test(w.calle.nombre ?? ''))) continue;
-    const ac = aceraDe(w.calle, w.p.z);
-    if (!ac) continue;
-    // Sin parches de ladrillo sueltos en paños de menos de 1,6 m.
-    if (ac.alto < 0.03 && w.p.L < 1.6) continue;
-    const P = w.p, n = Math.max(1, Math.round(P.L / 2.4)), { alto, color } = ac;
-    // La acera nunca se come la calzada: se mide hasta la casa de enfrente y se deja paso para los coches.
-    let ancho = ac.ancho;
-    if (alto > 0.03) {
-      let g = 14; for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) g = Math.min(g, frente(P, P.L * f));
-      // Con menos de 3,7 m entre paredes no cabe acera levantada y paso para un coche: el firme llega a la pared.
-      if (g < 3.7 || !mira(P, P.L / 2, w.calle)) continue;
-      // Las dos aceras juntas dejan siempre 3 m libres y nunca pasan de la mitad del hueco entre fachadas.
-      ancho = Math.min(ancho, (g - 3.1) / 2 - 0.13, g / 4 - 0.1);
-      if (ancho < 0.3) continue;
-    }
-    m.mat = ac.mat; m.giro = Math.atan2(P.uz, P.ux);
-    // Junto a la carretera la acera llega hasta el asfalto: sin franja de tierra suelta entre bordillo y calzada.
-    const anchoEn = (s: number) => {
-      const c = w.calle; if (!c || ac.mat !== MAT.hormigon || alto < 0.03) return ancho;
-      const [x, , z] = P.en(s, 0, 0); let q = Infinity; for (let i = 0; i + 3 < c.p.length; i += 3) q = Math.min(q, distSeg(x, z, c.p[i], c.p[i + 2], c.p[i + 3], c.p[i + 5]));
-      q -= c.ancho / 2 + 0.1; return q > ancho && q < 3 ? q : ancho;
-    };
-    for (let k = 0; k < n; k++) {
-      const s0 = (k * P.L) / n, s1 = ((k + 1) * P.L) / n, a0 = anchoEn(s0), a1 = anchoEn(s1);
-      const y = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return suelo(x, z) + ac.firme + alto; };
-      const a = P.en(s0, y(s0, 0), 0), b = P.en(s1, y(s1, 0), 0), c = P.en(s1, y(s1, a1), a1), e = P.en(s0, y(s0, a0), a0);
-      m.quad(a, b, c, e, matiz(color, azar(P.x * 7 + P.z + k), 0.05), ARRIBA);
-      if (alto > 0.03) m.con(MAT.hormigon, () => {
-        const q0 = P.en(s0, y(s0, a0) + 0.005, a0), q1 = P.en(s1, y(s1, a1) + 0.005, a1), r0 = P.en(s0, y(s0, a0) + 0.005, a0 + 0.13), r1 = P.en(s1, y(s1, a1) + 0.005, a1 + 0.13);
-        m.quad(q0, q1, r1, r0, '#b9b3a7', ARRIBA);
-        m.quad(r0, r1, [r1[0], r1[1] - alto - ac.firme - 0.12, r1[2]], [r0[0], r0[1] - alto - ac.firme - 0.12, r0[2]], '#a49d90', [P.nx, 0, P.nz]);
-      });
-    }
-    if (alto > 0.03) for (let k = 0; k < n; k++) { const s = ((k + 0.5) * P.L) / n, w0 = anchoEn(s), [x, , z] = P.en(s, 0, 0), [bx, , bz] = P.en(s, 0, w0); ACERAS_PUESTAS.push({ x, z, nx: P.nx, nz: P.nz, ancho: w0, y: suelo(bx, bz) + ac.firme + alto, alza: ac.firme + alto, calle: w.calle?.nombre ?? '' }); }
-    if (alto > 0.03) for (const s of [0, P.L]) { const [x, , z] = P.en(s, 0, 0), [tx, , tz] = P.en(s, 0, anchoEn(s) + 0.13), k = Math.round(x * 4) + ',' + Math.round(z * 4);
-      (puntas.get(k) ?? puntas.set(k, []).get(k)!).push({ q: [x, z], t: [tx, suelo(tx, tz) + ac.firme + alto, tz], c: w.calle, y: suelo(x, z) + ac.firme + alto, color, mat: ac.mat, n: [P.nx, P.nz] }); }
-    // Testeros: la acera es un cuerpo macizo también en los extremos.
-    if (alto > 0.03) m.con(MAT.hormigon, () => { for (const [s, g] of [[0, -1], [P.L, 1]]) { const q = (dd: number, h: number): V3 => { const [x, , z] = P.en(s, 0, dd); return [x, suelo(x, z) + (h ? ac.firme + alto : -0.1), z]; }; m.quad(q(0, 0), q(anchoEn(s) + 0.13, 0), q(anchoEn(s) + 0.13, 1), q(0, 1), '#a49d90', [P.ux * g, 0, P.uz * g]); } });
-    m.mat = MAT.liso;
-  }
-
-  // En las esquinas y quiebros de fachada, las dos aceras se unen: sin cuña vacía entre ellas.
-  for (const [A, B] of [...puntas.values()].filter((q) => q.length === 2)) {
-    if (A.c !== B.c || A.n[0] * B.n[0] + A.n[1] * B.n[1] < 0.1) continue;
-    const nx = A.n[0] + B.n[0], nz = A.n[1] + B.n[1], l = Math.hypot(nx, nz), bajo = (v: V3): V3 => [v[0], suelo(v[0], v[2]) - 0.1, v[2]];
-    m.con(A.mat, () => m.tri([A.q[0], A.y, A.q[1]], A.t, B.t, A.color, ARRIBA));
-    m.con(MAT.hormigon, () => m.quad(bajo(A.t), bajo(B.t), B.t, A.t, '#a49d90', [nx / l, 0, nz / l]));
-  }
+  // Las aceras y las franjas de ladrillo son piezas corridas de scripts/firmes.json (calles.ts). Aquí se anota lo que hay al pie de cada fachada,
+  // para que las puertas se apoyen en su acera y scripts/revisar.mjs las compruebe.
+  for (const w of muros) { const P = w.p, n = Math.max(1, Math.round(P.L / 1.2)); for (let k = 0; k < n; k++) {
+    const s = ((k + 0.5) * P.L) / n, [ox, , oz] = P.en(s, 0, 0.22), f = firmeEn(ox, oz); if (!f?.alto) continue;
+    let a = 0.22; while (a < 3) { const [x, , z] = P.en(s, 0, a + 0.05); if (!firmeEn(x, z)?.alto) break; a += 0.05; }
+    const [x, , z] = P.en(s, 0, 0), [bx, , bz] = P.en(s, 0, a), alza = COTA_FIRME + Math.min(f.alto, 0.12); ACERAS_PUESTAS.push({ x, z, nx: P.nx, nz: P.nz, ancho: a, y: suelo(bx, bz) + alza, alza, calle: w.calle?.nombre ?? '' });
+  } }
 
   // Rincón del Casino Agrícola: el ladrillo llega de pared a pared, no solo en la franja de la fachada.
   m.giro = 0.7;

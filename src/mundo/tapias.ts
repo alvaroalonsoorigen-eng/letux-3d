@@ -83,16 +83,26 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     porton = Math.max(mw + 0.15, Math.min(total - mw - 0.15, porton)) - mw;
   } else if (!tt.porton && !tt.tipo && total > 7 && azar(id + 'p') < 0.5) porton = 1.5 + azar(id + 'pp') * (total - 4.5);
 
+  // Tramos de 2,5 m como mucho, para que el muro siga el suelo; el hueco del portón no se parte.
+  { const w = tt.porton_w ?? (tt.porton ? 2.3 : 2.6), o: [number, number][] = [pts[0]]; let s = 0;
+    for (let k = 0; k + 1 < pts.length; k++) { const L = largos[k], n = Math.max(1, Math.ceil(L / 2.5)); for (let i = 1; i < n; i++) { const t = (L * i) / n; if (porton < 0 || s + t < porton - 0.15 || s + t > porton + w + 0.15) o.push([pts[k][0] + ((pts[k + 1][0] - pts[k][0]) * t) / L, pts[k][1] + ((pts[k + 1][1] - pts[k][1]) * t) / L]); } if (L > 0.02) o.push(pts[k + 1]); s += L; }
+    if (o.length < 2) return; pts = o; largos.splice(0, largos.length, ...pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]))); }
+  // Inglete en cada quiebro y coronación suavizada: cuerpo y albardilla corridos, sin escalones ni piezas sueltas.
+  const nor = largos.map((L, k): [number, number] => [(pts[k + 1][1] - pts[k][1]) / L, -(pts[k + 1][0] - pts[k][0]) / L]);
+  const ing = pts.map((_, k): [number, number] => { const a = nor[Math.max(0, k - 1)], b = nor[Math.min(nor.length - 1, k)], x = a[0] + b[0], z = a[1] + b[1], l = Math.hypot(x, z); if (l < 0.6) return b; const c = Math.max(0.62, (x * b[0] + z * b[1]) / l); return [x / l / c, z / l / c]; });
+  let cima = pts.map((p) => suelo(...p) + alto); for (let v = 0; v < 2; v++) cima = cima.map((y, k) => (k && k + 1 < cima.length ? (cima[k - 1] + 2 * y + cima[k + 1]) / 4 : y));
+  if (tipo === 'cancela') { cancela(m, suelo, pts[0], pts[pts.length - 1], alto, tt.color ?? '#d9ae45', tt.marco ?? 1, tt.murete === 0, tt.reja_color); segs.push([...pts[0], ...pts[pts.length - 1]]); return; }
+
+  if (tipo === 'balaustrada') { for (let k = 0; k + 1 < pts.length; k++) segs.push([...pts[k], ...pts[k + 1]]); balaustrada(m, suelo, pts[0], pts[pts.length - 1], tt.color ?? '#dccdb0'); return; }
   let acum = 0;
   for (let k = 0; k + 1 < pts.length; k++) {
     const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L = largos[k];
     if (L < 1e-3) continue;
     const ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, h = grueso / 2;
-    const e0 = k === 0 ? 0 : h, e1 = k === pts.length - 2 ? 0 : h;
-    const p0: [number, number] = [ax - ux * e0, az - uz * e0], p1: [number, number] = [bx + ux * e1, bz + uz * e1];
+    const p0: [number, number] = [ax, az], p1: [number, number] = [bx, bz], N0 = ing[k], N1 = ing[k + 1];
     const g0 = suelo(...p0), g1 = suelo(...p1);
-    const ya = g0 + alto, yb = g1 + alto;
-    const P = (p: [number, number], s: number, y: number): V3 => [p[0] + nx * s, y, p[1] + nz * s];
+    const ya = cima[k], yb = cima[k + 1];
+    const P = (p: [number, number], s: number, y: number): V3 => { const n = p === p0 ? N0 : p === p1 ? N1 : [nx, nz]; return [p[0] + n[0] * s, y, p[1] + n[1] * s]; };
     if (alto > 0.05) {
       m.marco = marco ? { ox: ax - ux * acum, oz: az - uz * acum, ux, uz, tipo: marco, L } : null; // el aparejo sigue de un tramo a otro
       for (const s of [h, -h]) m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);
@@ -104,19 +114,24 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       if (remate === 'teja') {
         const v = h + 0.1, c = 0.22;
         m.con(MAT.teja, () => { for (const s of [1, -1]) m.quad(P(p0, s * v, ya - 0.06), P(p1, s * v, yb - 0.06), P(p1, 0, yb + c), P(p0, 0, ya + c), cRem, [nx * s, 1, nz * s]); });
-        for (const [q, y, e] of [[p0, ya, -1], [p1, yb, 1]] as const) m.tri(P(q, v, y - 0.06), P(q, -v, y - 0.06), P(q, 0, y + c), cRem, [ux * e, 0, uz * e]);
+        for (const [q, y, e] of [[p0, ya, -1], [p1, yb, 1]] as const) if (e < 0 ? k === 0 : k === pts.length - 2) m.tri(P(q, v, y - 0.06), P(q, -v, y - 0.06), P(q, 0, y + c), cRem, [ux * e, 0, uz * e]);
       } else if (remate === 'losa') {
         const v = h + 0.05;
         m.quad(P(p0, v, ya + 0.08), P(p0, -v, ya + 0.08), P(p1, -v, yb + 0.08), P(p1, v, yb + 0.08), cRem, [0, 1, 0]);
+        for (const [q, y, e] of [[p0, ya, -1], [p1, yb, 1]] as const) if (e < 0 ? k === 0 : k === pts.length - 2) m.quad(P(q, v, y - 0.02), P(q, -v, y - 0.02), P(q, -v, y + 0.08), P(q, v, y + 0.08), cRem, [ux * e, 0, uz * e]);
         for (const s of [v, -v]) m.quad(P(p0, s, ya - 0.02), P(p1, s, yb - 0.02), P(p1, s, yb + 0.08), P(p0, s, ya + 0.08), cRem, [nx * Math.sign(s), 0, nz * Math.sign(s)]);
       } else if (remate === 'piedras') {
-        const nP = Math.max(1, Math.round(L / 0.45));
+        // Hilada de lajas asentadas: cada una con su tono y casi a ras de la vecina, con las juntas cerradas.
+        const nP = Math.max(1, Math.round(L / 0.55)), tono = new Color(), v = h + 0.03, c = 0.09;
         for (let i = 0; i < nP; i++) {
-          const f0 = i / nP, f1 = (i + 1) / nP, r = azar(id + k + 'r' + i), hh = 0.11 + r * 0.05;
-          const q0: [number, number] = [p0[0] + (p1[0] - p0[0]) * f0, p0[1] + (p1[1] - p0[1]) * f0], q1: [number, number] = [p0[0] + (p1[0] - p0[0]) * f1, p0[1] + (p1[1] - p0[1]) * f1];
-          const y0 = ya + (yb - ya) * f0, y1 = ya + (yb - ya) * f1;
-          for (const s of [h, -h]) m.quad(P(q0, s * 0.9, y0), P(q1, s * 0.9, y1), P(q1, s * 0.7, y1 + hh), P(q0, s * 0.7, y0 + hh), cRem, [nx * Math.sign(s), 0.6, nz * Math.sign(s)]);
-          m.quad(P(q0, h * 0.7, y0 + hh), P(q0, -h * 0.7, y0 + hh), P(q1, -h * 0.7, y1 + hh), P(q1, h * 0.7, y1 + hh), cRem, [0, 1, 0]);
+          const f0 = i / nP, f1 = (i + 1) / nP, hh = c + azar(id + k + 'r' + i) * 0.02, en = (f: number, s: number, dy: number): V3 => { const A = P(p0, s, ya + dy), B = P(p1, s, yb + dy); return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; };
+          tono.copy(cRem).offsetHSL(0, 0, (azar(id + k + 'q' + i) - 0.5) * 0.06);
+          m.con(MAT.piedra, () => {
+            m.quad(en(f0, v, hh), en(f0, -v, hh), en(f1, -v, hh), en(f1, v, hh), tono, [0, 1, 0]);
+            for (const s of [v, -v]) m.quad(en(f0, s, -0.02), en(f1, s, -0.02), en(f1, s, hh), en(f0, s, hh), tono, [nx * Math.sign(s), 0, nz * Math.sign(s)]);
+            for (const [f, e] of [[f0, -1], [f1, 1]]) m.quad(en(f, v, c - 0.01), en(f, -v, c - 0.01), en(f, -v, hh), en(f, v, hh), tono, [ux * e, 0, uz * e]);
+            for (const [f, e, si] of [[f0, -1, i === 0 && k === 0], [f1, 1, i === nP - 1 && k === pts.length - 2]] as [number, number, boolean][]) if (si) m.quad(en(f, v, -0.02), en(f, -v, -0.02), en(f, -v, hh), en(f, v, hh), tono, [ux * e, 0, uz * e]);
+          });
         }
       }
     }
@@ -150,6 +165,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         }
       }
     }
+    if (tt.seto) { const b = tt.seto === 2 ? -0.22 : 0.35; seto(m, [ax, az], [bx, bz], ya + b, yb + b, tt.seto === 2 ? 0.92 : 0.75, id + k); }
     if (porton >= acum && porton < acum + L - Math.min(1.4, tt.porton_w ?? 1.4) && alto > 1.5) {
       const s0 = Math.max(0.1, porton - acum), w = Math.min(tt.porton_w ?? (tt.porton ? 2.3 : 2.6), L - s0 - 0.1);
       if (w > (tt.porton_w ? 0.6 : 1.6)) {
@@ -199,6 +215,44 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     acum += L;
     for (const s of [h, -h]) segs.push([ax + nx * s, az + nz * s, bx + nx * s, bz + nz * s]);
   }
+}
+
+/** Cancela de dos hojas de forja, ciega abajo, entre dos pilares de obra. */
+function cancela(m: Malla, suelo: (x: number, z: number) => number, a: [number, number], b: [number, number], alto: number, color: string, marco: number, fina = false, hierro = '#1b1c1e') {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, una = L < 2.2, w = fina ? 0.08 : una ? 0.28 : 0.42, ciego = una ? 0.04 : fina ? 0.2 : 0.4, at = (s: number): [number, number] => [a[0] + ux * s, a[1] + uz * s], g = (s: number) => suelo(...at(s));
+  for (const s of [w / 2, L - w / 2]) { const [x, z] = at(s), y = g(s); m.marco = { ox: x, oz: z, ux, uz, tipo: marco, L: w }; prisma(m, x, z, ux, uz, w, w, y - 0.5, y + alto, color); m.marco = null; if (!fina) m.con(MAT.hormigon, () => prisma(m, x, z, ux, uz, w + 0.08, w + 0.08, y + alto, y + alto + 0.06, '#cfc7b4')); }
+  m.con(MAT.metal, () => {
+    const y0 = Math.max(g(w), g(L - w)) + 0.16, H = alto - 0.15, C = fina ? color : hierro, tramo = (s0: number, s1: number, h0: number, h1: number, e: number) => { const [x, z] = at((s0 + s1) / 2); prisma(m, x, z, ux, uz, s1 - s0, e, y0 + h0, y0 + h1, C); };
+    for (const [s0, s1] of una ? [[w + 0.02, L - w - 0.02]] : [[w + 0.02, L / 2 - 0.01], [L / 2 + 0.01, L - w - 0.02]]) {
+      tramo(s0, s1, 0, H * ciego, 0.03); for (const h of [H * ciego, H * 0.86]) tramo(s0, s1, h, h + 0.04, 0.045); for (const s of [s0, s1 - 0.05]) tramo(s, s + 0.05, 0, H, 0.05);
+      const n = Math.round((s1 - s0) / 0.13); for (let i = 1; i < n; i++) { const s = s0 + ((s1 - s0) * i) / n; tramo(s - 0.009, s + 0.009, H * ciego, H + 0.06, 0.018); }
+    }
+  });
+}
+/** Pieza torneada: perfil [altura, radio] de abajo arriba. */
+function torno(m: Malla, x: number, z: number, y: number, perfil: [number, number][], c: string, n = 8) {
+  for (let i = 0; i + 1 < perfil.length; i++) for (let k = 0; k < n; k++) {
+    const [h0, r0] = perfil[i], [h1, r1] = perfil[i + 1], a0 = (k / n) * Math.PI * 2, a1 = ((k + 1) / n) * Math.PI * 2, P = (r: number, a: number, h: number): V3 => [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], q = (a0 + a1) / 2;
+    m.quad(P(r0, a0, h0), P(r0, a1, h0), P(r1, a1, h1), P(r1, a0, h1), c, [Math.cos(q), (r0 - r1) / (h1 - h0 || 1), Math.sin(q)]);
+  }
+}
+/** Balaustrada de piedra artificial: zócalo de bloque, balaustres torneados, pasamanos y pilares con bola. */
+function balaustrada(m: Malla, suelo: (x: number, z: number) => number, a: [number, number], b: [number, number], color: string) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, at = (s: number): [number, number] => [a[0] + ux * s, a[1] + uz * s], ALTOS = [0.14, L / 2, L - 0.14].map((s) => suelo(...at(s))), y = Math.max(...ALTOS), pie = Math.min(...ALTOS) - 0.4;
+  const tramo = (s: number, l: number, e: number, y0: number, y1: number) => { const [x, z] = at(s); prisma(m, x, z, ux, uz, l, e, y0, y1, color); };
+  m.marco = { ox: a[0], oz: a[1], ux, uz, tipo: 1, L }; tramo(L / 2, L, 0.2, pie, y + 0.45); for (const s of [0.14, L - 0.14]) tramo(s, 0.3, 0.3, pie, y + 1.25); m.marco = null;
+  m.con(MAT.piedra, () => {
+    tramo(L / 2, L - 0.5, 0.24, y + 0.95, y + 1.05);
+    const n = Math.round((L - 0.6) / 0.24); for (let i = 0; i < n; i++) { const [x, z] = at(0.3 + ((L - 0.6) * (i + 0.5)) / n); torno(m, x, z, y + 0.45, [[0, 0.06], [0.06, 0.06], [0.1, 0.035], [0.2, 0.075], [0.36, 0.035], [0.44, 0.06], [0.5, 0.06]], color); }
+    for (const s of [0.14, L - 0.14]) { tramo(s, 0.38, 0.38, y + 1.25, y + 1.31); const [x, z] = at(s); torno(m, x, z, y + 1.31, [[0, 0.05], [0.04, 0.1], [0.13, 0.14], [0.22, 0.1], [0.27, 0]], color); }
+  });
+}
+/** Seto que asoma por encima de un murete con verja: cara ondulada y hojas sueltas. */
+function seto(m: Malla, a: [number, number], b: [number, number], ya: number, yb: number, h: number, id: string) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = uz, nz = -ux, n = Math.max(2, Math.round(L / 0.3));
+  const R = (x: number, z: number, q: number) => 0.24 + 0.1 * azar(Math.round(x * 5) * 3.3 + Math.round(z * 5) * 7.1 + q), v = (i: number, j: number, lado: number): V3 => { const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, r = R(x, z, j + lado * 9) * [0.75, 1.1, 0.8, 0.1][j]; return [x + nx * r * lado, ya + (yb - ya) * t + h * [0, 0.45, 0.9, 1.05][j] + (j ? (R(x, z, 40 + j) - 0.29) * 0.3 : 0), z + nz * r * lado]; };
+  m.con(MAT.hierba, () => { for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) for (const l of [-1, 1]) m.quad(v(i, j, l), v(i + 1, j, l), v(i + 1, j + 1, l), v(i, j + 1, l), matiz('#3e4c2a', azar(id + i + ',' + j + l), 0.05), [nx * l, j === 2 ? 1.4 : 0.2, nz * l]); });
+  m.con(MAT.hoja, () => { for (let i = 0; i < L * 90; i++) { const q = azar(id + 'a' + i), w = azar(id + 'b' + i), l = azar(id + 'c' + i) < 0.5 ? -1 : 1, e = 0.05 + azar(id + 'd' + i) * 0.04, x = a[0] + (b[0] - a[0]) * q + nx * l * 0.3, z = a[1] + (b[1] - a[1]) * q + nz * l * 0.3, y = ya + (yb - ya) * q + w * h, t = azar(id + 'e' + i) * 2 - 1; m.tri([x - ux * e, y - e * t, z - uz * e], [x + ux * e, y + e * t, z + uz * e], [x + nx * l * 0.03, y + e * 1.3, z + nz * l * 0.03], matiz('#4a5a30', azar(id + 'f' + i), 0.12), [nx * l, 0.4, nz * l]); } });
 }
 
 const URBANAS = new Set(['residential', 'living_street', 'unclassified', 'tertiary', 'pedestrian', 'service']);

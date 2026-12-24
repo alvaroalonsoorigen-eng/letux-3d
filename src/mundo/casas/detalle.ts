@@ -346,7 +346,8 @@ function fueros6(k: Kit) {
 function fueros7(k: Kit) {
   const h = k.puerta(0.78, 1.72, 2.2, 1, '#5a3c30', '#6b4d3c'); k.caja(0.7, 1.8, 2.2, 2.32, 0, 0.03, '#5b4030', MAT.madera); placa(k.m, k.P, [{ ...h, y1: h.y1 + 0.1 }], 7, k.g);
   k.ventana(1.68, 2.5, 3.15, 4.2, { persiana: '#80858a', carp: '#80858a', prof: 0.14, alfeizar: '#a99f8c' }); k.caja(1.6, 2.58, 4.2, 4.3, 0, 0.03, '#5b4030', MAT.madera);
-  k.cable([[2.75, 1.5], [2.75, 2.5], [2.95, 2.62], [2.95, 3.2], [3.5, 3.25]], 0.03, 0.014);
+  // Tubo de la foto del Catastro: entra por la derecha, baja y muere en el dintel de la puerta.
+  k.cable([[3.5, 2.66], [2.63, 2.7], [2.6, 2.24], [1.8, 2.22]], 0.03, 0.02);
 }
 
 /** Fueros de Aragón 7, costado de la plazoleta: tres huecos bajos con reja y dos altos de lamas. */
@@ -357,9 +358,65 @@ function fueros7lado(k: Kit) {
   k.caja(13.5, 13.98, 3.38, 3.78, 0, 0.02, '#e4e1d8', MAT.baldosa);
 }
 
+/** Frontón 24, costado: escalera de piedra con barandilla negra que sube a la puerta del piso alto (foto del Catastro; medidas estimadas). */
+function fronton24(k: Kit) {
+  const { m, P } = k, l = 0.08, r = 1.06, n = 14, alto = 2.85, paso = 0.215, rell = 0.75, b = k.s(l), PIEDRA = '#8b8a85';
+  k.puerta(l + 0.1, r - 0.06, alto + 1.95, 1, '#2b2623', undefined, '#efece4', alto + 0.02);
+  m.con(MAT.teja, () => { const e = (x: number, y: number, d: number) => P.en(k.s(x), k.g + y, d); m.quad(e(-0.1, alto + 2.2, 0.62), e(1.3, alto + 2.2, 0.62), e(1.3, alto + 2.45, 0.02), e(-0.1, alto + 2.45, 0.02), '#a5673f', [P.nx * 0.4, 1, P.nz * 0.4]); });
+  k.caja(-0.1, 1.3, alto + 2.12, alto + 2.2, 0, 0.62, '#d9d5cb');
+  const y = (i: number) => alto * (1 - i / n), d = (i: number) => rell + (i - 1) * paso;
+  for (let i = 0; i < n; i++) {
+    const d0 = i ? d(i) : 0, d1 = d(i + 1);
+    k.caja(l + 0.04, r, -0.7, y(i) - 0.045, d0, d1, PIEDRA, MAT.piedra); k.caja(l, r, y(i) - 0.045, y(i), d0, d1 + 0.02, '#aba598', MAT.hormigon);
+    k.caja(l - 0.012, l + 0.05, y(i) - 0.2, y(i) - 0.045, d0, d1, '#e9e6de');
+  }
+  // Cara de la calle, de losas irregulares como el zócalo de la casa.
+  { const o = P.en(b + 0.004, 0, 0), e = (q: number, v: number) => P.en(b + 0.004, k.g + v, q);
+    k.mm.marco = { ox: o[0], oz: o[2], ux: P.nx, uz: P.nz, tipo: 6, L: 4, g: k.g };
+    for (let i = 0; i < n; i++) { const d0 = i ? d(i) : 0, d1 = d(i + 1); k.mm.quad(e(d0, -0.6), e(d1, -0.6), e(d1, y(i) - 0.2), e(d0, y(i) - 0.2), '#8f8f8b', [P.ux, 0, P.uz]); }
+    k.mm.marco = null; }
+  // Pasamanos doble y pies, por el lado de la calle.
+  m.con(MAT.metal, () => {
+    const fin = d(n), pie = (q: number) => (q < rell ? alto : Math.max(0, alto * (1 - ((q - rell) / paso + 1) / n)));
+    const s1 = b - 0.05, s0 = s1 - 0.035;
+    for (const h of [0.5, 0.92]) for (const [q0, q1] of [[0.05, rell], [rell, fin]]) {
+      const p0 = k.g + (q0 < rell ? alto : pie(rell)) + h, p1 = k.g + (q1 <= rell ? alto : pie(fin)) + h, e = (sv: number, yv: number, q: number) => P.en(sv, yv, q);
+      for (const [sv, u] of [[s0, -1], [s1, 1]]) m.quad(e(sv, p0, q0), e(sv, p1, q1), e(sv, p1 + 0.035, q1), e(sv, p0 + 0.035, q0), HIERRO, [P.ux * u, 0, P.uz * u]);
+      m.quad(e(s0, p0 + 0.035, q0), e(s1, p0 + 0.035, q0), e(s1, p1 + 0.035, q1), e(s0, p1 + 0.035, q1), HIERRO, [0, 1, 0]);
+    }
+    for (const q of [0.08, rell, rell + 0.95, rell + 1.9, fin - 0.05]) P.caja(m, s0, s1, k.g + pie(q) - 0.05, k.g + pie(q) + 0.94, q - 0.018, q + 0.018, HIERRO);
+  });
+}
+
+/** Frontón 2, hoy solar: medianera de yeso viejo con la puerta cegada con bloque y un ventanuco (Street View, enero de 2025; medidas estimadas). */
+function solarFronton(k: Kit) {
+  k.aparejo(1.75, 2.65, -0.1, 2.0, 5, '#a3a19b', 0.012); k.caja(1.65, 2.75, 2.0, 2.14, 0, 0.03, '#8b7a62', MAT.madera);
+  k.ventana(3.65, 4.1, 2.35, 2.85, { carp: '#5a4636', prof: 0.24 });
+}
+
+/** Frontón 4, medianera que da al solar: restos de yeso, manchas azules y dos franjas de azulejo azul (Street View; sitio y tamaño estimados). */
+function medianeraFronton(k: Kit) {
+  const az = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  // Mancha de borde comido: muchos puntos y radio irregular.
+  const resto = (x: number, y: number, rx: number, ry: number, sem: number, d: number, c: string) => k.mancha(Array.from({ length: 46 }, (_, i): P2 => {
+    const t = (i * Math.PI * 2) / 46, r = 0.8 + 0.13 * Math.sin(t * 3 + sem) + 0.1 * Math.sin(t * 7 + sem * 2.3) + 0.12 * (az(i + sem * 50) - 0.5);
+    return [x + Math.cos(t) * rx * r, y + Math.sin(t) * ry * r];
+  }), d, c, MAT.enfoscado);
+  resto(2.4, 2.0, 1.9, 1.1, 1, 0.005, '#e3d6b4'); resto(6.4, 3.7, 2.1, 1.2, 2, 0.005, '#e0d2b0'); resto(8.6, 1.5, 1.1, 0.8, 5, 0.005, '#dccca6');
+  resto(2.0, 2.5, 0.8, 0.45, 3, 0.008, '#b9c6bd'); resto(6.9, 4.1, 0.75, 0.4, 4, 0.008, '#b3c4c0'); resto(5.6, 3.2, 0.5, 0.3, 6, 0.008, '#bccac3');
+  // Azulejos de 15 cm, con alguna pieza caída.
+  k.m.con(MAT.plastico, () => { for (const [x, y, n] of [[1.4, 1.35, 13], [5.4, 3.05, 14]]) for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) {
+    const q = az(i * 7 + j * 31 + n); if (q < 0.12) continue;
+    k.P.plano(k.m, k.s(x + i * 0.15 + 0.146), k.s(x + i * 0.15 + 0.004), k.g + y + j * 0.15 + 0.004, k.g + y + j * 0.15 + 0.146, 0.012, ['#6f97b4', '#7ba1ba', '#658dab'][Math.floor(q * 3)]);
+  } });
+}
+
 type Lado = { v: number[]; off: number; f: (k: Kit) => void };
 /** `v`: arista en planta, de izquierda a derecha vista desde la calle. */
 export const DETALLES: Record<string, Lado[]> = {
+  '4096811XL8649E_part3': [{ v: [-26.7, 58.1, -28.3, 56.1], off: 0, f: fronton24 }],
+  '4096702XL8649E_part1': [{ v: [29.8, -10.2, 34.9, -9], off: 0, f: solarFronton }],
+  '4096705XL8649E_part2': [{ v: [36.9, 0.2, 26, -2.1], off: 0, f: medianeraFronton }],
   '4195810XL8649E_part3': [{ v: [34.97, 101.08, 32.8, 98.2], off: 0, f: casinoRincon }, { v: [32.8, 98.2, 28.9, 99.8], off: 0, f: casinoCalle }],
   '4195811XL8649E_part3': [{ v: [41.7, 95.5, 34.97, 101.08], off: 0, f: minguez49 }],
   '4196614XL8649E_part5': [{ v: [106.1, 2.9, 109, 7.1], off: 0, f: fueros10 }],

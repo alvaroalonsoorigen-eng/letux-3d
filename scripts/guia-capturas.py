@@ -1,5 +1,5 @@
 """Capturas de la guía. NO ejecutar hasta que «main» avise con la compilación definitiva.
-Uso: zsh A/turno.sh ~/.local/bin/uv run --with playwright --with pillow python guia-capturas.py <carpeta dist> <carpeta de salida>
+Uso: zsh A/turno.sh ~/.local/bin/uv run --with playwright --with pillow python guia-capturas.py <carpeta dist> <carpeta de salida> [ids: solo esas fotos]
 Sirve dist en el puerto 5249, abre un navegador propio, hace las fotos de guia.json y lo cierra todo al acabar."""
 import sys, os, json, io, functools, threading, http.server
 from playwright.sync_api import sync_playwright
@@ -15,7 +15,7 @@ try:
         try:
             pg = b.new_context(viewport={'width': 1200, 'height': 675}).new_page(); pg.on('pageerror', lambda e: err.append(str(e)[:200]))
             for l in G['lugares']:
-                if not l['pos']: continue
+                if not l['pos'] or (sys.argv[3:] and l['id'] not in sys.argv[3:]): continue
                 pg.goto(f"http://localhost:5249/?pos={l['pos']}&go=1&foto=1"); pg.wait_for_timeout(9000)
                 m = Image.open(io.BytesIO(pg.screenshot())).convert('RGB'); f = f"{sal}/{l['id']}.webp"; m.save(f, quality=80, method=6); fotos.append((l['id'], m)); print(l['id'], os.path.getsize(f) // 1024, 'KB')
         finally: b.close()

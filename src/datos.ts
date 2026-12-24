@@ -17,8 +17,10 @@ export type Fachada = {
  ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string; m?: string }[];
   /** cu: 1 si el tejado es a cuatro aguas; ej: 1 si la nave respeta el caballete de «eje»; kg: color del portón si no es el de las ventanas. */
   cu?: number; ej?: number; kg?: string;
-  /** pl: 1 si la cubierta es plana. ps: 0 si la foto enseña las ventanas sin persiana. */
-  pl?: number; ps?: number;
+  /** pl: 1 si la cubierta es plana. sp: 1 si la foto enseña las ventanas sin persiana. */
+  pl?: number; sp?: number;
+  /** pr: color del pretil de celosía de una cubierta plana. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */
+  pr?: string; ya?: number;
   /** qc: color de las cadenas de esquina. */
   qc?: string;
   /** lo: color del vuelo de los balcones y de los alféizares. */
@@ -45,7 +47,9 @@ type Json = {
   attribution: { texto: string; fuentes: { nombre: string; licencia: string; url: string }[] };
 };
 export type TipoTapia = {
-  tipo?: 'piedra' | 'encalada' | 'sillar' | 'tapial' | 'poyete' | 'verja' | 'barandilla' | 'jardin' | 'malla' | 'terraza';
+  tipo?: 'piedra' | 'encalada' | 'sillar' | 'tapial' | 'poyete' | 'verja' | 'barandilla' | 'jardin' | 'malla' | 'terraza' | 'cancela' | 'balaustrada';
+  /** Seto visto en la foto: 1 si asoma por encima del murete con verja, 2 si baja recortado hasta el suelo. */
+  seto?: number;
   alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'azul' | 'blanco' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
  reja_color?: string; reja_h?: number;

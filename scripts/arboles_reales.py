@@ -1,5 +1,5 @@
 """Coloca los árboles con la ortofoto del IGN: uno por cada copa que se ve (mancha oscura y redonda más oscura que su entorno).
-Prados, rastrojos y surcos no llevan árboles. Uso: python3 -I scripts/arboles_reales.py [--ver]  (con --ver no guarda)
+Prados, rastrojos y surcos no llevan árboles. Uso: python3 -I scripts/arboles_reales.py [--ver | --separar]  (con --ver no guarda; --separar solo aparta los troncos pegados a muros y calzadas)
 Cada árbol: [x, z, radio de copa medido, especie, altura estimada por especie y copa].
 Especies: 0 frutal o almendro, 1 frondoso, 2 chopo de ribera, 3 ciprés, 4 pino, 5 olivo."""
 import site, sys, json, math, os
@@ -8,6 +8,62 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 Image.MAX_IMAGE_PIXELS = None
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P = R + '/public/data/pueblo.json'
 d = json.load(open(P)); X0, Z0, AN, AL = json.load(open(R + '/src/mundo/orto.json'))['casco']; df = d['orto']['desfase']
+# Tronco a un metro o más de fachadas, tapias, pretiles y calzadas: se aparta lo justo. En un hueco estrecho queda en el sitio más holgado, y solo se quita si ni así libra 0,3 m.
+PUENTES = [(-101.5, 16.2, -87.3, 13, 1.7), (-74.2, 254.8, -82.2, 270.7, 3.8), (-351, 418, -360, 408, 3.6)]  # los de src/mundo/puentes.ts
+def separa(d, lista):
+    G = {}; pol = [e['p'] for e in d['edificios'] + (d.get('cobertizos') or [])]
+    def pon(ax, az, bx, bz, w):
+        n = int(math.hypot(bx - ax, bz - az) / 8) + 1
+        q = {(int((ax + (bx - ax) * k / n) // 8) + a, int((az + (bz - az) * k / n) // 8) + b) for k in range(n + 1) for a in (-1, 0, 1) for b in (-1, 0, 1)}
+        for c in q: G.setdefault(c, []).append((ax, az, bx, bz, w))
+    for p in pol:
+        for i in range(0, len(p), 2): pon(p[i - 2], p[i - 1], p[i], p[i + 1], 0)
+    for t in d.get('tapias') or []:
+        for i in range(0, len(t) - 2, 2): pon(*t[i:i + 4], 0.2)
+    for c in d['calles']:
+        p = c['p']
+        for i in range(0, len(p) - 3, 3): pon(p[i], p[i + 2], p[i + 3], p[i + 5], (c.get('ancho') or 3) / 2)
+    for q in PUENTES: pon(*q[:4], q[4] / 2)
+    rio = {}
+    for c in d['cauces']:
+        p = c['p']
+        for i in range(0, len(p) - 3, 3):
+            if min(abs(p[i]), abs(p[i + 3])) < 1200: rio[(p[i], p[i + 2], p[i + 3], p[i + 5])] = 1
+    def dentro(x, z, p):
+        s = False
+        for i in range(0, len(p), 2):
+            xa, za, xb, zb = p[i], p[i + 1], p[i - 2], p[i - 1]
+            if (za > z) != (zb > z) and x < (xb - xa) * (z - za) / (zb - za) + xa: s = not s
+        return s
+    def peor(x, z, r):
+        m = (0, 0, 0)
+        for ax, az, bx, bz, w in G.get((int(x // 8), int(z // 8)), ()):
+            ux, uz = bx - ax, bz - az; t = max(0, min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz or 1))); vx, vz = x - ax - ux * t, z - az - uz * t; l = math.hypot(vx, vz)
+            f = w + 1.05 + 0.06 * r - l
+            if f > m[0] + 1e-6: m = (f, vx / l, vz / l) if l > 0.01 else (f, uz / math.hypot(ux, uz), -ux / math.hypot(ux, uz))
+        for ax, az, bx, bz in rio:
+            if min(ax, bx) - 4 > x or max(ax, bx) + 4 < x or min(az, bz) - 4 > z or max(az, bz) + 4 < z: continue
+            ux, uz = bx - ax, bz - az; t = max(0, min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz or 1))); vx, vz = x - ax - ux * t, z - az - uz * t; l = math.hypot(vx, vz) or 0.01
+            if 3.3 - l > m[0] + 1e-6: m = (3.3 - l, vx / l, vz / l)
+        return m
+    out, mov, quita, justo = [], 0, [], []
+    for a in lista:
+        x, z, r = a[:3]; f0 = peor(x, z, r)[0]
+        if f0 > 0:
+            op = []
+            for k in range(1, 23):  # de cerca a lejos, hasta 4,4 m
+                for n in range(24):
+                    X, Z = round(x + 0.2 * k * math.cos(n * math.pi / 12), 1), round(z + 0.2 * k * math.sin(n * math.pi / 12), 1); f = peor(X, Z, r)[0]
+                    if f < f0 and not any(dentro(X, Z, p) for p in pol if abs(p[0] - X) < 90 and abs(p[1] - Z) < 90): op.append((max(0, round(f, 1)), k, X, Z))
+                if op and min(op)[0] == 0: break
+            if not op or min(op)[0] > 0.75 + 0.06 * r: quita.append(a); continue
+            if min(op)[0] > 0: justo.append((a[:2], min(op)))
+            x, z = min(op)[2:]; mov += 1
+        out.append([x, z] + a[2:])
+    print('troncos apartados', mov, 'quitados', len(quita), quita, 'en hueco estrecho', justo)
+    return out
+if '--separar' in sys.argv:  # solo aparta los troncos de la lista que ya hay, sin volver a leer la foto
+    d['arboles'] = separa(d, d['arboles']); json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':')); sys.exit()
 SO, RG = float(os.environ.get('SO', 58)), float(os.environ.get('RG', 34))
 mt = 0.5  # metros por celda
 im = Image.open(R + '/data/raw/orto.jpg').convert('RGB').resize((int(AN / mt), int(AL / mt)), Image.LANCZOS)
@@ -79,6 +135,6 @@ for v, i, j, r, gr, gb in cand:
     if e == 5 and r < 1.4 and -60 < x < 330 and -280 < z < 170: continue  # en el casco, eso son matas y sombras de tapia
     out.append([round(x, 1), round(z, 1), round(r * (0.92 + 0.16 * t), 1), e, round(h * (0.88 + 0.24 * t), 1)])
 print('antes', len(d['arboles']), 'ahora', len(out), 'candidatos', len(cand), {k: sum(a[3] == k for a in out) for k in range(6)})
-d['arboles'] = out
+d['arboles'] = separa(d, out)
 if '--ver' in sys.argv: json.dump(d, open(sys.argv[-1], 'w'))
 else: json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
