@@ -399,7 +399,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         m.marco = null;
         if (!conFachada) continue;
         if (aMedida) { aMedida.alero(dm, P, { ale, vuelo, pendiente: sube / k.semi }); continue; }
-        if (Math.abs(ux * k.tx + uz * k.tz) < 0.4 && al && L > 1.5) cornisa(dm, P, ale, al, vuelo, sube / k.semi, rnd('c' + a));
+        if (Math.abs(ux * k.tx + uz * k.tz) < 0.4 && al && !f.pl && L > 1.5) cornisa(dm, P, ale, al, vuelo, sube / k.semi, rnd('c' + a));
       }
     }
 
@@ -421,11 +421,11 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const poli = cortar(tri, (v) => lado * dist(v.x, v.y));
         for (let n = 1; n + 1 < poli.length; n++) {
           const [a, b, c] = [poli[0], poli[n], poli[n + 1]].map((v): V3 => [v.x, alto(v.x, v.y), v.y]);
-          m.con(nave ? MAT.metal : MAT.teja, () => m.tri(a, b, c, cTeja, [0, 1, 0]));
+          m.con(nave ? MAT.metal : f.pl ? MAT.hormigon : MAT.teja, () => m.tri(a, b, c, f.pl ? '#a59c8c' : cTeja, [0, 1, 0]));
         }
       }
     }
-    cCanto.copy(cTeja).multiplyScalar(0.72);
+    cCanto.copy(cTeja).multiplyScalar(0.72); if (f.pl) cCanto.set('#8f8778');
     for (let a = 0; a < ancho.length; a++) {
       const p = ancho[a], q = ancho[(a + 1) % ancho.length];
       const dp = dist(p[0], p[1]), dq = dist(q[0], q[1]);
@@ -436,13 +436,16 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         trozos.splice(0, 1, [p, c], [c, q]);
       }
       const fuera: V3 = [q[1] - p[1], 0, -(q[0] - p[0])];
+      // El bajo del alero también se parte en la cumbrera: si no, tapa el piñón con un triángulo pardo.
+      const i0 = ext[a], i1 = ext[(a + 1) % ext.length], e0 = dist(i0[0], i0[1]), e1 = dist(i1[0], i1[1]), si = e0 * e1 < 0 ? e0 / (e0 - e1) : Math.abs(e0) < Math.abs(e1) ? 0 : 1;
+      const cima: P2 = [i0[0] + (i1[0] - i0[0]) * si, i0[1] + (i1[1] - i0[1]) * si];
       for (const [u, w] of trozos) {
         const hu = alto(u[0], u[1]), hw = alto(w[0], w[1]);
         if (!(medida && (a === principal || esMedianera(idx, ext[a], ext[(a + 1) % ext.length])))) m.quad([u[0], hu - CANTO, u[1]], [w[0], hw - CANTO, w[1]], [w[0], hw, w[1]], [u[0], hu, u[1]], cCanto, fuera);
         // Bajo del alero.
-        if (!nave && !(medida && a === principal)) m.quad([u[0], hu - CANTO, u[1]], [w[0], hw - CANTO, w[1]], ...(([x, z]) => [[x[0], alto(x[0], x[1]) - CANTO, x[1]], [z[0], alto(z[0], z[1]) - CANTO, z[1]]] as [V3, V3])([ext[(a + 1) % ext.length], ext[a]] as [P2, P2]), '#8a7a66', [0, -1, 0]);
+        if (!nave && !(medida && a === principal)) m.quad([u[0], hu - CANTO, u[1]], [w[0], hw - CANTO, w[1]], ...(([x, z]) => [[x[0], alto(x[0], x[1]) - CANTO, x[1]], [z[0], alto(z[0], z[1]) - CANTO, z[1]]] as [V3, V3])([w === q ? ext[(a + 1) % ext.length] : cima, u === p ? ext[a] : cima] as [P2, P2]), '#8a7a66', [0, -1, 0]);
       }
-      if (nave) continue;
+      if (nave || f.pl) continue;
       const lon = Math.hypot(q[0] - p[0], q[1] - p[1]);
       if (lon < 0.6 || esMedianera(idx, ext[a], ext[(a + 1) % ext.length]) || (medida && a === principal)) continue;
       const vx = (q[0] - p[0]) / lon, vz = (q[1] - p[1]) / lon, nx = vz, nz = -vx, cae = Math.abs(vx * k.tx + vz * k.tz) < 0.45;
@@ -458,7 +461,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         }
       });
     }
-    if (!nave) {
+    if (!nave && !f.pl) {
       // Caballete: una fila de tejas a lo largo de la cumbre.
       const rx = -k.tz, rz = k.tx, px = cx - k.tx * dist(cx, cz), pz = cz - k.tz * dist(cx, cz), anc = ancho.flat(), tj = new Color();
       dm.con(MAT.barro, () => { for (let sv = -16; sv < 16; sv += 0.38) {

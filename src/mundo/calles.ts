@@ -3,8 +3,10 @@ import { faldon } from './bordes';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
 function firme(c: Calle): { color: string; sobre: number; mat: number } {
-  // Fueros de Aragón y Constitución están asfaltadas en las fotos de fachada.
-  if (/Fueros de Arag|Constituci/.test(c.nombre ?? '') || c.firme === 'asphalt' || c.tipo === 'primary' || c.tipo === 'tertiary') return { color: /Carretera$|Virgen|Artal/.test(c.nombre ?? '') ? '#948b80' : '#6f6b66', sobre: c.tipo === 'primary' || c.tipo === 'tertiary' ? 0.19 : 0.16, mat: MAT.asfalto };
+  if (c.firme === 'tierra') return { color: '#b3a07e', sobre: 0.1, mat: MAT.tierra };
+  // Fueros de Aragón es de hormigón claro con juntas (Street View, enero de 2025); al norte de La Muela pasa a asfalto.
+  if (/Fueros de Arag/.test(c.nombre ?? '') && c.firme !== 'asphalt') return { color: '#bfb9ad', sobre: 0.13, mat: MAT.hormigon };
+  if (/Constituci/.test(c.nombre ?? '') || c.firme === 'asphalt' || c.tipo === 'primary' || c.tipo === 'tertiary') return { color: /Carretera$|Virgen|Artal/.test(c.nombre ?? '') ? '#948b80' : '#6f6b66', sobre: c.tipo === 'primary' || c.tipo === 'tertiary' ? 0.19 : 0.16, mat: MAT.asfalto };
   if (c.nombre === 'Plaza de España') return { color: '#b9ae9b', sobre: 0.13, mat: MAT.hormigon };
   if (/Mínguez|Huerta/.test(c.nombre ?? '')) return { color: '#aa9e8e', sobre: 0.13, mat: MAT.hormigon };
   if (c.nombre === 'Calle La Muela') return { color: '#b3a792', sobre: 0.13, mat: MAT.hormigon };

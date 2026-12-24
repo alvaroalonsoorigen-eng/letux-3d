@@ -135,7 +135,7 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: Suelo): Segmento[] {
       for (const q of [s - w / 2, s + w / 2]) for (let v = 0.08; v < 0.55; v += 0.14)
         d.quad(en(q, h, v), en(q, h, v + 0.02), en(q, h + 1, v + 0.02), en(q, h + 1, v), FORJA, [ux, 0, uz]);
     };
-    return { L, en, rect, caja, arco, reja, balcon };
+    return { n, L, en, rect, caja, arco, reja, balcon };
   };
 
   // ---------- iglesia de Nuestra Señora de las Nieves ----------
@@ -242,11 +242,11 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: Suelo): Segmento[] {
     const ventanaAzul = (c: number, h: number) => { q.rect(c - 0.72, c + 0.72, h, h + 1.6, 0.03, ANIL); q.rect(c - 0.45, c + 0.45, h + 0.12, h + 1.3, 0.05, '#3a2c22'); for (const o of [-0.22, 0.22]) q.rect(c + o - 0.15, c + o + 0.15, h + 0.35, h + 1.15, 0.06, '#aab4b6'); };
     ventanaAzul(desde(14.6), 4.55); ventanaAzul(desde(18.7), 4.55); ventanaAzul(desde(26), 4.5);
     const p = desde(10.6); // puerta de madera con escalones de piedra
-    q.rect(p - 0.95, p + 0.95, 0.5, 3.35, 0.04, '#d8c4a0'); q.rect(p - 0.55, p + 0.55, 0.6, 3.0, 0.07, MADERA); q.rect(p - 0.012, p + 0.012, 0.6, 3.0, 0.08, '#3d2a1c');
-    for (let i = 0; i < 3; i++) q.caja(p - 1.5 + i * 0.2, p + 1.5 - i * 0.2, i * 0.2, (i + 1) * 0.2, 1.3 - i * 0.35, '#b9ab93');
+    q.rect(p - 0.85, p + 0.85, 0.85, 3.45, 0.04, '#d8c4a0'); q.rect(p - 0.55, p + 0.55, 0.9, 3.2, 0.07, MADERA); q.rect(p - 0.012, p + 0.012, 0.9, 3.2, 0.08, '#3d2a1c');
+    for (let i = 0; i < 5; i++) q.caja(p - 1.6 + i * 0.14, p + 1.6 - i * 0.14, i ? i * 0.18 : -0.4, (i + 1) * 0.18, 1.75 - i * 0.3, i % 2 ? '#b9ab93' : '#b0a28a');
     const a = desde(14.2); // puerta añil con peldaños de baldosa roja
-    q.rect(a - 0.75, a + 0.75, 3.2, 4.0, 0.03, '#d8cdb8'); q.rect(a - 0.68, a + 0.68, 0.6, 3.2, 0.04, ANIL); q.rect(a - 0.5, a + 0.02, 0.65, 3.0, 0.06, '#26407e'); q.rect(a + 0.02, a + 0.5, 0.65, 3.0, 0.06, '#dfe2e2');
-    for (let i = 0; i < 4; i++) q.caja(a - 0.85, a + 0.85, i * 0.16, (i + 1) * 0.16, 1.4 - i * 0.32, i % 2 ? '#b0694c' : '#a45f45');
+    q.rect(a - 0.75, a + 0.75, 3.4, 4.1, 0.03, '#d8cdb8'); q.rect(a - 0.68, a + 0.68, 0.94, 3.4, 0.04, ANIL); q.rect(a - 0.5, a + 0.02, 0.96, 3.2, 0.06, '#26407e'); q.rect(a + 0.02, a + 0.5, 0.96, 3.2, 0.06, '#dfe2e2');
+    for (let i = 0; i < 6; i++) q.caja(a - 0.85, a + 0.85, i ? i * 0.16 : -0.4, (i + 1) * 0.16, 1.9 - i * 0.29, i % 2 ? '#b0694c' : '#a45f45');
     const b = desde(17.7); // bodega, con su ventanuco
     q.rect(b - 0.6, b + 0.6, 0, 2.15, 0.04, '#7a5c42'); q.rect(b - 0.01, b + 0.01, 0, 2.1, 0.05, '#3d2a1c'); q.rect(b - 1.7, b + 1.7, 3.05, 3.12, 0.04, '#5b4634'); q.arco(b, 0.4, 3.15, 3.6, 0.05, HUECO);
     { // portada de sillería con frontón y escudo
@@ -254,10 +254,17 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: Suelo): Segmento[] {
       for (const o of [-1, 1]) { q.caja(c + o * 1.75 - 0.42, c + o * 1.75 + 0.42, 0, 3.7, 0.12, G); q.caja(c + o * 1.75 - 0.5, c + o * 1.75 + 0.5, 0, 0.5, 0.18, G); }
       q.caja(c - 2.2, c + 2.2, 3.7, 4.35, 0.14, G); q.caja(c - 2.35, c + 2.35, 4.35, 4.5, 0.26, G);
       q.rect(c - 1.33, c + 1.33, 0, 3.7, 0.05, '#7d6b57');
-      for (let i = 0; i < 8; i++) q.rect(c - 1.3 + i * 0.325, c - 1.3 + i * 0.325 + 0.3, 0.02, 3.65, 0.06, i % 2 ? '#8a7763' : '#83705c');
+      // Tablas en rombos concéntricos, dos hojas.
+      for (const o of [-0.66, 0.66]) for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) { const w = 0.62 - i * 0.105, h = 0.6 - i * 0.1, y0 = 0.62 + k * 1.21; if (h <= 0) continue;
+        const R: [number, number][] = [[o + c, y0 - h], [o + c + w, y0], [o + c, y0 + h], [o + c - w, y0]]; m.mat = MAT.madera; m.quad(q.en(R[0][0], R[0][1], 0.056 + i * 0.004), q.en(R[1][0], R[1][1], 0.056 + i * 0.004), q.en(R[2][0], R[2][1], 0.056 + i * 0.004), q.en(R[3][0], R[3][1], 0.056 + i * 0.004), i % 2 ? '#75644f' : '#8f7c66', q.n); }
       q.rect(c - 0.012, c + 0.012, 0, 3.7, 0.07, '#3d2a1c');
       for (let i = 0; i < 6; i++) q.caja(c - 1.9 + i * 0.27, c + 1.9 - i * 0.27, 4.5 + i * 0.19, 4.69 + i * 0.19, 0.12, G);
-      q.caja(c - 0.42, c + 0.42, 4.6, 5.6, 0.2, '#c3bcb0');
+      // Escudo ovalado con cartela y corona. El blasón está gastado y no se lee: el campo va liso, solo cuartelado.
+      { const oval = (rx: number, ry: number, v: number, w: number, col: string) => { m.mat = MAT.piedra; for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, b = ((i + 1) / 20) * Math.PI * 2, C = 5.02;
+          m.tri(q.en(c, C, w), q.en(c + Math.cos(a) * rx, C + Math.sin(a) * ry, w), q.en(c + Math.cos(b) * rx, C + Math.sin(b) * ry, w), col, q.n);
+          m.quad(q.en(c + Math.cos(a) * rx, C + Math.sin(a) * ry, v), q.en(c + Math.cos(b) * rx, C + Math.sin(b) * ry, v), q.en(c + Math.cos(b) * rx, C + Math.sin(b) * ry, w), q.en(c + Math.cos(a) * rx, C + Math.sin(a) * ry, w), col, [q.n[0], Math.sin((a + b) / 2), q.n[2]]); } };
+        oval(0.5, 0.52, 0.1, 0.17, '#aea592'); oval(0.4, 0.43, 0.17, 0.22, '#c3bcb0'); oval(0.33, 0.36, 0.2, 0.225, '#b3ab9d'); q.caja(c - 0.012, c + 0.012, 4.68, 5.36, 0.24, '#c3bcb0'); q.caja(c - 0.31, c + 0.31, 5.01, 5.034, 0.24, '#c3bcb0');
+        q.caja(c - 0.24, c + 0.24, 5.48, 5.55, 0.25, '#c3bcb0'); for (const o of [-0.2, -0.1, 0, 0.1, 0.2]) q.caja(c + o - 0.03, c + o + 0.03, 5.55, 5.63, 0.24, '#c3bcb0'); }
       for (const o of [-2.1, 0, 2.1]) { q.caja(c + o - 0.09, c + o + 0.09, o ? 4.5 : 5.64, o ? 4.95 : 5.9, 0.2, G); q.caja(c + o - 0.15, c + o + 0.15, o ? 4.95 : 5.9, o ? 5.2 : 6.15, 0.25, G); }
     }
     for (const [s, h] of [[28.4, 4.6], [31.2, 4.6]]) { const c = desde(s); q.rect(c - 0.42, c + 0.42, h, h + 1, 0.03, '#d6c9b0'); q.rect(c - 0.28, c + 0.28, h + 0.1, h + 0.9, 0.05, HUECO); }

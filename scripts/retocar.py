@@ -81,6 +81,7 @@ def calle_de(ref):
     if not isinstance(v, list) or not v[1]: return None, None
     s = f'{v[0]} {v[1]}'
     return next((c for k, c in CLAVE.items() if k in s), None), v[2]
+SVF = json.load(open(R + '/scripts/street_view.json'))
 grupos = {}
 for i, e in enumerate(eds): grupos.setdefault(e['id'].split('_')[0], []).append(i)
 mov = num = ejes = 0
@@ -93,6 +94,8 @@ for ref, ix in grupos.items():
     calle, n = calle_de(ref)
     con = next((i for i in ix if (eds[i].get('fachada') or {}).get('frente')), None)
     buenos = [(q[0], i, q) for i in ix for q in L[i] if calle and calle in q[3] and eds[i].get('fachada')]
+    # Con varias fachadas ya fijadas en la parcela no se mueve ninguna: se perdían los huecos de la principal.
+    if sum(1 for i in ix if (eds[i].get('fachada') or {}).get('frente')) > 1 or any((SVF.get(eds[i]['id']) or {}).get('frente') for i in ix): continue
     if buenos:
         fr = eds[con]['fachada']['frente'] if con is not None else None
         igual = fr and any({(round(q[1][0], 1), round(q[1][1], 1)), (round(q[2][0], 1), round(q[2][1], 1))} == {(fr[0], fr[1]), (fr[2], fr[3])} for _, _, q in buenos)
@@ -146,7 +149,7 @@ try: alt = json.load(open(R + '/data/raw/alturas.json'))
 except OSError: alt = {}
 for e in eds:
     v, f = alt.get(e['id']), e.get('fachada')
-    if not v or v[2] < 40 or not e.get('plantas') or e.get('uso') in ('industrial', 'agricola') or e.get('especial'): continue
+    if not v or v[2] < (40 if '@' in ((f or {}).get('h') or '') else 34) or not e.get('plantas') or e.get('uso') in ('industrial', 'agricola') or e.get('especial'): continue
     fijo = (sv.get(e['id']) or {}).get('at') or (sv.get(e['id'][:7]) or {}).get('at') or (t.get(e['id'][:7]) or {}).get('at')
     if fijo: continue
     r = pts(e['p']); fondo = min(max(x for x, _ in r) - min(x for x, _ in r), max(z for _, z in r) - min(z for _, z in r))
@@ -157,8 +160,10 @@ for e in eds:
     else: e.pop('at', None)
 d['solares'] = d.get('solares') or solares
 # Muros y vallas vistos en Street View que no están en el Catastro.
+import os
+AQUI = os.path.dirname(os.path.abspath(__file__))
 MUROS = [
-    ([-12.6, 8.5, -14, 14, -13.6, 19], {'tipo': 'piedra', 'alto': .9, 'teja': False, 'color': '#a08f74', 'porton': 'no'}),
+    ([-13.4, 9.3, -13.1, 12.4, -12.2, 16.2, -11.8, 18.6], {'tipo': 'piedra', 'alto': .9, 'teja': False, 'color': '#a08f74', 'porton': 'no'}),
     ([-43.2, -29.8, -40.3, -35.9], {'tipo': 'malla', 'murete': .02, 'reja_h': 1.5, 'reja_color': '#7a6248', 'porton': 'no'}),
 ]
 # Santiago Mínguez: terraza con cochera junto al 14 y final de la calle (verja, muro de piedra, cochera verde y solar abierto).
@@ -210,6 +215,73 @@ for via, z0, z1, sep, tipo in [
     (VIA, -46, -127, -4.2, {'tipo': 'encalada', 'color': '#b3a58c', 'alto': 1.9, 'remate': 'nada', 'porton': 'no'}),
     (ARTAL, -224, -300, -6.4, {'tipo': 'verja', 'marco': 2, 'murete': 1.05, 'color': '#c2a27a', 'reja_h': .75, 'reja_color': '#8d9296', 'porton': 'no'}),
 ]: MUROS.append((paralelo(via, z0, z1, sep), tipo))
+# El trazado bueno es el lindero del Catastro, contrastado con la foto aérea del IGN. Los que ya caen en su sombra real se dejan.
+import re
+_g, _m = d['origen'], d['metrosPorGrado']; LINDES = []
+for b in re.findall(r'<gml:posList[^>]*>([^<]+)', open(R + '/data/raw/catastro_parcelas.gml', encoding='utf8', errors='replace').read()):
+    v = [float(x) for x in b.split()]; r = [((v[i + 1] - _g['lon']) * _m['lon'], (_g['lat'] - v[i]) * _m['lat']) for i in range(0, len(v) - 1, 2)]
+    LINDES += [(a, b) for a, b in zip(r, r[1:]) if a != b]
+def al_lindero(t, tope=3.2):
+    r = []
+    for k in range(0, len(t) - 2, 2):
+        A, B = t[k:k + 2], t[k + 2:k + 4]; n = max(1, round(math.dist(A, B) / 1.5))
+        for i in range(n + 1):
+            p = (A[0] + (B[0] - A[0]) * i / n, A[1] + (B[1] - A[1]) * i / n); D = math.dist(A, B)
+            c = [ds(p, a, b) for a, b in LINDES if min(a[0], b[0]) - 4 < p[0] < max(a[0], b[0]) + 4 and min(a[1], b[1]) - 4 < p[1] < max(a[1], b[1]) + 4]
+            c = [q for q in c if q[0] < tope and abs(q[2][0] * (B[0] - A[0]) + q[2][1] * (B[1] - A[1])) / D > .75]
+            if c:
+                q = min(c, key=lambda w: w[0])[1]
+                if not r or math.dist(r[-1], q) > .5: r.append(q)
+    s = r[:1]
+    for i in range(1, len(r) - 1):
+        if ds(r[i], s[-1], r[i + 1])[0] > .12 or math.dist(s[-1], r[i]) > 25: s.append(r[i])
+    return [round(v, 2) for p in s + r[-1:] for v in p]
+for k, (t, b) in enumerate(MUROS):
+    if any(abs(t[1] - z) < 2.5 for z in (240, 211, 100, -14, -52, 54, -224)) and t[0] > 200 or (abs(t[1] + 228) < 5 and t[0] > 200):
+        nuevo = al_lindero(t)
+        if len(nuevo) >= 4: MUROS[k] = (nuevo, b)
+        else: print('sin lindero', t[:4])
+    elif abs(t[1] - 128.6) < 1: MUROS[k] = ([219.8, 112.4, 219.9, 118, 220.1, 122, 221.5, 125.4], b)
+    elif abs(t[1] - 525.7) < 1: MUROS[k] = ([176.7, 513.6, 168.6, 485.7], b)  # la caseta de z 514 a 521 cierra el resto
+    elif abs(t[1] - 441) < 2: MUROS[k] = ([163.9, 424.7, 161.7, 430.9], b)  # hasta la caseta, no a través de ella
+# Calles revisadas en Street View (enero de 2025), sobre el trazado que ya daba el Catastro.
+HUECO = {'tipo': 'encalada', 'marco': 8, 'color': '#b9694a', 'remate': 'nada', 'porton': 'no'}
+OCRE = {'tipo': 'piedra', 'color': '#b08d5e', 'remate': 'piedras', 'porton': 'no'}
+VISTAS = {
+    # Tapia de ladrillo al principio de la calle Huerta (n.º 29).
+    (29.4, 148.1): {'tipo': 'encalada', 'marco': 8, 'color': '#b9674a', 'alto': 2.1, 'remate': 'nada', 'porton': 'no'}, (23.5, 151.9): {'tipo': 'encalada', 'marco': 8, 'color': '#b9674a', 'alto': 2.1, 'remate': 'nada', 'porton': 'no'}, (27.1, 148.9): {'tipo': 'encalada', 'marco': 8, 'color': '#b9674a', 'alto': 2.1, 'remate': 'nada', 'porton': 'no'},
+    (24.5, -84.5): {'tipo': 'terraza', 'marco': 1, 'color': '#dcd8cf', 'alto': 2.7, 'reja_h': .85, 'porton': 'madera', 'porton_w': 1.7, 'porton_h': 2.1},
+    (8.2, -136.7): {'tipo': 'encalada', 'marco': 5, 'color': '#a3a19b', 'alto': 2.1, 'remate': 'nada', 'porton': 'no'},
+    (49.2, 191.7): dict(OCRE, alto=2.3, porton='azul', porton_en=[45.9, 189.2], porton_w=2.4),
+    (-10.8, -161.2): dict(HUECO, alto=2),
+    (-6.8, -164.4): {'tipo': 'tapial', 'color': '#c1a06c', 'alto': 1.7, 'remate': 'nada', 'porton': 'no'},
+    (154.7, 202.6): dict(OCRE, alto=1.7), (155.1, 212.3): dict(OCRE, alto=1.7),
+    (158.8, 233.7): dict(HUECO, alto=1.9),
+    (160.2, 120.6): {'tipo': 'encalada', 'marco': 5, 'color': '#a08a74', 'alto': 2.3, 'remate': 'losa', 'porton': 'gris', 'porton_w': 2.4},
+    (125.7, -80.4): dict(OCRE, alto=2.4, porton='azul', porton_w=2.5),
+    (122.7, -83.2): dict(OCRE, alto=2.2, porton='gris', porton_w=2.4),
+    (-0.8, -166.8): dict(OCRE, alto=.6),
+}
+MUROS.append(([8.3, -166, 11.1, -155.6, 13.8, -145.4], dict(OCRE, alto=.7)))
+# Calle Huerta y plaza del palacio: cierres vistos de frente en Street View (enero de 2025), sobre la línea de fachada del Catastro.
+MUROS += [
+    ([103.2, 90.7, 104.5, 89.8], {'tipo': 'encalada', 'marco': 5, 'color': '#a3a097', 'alto': 2.5, 'remate': 'losa', 'porton': 'blanco', 'porton_en': [103.6, 90.4], 'porton_w': .75, 'porton_h': 2.05}),
+    ([91.2, 98.5, 94.7, 96.2], {'tipo': 'tapial', 'color': '#8f7d63', 'alto': 2.35, 'remate': 'nada', 'porton': 'madera', 'porton_w': 3.4, 'porton_h': 2.05}),
+    ([65.7, 115.6, 68.1, 114], {'tipo': 'piedra', 'color': '#b99c72', 'alto': 2.7, 'remate': 'piedras', 'porton': 'madera', 'porton_en': [66.7, 114.9], 'porton_w': 1.6, 'porton_h': 2}),
+    ([68.1, 114, 71.2, 111.9], {'tipo': 'tapial', 'color': '#bd9c70', 'alto': 3.3, 'remate': 'piedras', 'porton': 'no'}),
+    ([60.8, 121.5, 63.1, 117.4], {'tipo': 'encalada', 'color': '#8b9095', 'alto': 2.6, 'remate': 'nada', 'porton': 'gris', 'porton_w': 4.2, 'porton_h': 2.3}),
+    ([-5.7, 16.1, -6.1, 22.1], {'tipo': 'encalada', 'color': '#dcae86', 'alto': 2.6, 'remate': 'losa', 'porton': 'blanco', 'porton_en': [-5.9, 18.6], 'porton_w': .9, 'porton_h': 2}),
+]
+# Corrales de la manzana entre Mínguez y Huerta: tapias por el lindero del Catastro (altura estimada). Y pasos estrechos entre casas que daban a corrales privados.
+MUROS += [(q, {'tipo': 'encalada', 'marco': 5, 'color': '#a99c88', 'alto': 1.9, 'remate': 'nada', 'porton': 'no'}) for q in json.load(open(AQUI + '/medianeras.json'))]
+MUROS += [(q, {'tipo': 'encalada', 'color': '#b8a98f', 'alto': 2.2, 'remate': 'losa', 'porton': 'no'}) for q in json.load(open(AQUI + '/cierres.json'))]
+# Tapias automáticas que esos cierres sustituyen.
+SUSTITUIDAS = [(60.2, 121), (66.4, 115.8), (91.1, 98.6), (-5.3, 16)]
+def recto(t):
+    p = pts(t); r = p[:1]
+    for i in range(1, len(p) - 1):
+        if max(ds(q, r[-1], p[i + 1])[0] for q in p[p.index(r[-1]) + 1:i + 1]) > .35: r.append(p[i])
+    return [v for q in r + p[-1:] for v in q]
 # Solar de la esquina de la plaza: muro de bloque, malla en el hueco y machón de vuelta (foto de enero de 2025).
 BLOQUE_GRIS = {'tipo': 'encalada', 'marco': 5, 'color': '#8f8c85', 'alto': 2.15, 'remate': 'nada', 'porton': 'no'}
 MUROS += [([5.95, -11.05, 6.35, -17.9], BLOQUE_GRIS), ([6.75, -22.6, 6.85, -23.65, 11.3, -22.5], BLOQUE_GRIS),
@@ -247,9 +319,31 @@ def limpia(t, b):
 d['sinContencion'] = [q for q in d.get('sinContencion') or [] if len(q) < 4] + [[round(ax + (bx - ax) * i / 6, 1), round(az + (bz - az) * i / 6, 1), 16, 1] for v in (VIA, ARTAL, [(-42, 98), (4, 101)]) for (ax, az), (bx, bz) in zip(v, v[1:]) for i in range(7)]
 tt = d.get('tapiaTipos') or [{} for _ in d['tapias']]
 antes = len(d['tapias'])
-par = [q for a, b in zip(d['tapias'], tt) if not b.get('sv') and not en_solar(a) for q in limpia(a, b)] + [(a, dict(b, sv=1)) for a, b in MUROS]
+auto = [(a, b) for a, b in zip(d['tapias'], tt) if not b.get('sv') and not en_solar(a)]; hechas = set()
+for i, (a, b) in enumerate(auto):
+    for c, w in VISTAS.items():
+        if math.dist(a[:2], c) < .3 or (c == (-6.8, -164.4) and any(math.dist(q, c) < .3 for q in pts(a))): r = [q for q in pts(a)]; k = min(range(len(r)), key=lambda j: math.dist(r[j], c)); auto[i] = (recto([v for q in r[k:] for v in q]), dict(w, vista=1)); hechas.add(c)
+if len(hechas) < len(VISTAS): print('tapias vistas sin localizar', set(VISTAS) - hechas)
+# En las demás no se pone portón: antes salía al azar.
+auto = [(a, b if b.get('tipo') or b.get('porton') else dict(b, porton='no')) for a, b in auto]
+par = [q for a, b in auto for q in ([(a, b)] if b.get('vista') else limpia(a, b))] + [(a, dict(b, sv=1)) for a, b in MUROS]
+# Tramos de tierra: Eras de (123, 149) a (158, 142) y su ramal hasta (141, 118), y el arranque de Señorío de Lazán.
+for c in list(d['calles']):
+    if c['id'] in (980694313, 980661176): c['firme'] = 'tierra'
+    if c['id'] == 980694314 and c.get('firme') != 'tierra':
+        k = min(range(0, len(c['p']), 3), key=lambda j: math.dist((c['p'][j], c['p'][j + 2]), (141, 118)))
+        if 0 < k < len(c['p']) - 3: d['calles'].append(dict(c, id=9806943141, firme='tierra', p=c['p'][:k + 3])); c['p'] = c['p'][k:]
 # Esta tapia tapaba el rincón del Casino Agrícola y no existe.
 par = [q for q in par if math.dist(q[0][:2], (33.7, 99.7)) > .3]
+par = [q for q in par if q[1].get('sv') or min(math.dist(q[0][:2], c) for c in SUSTITUIDAS) > .3]
+# Parcelas con casa: el plano las pinta como corral y no como calle.
+import re as _re
+_con = {e['id'][:7] for e in d['edificios']}; d['parcelas'] = []
+for _b in _re.findall(r'<cp:CadastralParcel .*?</cp:CadastralParcel>', open(AQUI + '/../data/raw/catastro_parcelas.gml', encoding='utf8', errors='replace').read(), _re.S):
+    _r = _re.search(r'nationalCadastralReference>([^<]+)', _b)
+    if not _r or _r.group(1)[:7] not in _con or _r.group(1).startswith('50140'): continue
+    _q = [float(v) for v in _re.search(r'posList[^>]*>([^<]+)', _b).group(1).split()]
+    d['parcelas'].append([round(v, 1) for k in range(0, len(_q) - 3, 2) for v in ((_q[k + 1] - d['origen']['lon']) * d['metrosPorGrado']['lon'], (d['origen']['lat'] - _q[k]) * d['metrosPorGrado']['lat'])])
 d['tapias'], d['tapiaTipos'] = [a for a, _ in par], [b for _, b in par]
 print(f'tapias: {antes} antes, {len(par)} ahora')
 # Los dos árboles de la acera este de la plaza.

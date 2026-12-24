@@ -70,11 +70,13 @@ function envasar(s: Saco, P: Paquete, suave: boolean) {
   };
 }
 
-export function cocer(d: Datos, aviso: (t: string) => void) {
+/** `soloParedes` devuelve los muros de la colisión sin levantar nada más (scripts/pasos.mjs). */
+export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Float32Array) => void) {
   const suelo = (x: number, z: number) => alturaSuelo(d, x, z);
   const ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), urb = mallaUrbano(d, suelo), mob = mallaMobiliario(d, suelo);
   const troncos = (d.arboles ?? []).flatMap(([x, z]) => { const r = 0.25; return [x - r, z - r, x + r, z - r, x + r, z - r, x + r, z + r, x + r, z + r, x - r, z + r, x - r, z + r, x - r, z - r]; });
   const segs = new Float32Array([...[...ed.segmentos, ...tap.segmentos, ...urb.segmentos, ...mob.segmentos].flat(), ...troncos]);
+  if (soloParedes) { soloParedes(segs); return { base: new Uint8Array(), celdas: [] }; }
   const sacos = new Map<string, Saco>(), finos = new Map<string, Saco>();
   const echa = (g: BufferGeometry, capa: string, modo: 'todo' | 'fino' | 'reparte', lado = LADO) => {
     const p = g.attributes.position.array as Float32Array, n = g.attributes.normal.array as Int8Array, c = g.attributes.color.array as Uint8Array, a = g.attributes.aspecto.array as Float32Array;

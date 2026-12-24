@@ -1,5 +1,5 @@
 /** Señales, postes, tendidos, bancos y placas de calle vistos uno a uno en Street View (enero de 2025).
- *  Las posiciones salen de medir ángulos sobre las vistas; lo que va en pared se pega a la fachada más próxima. */
+ *  Las vistas solo dicen qué hay. Postes y paso de cebra se sitúan por su sombra en la foto aérea del IGN (0,25 m); lo de pared se pega a la fachada del Catastro. */
 import { ShapeUtils, Vector2 } from 'three';
 import { azar, dentro, type Datos } from '../datos';
 import { anotaCable } from './bordes';
@@ -50,10 +50,10 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
     triangulo(P, g + 2.78, 0.45, 0.05, ROJO); triangulo(P, g + 2.78, 0.33, 0.054, BLANCO); poli(P, [[-0.17, g + 2.66], [0.17, g + 2.66], [0.17, g + 2.7], [0.1, g + 2.7], [0.07, g + 2.78], [-0.07, g + 2.78], [-0.1, g + 2.7], [-0.17, g + 2.7]], 0.058, NEGRO);
     disco(P, g + 2.1, 0.3, 0.05, ROJO); disco(P, g + 2.1, 0.235, 0.054, BLANCO); });
     m.con(MAT.metal, () => { const Q = reves(P); triangulo(Q, g + 2.78, 0.45, -0.045, '#a5a9ab'); disco(Q, g + 2.1, 0.3, -0.045, '#a5a9ab'); }); texto(P, '40', 0, g + 1.99, 0.22, 0.058, NEGRO); };
-  /** Panel de curva con dos galones. */
-  const galones = (x: number, z: number, cam: P2) => { const P = hacia(x, z, cam); { const [a, , b] = P.en(0, 0, -0.06); palo(a, b, 2.6, 0.07); } const  g = suelo(x, z) + 0.75; m.con(MAT.plastico, () => { P.caja(m, -0.4, 0.4, g, g + 0.42, 0.04, 0.06, '#17181b'); for (const s of [-0.3, 0.04]) poli(P, [[s, g + 0.04], [s + 0.1, g + 0.04], [s + 0.24, g + 0.21], [s + 0.1, g + 0.38], [s, g + 0.38], [s + 0.14, g + 0.21]], 0.064, BLANCO); }); 
-    // En el mismo poste, arriba, una triangular que desde aquí se ve de espaldas; su dibujo no se ha visto y va sin pictograma.
-    m.con(MAT.metal, () => triangulo(P, g + 1.45, 0.42, -0.02, '#a5a9ab')); m.con(MAT.plastico, () => { const Q = reves(P); triangulo(Q, g + 1.45, 0.42, 0.1, ROJO); triangulo(Q, g + 1.45, 0.31, 0.104, BLANCO); }); };
+  /** Panel de curva con dos galones azul marino sobre blanco. */
+  const galones = (x: number, z: number, cam: P2) => { const P = hacia(x, z, cam); { const [a, , b] = P.en(0, 0, -0.06); palo(a, b, 2.6, 0.07); } const  g = suelo(x, z) + 0.75; m.con(MAT.plastico, () => { P.caja(m, -0.4, 0.4, g, g + 0.42, 0.04, 0.06, BLANCO); for (const s of [-0.3, 0.04]) poli(P, [[s, g + 0.04], [s + 0.1, g + 0.04], [s + 0.24, g + 0.21], [s + 0.1, g + 0.38], [s, g + 0.38], [s + 0.14, g + 0.21]], 0.064, '#1d2f6b'); }); 
+    // En el mismo poste, arriba, una triangular que desde aquí se ve de espaldas; vista desde el otro lado es la de resalto.
+    m.con(MAT.metal, () => triangulo(P, g + 1.45, 0.42, -0.02, '#a5a9ab')); m.con(MAT.plastico, () => { const Q = reves(P); triangulo(Q, g + 1.45, 0.42, 0.1, ROJO); triangulo(Q, g + 1.45, 0.31, 0.104, BLANCO); poli(Q, [[-0.16, g + 1.34], [0.16, g + 1.34], [0.16, g + 1.38], [0.1, g + 1.38], [0.07, g + 1.45], [-0.07, g + 1.45], [-0.1, g + 1.38], [-0.16, g + 1.38]], 0.108, NEGRO); }); };
   /** Flecha blanca de dirección hacia el pueblo. */
   const flecha = (x: number, z: number, cam: P2, l: string[]) => { const P = hacia(x, z, cam), b = suelo(x, z) + 1.55, f = (e: number): P2[] => [[-0.55 + e, b + e], [0.32 - e * 0.4, b + e], [0.6 - e, b + 0.25], [0.32 - e * 0.4, b + 0.5 - e], [-0.55 + e, b + 0.5 - e]];
     { const [a, , c] = P.en(0, 0, -0.06); palo(a, c, 2, 0.08); } m.con(MAT.plastico, () => { poli(P, f(0), 0.045, NEGRO); poli(P, f(0.025), 0.05, BLANCO); }); m.con(MAT.metal, () => { poli(reves(P), f(0), -0.044, '#a5a9ab'); }); l.forEach((t, k) => texto(P, t, -0.1, b + 0.28 - k * 0.19, 0.13, 0.054, NEGRO)); };
@@ -63,7 +63,7 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
 
   // ---- calzada ----
   const calles = d.calles.filter((c) => /Virgen|Calle Carretera|Artal|Avenida de Arag|A 1506|Camino de Belchite/.test(c.nombre ?? ''));
-  const eje = (x: number, z: number) => { let o = { p: [x, z] as P2, u: [1, 0] as P2, a: 6, q: Infinity }; for (const c of calles) for (let k = 0; k + 3 < c.p.length; k += 3) { const ax = c.p[k], az = c.p[k + 2], ex = c.p[k + 3] - ax, ez = c.p[k + 5] - az, l = Math.hypot(ex, ez) || 1, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (l * l))), px = ax + ex * t, pz = az + ez * t, q = Math.hypot(px - x, pz - z); if (q < o.q) o = { p: [px, pz], u: [ex / l, ez / l], a: c.ancho, q }; } return o; };
+  const eje = (x: number, z: number, lista = calles) => { let o = { p: [x, z] as P2, u: [1, 0] as P2, a: 6, q: Infinity }; for (const c of lista) for (let k = 0; k + 3 < c.p.length; k += 3) { const ax = c.p[k], az = c.p[k + 2], ex = c.p[k + 3] - ax, ez = c.p[k + 5] - az, l = Math.hypot(ex, ez) || 1, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (l * l))), px = ax + ex * t, pz = az + ez * t, q = Math.hypot(px - x, pz - z); if (q < o.q) o = { p: [px, pz], u: [ex / l, ez / l], a: c.ancho, q }; } return o; };
   const enCasa = (x: number, z: number) => d.edificios.some((q) => dentro(x, z, q.p));
   /** Aparta el punto de las casas, hacia el eje de la calle, hasta que queda en la acera y con sitio alrededor. */
   const libre = (p: P2, a: P2, sep = 0.5): P2 => { const l = Math.hypot(a[0] - p[0], a[1] - p[1]) || 1; let q = p; for (let t = 0; t < l; t += 0.1) { q = [p[0] + ((a[0] - p[0]) * t) / l, p[1] + ((a[1] - p[1]) * t) / l]; let ok = !enCasa(...q); for (let k = 0; ok && k < 8; k++) ok = !enCasa(q[0] + Math.cos((k * Math.PI) / 4) * sep, q[1] + Math.sin((k * Math.PI) / 4) * sep); if (ok) return q; } return q; };
@@ -72,7 +72,7 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   const banda = (a: P2, b: P2, w: number, sobre: number, c: string, mat: number) => m.con(mat, () => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = Math.max(1, Math.ceil(l / 0.6)), v = (t: number, k: number): V3 => { const x = a[0] + u[0] * t - u[1] * k * w * 0.5, z = a[1] + u[1] * t + u[0] * k * w * 0.5; return [x, suelo(x, z) + sobre, z]; }; for (let i = 0; i < n; i++) for (const k of [-1, 0]) m.quad(v((l * i) / n, k), v((l * (i + 1)) / n, k), v((l * (i + 1)) / n, k + 1), v((l * i) / n, k + 1), c, ARRIBA); });
   const cebra = (x: number, z: number, lar: number) => { const e = eje(x, z), n: P2 = [-e.u[1], e.u[0]]; for (let s = -e.a / 2 + 0.3; s + 0.5 < e.a / 2; s += 1) { const c: P2 = [e.p[0] + n[0] * (s + 0.25), e.p[1] + n[1] * (s + 0.25)]; banda([c[0] - (e.u[0] * lar) / 2, c[1] - (e.u[1] * lar) / 2], [c[0] + (e.u[0] * lar) / 2, c[1] + (e.u[1] * lar) / 2], 0.5, 0.222, '#dcd9cf', MAT.enfoscado); } };
   /** Banda reductora de caucho, por módulos atornillados. */
-  const reductor = (x: number, z: number, amarilla: boolean) => { const e = eje(x, z), n: P2 = [-e.u[1], e.u[0]];
+  const reductor = (x: number, z: number, amarilla: boolean, lista = calles) => { const e = eje(x, z, lista), n: P2 = [-e.u[1], e.u[0]];
     // Entre bordillos: se mide de fachada a fachada y se descuentan las aceras.
     const muro = (g: number) => { let t = 0; while (t < 7 && !enCasa(e.p[0] + n[0] * t * g, e.p[1] + n[1] * t * g)) t += 0.05; return t - 1.15; };
     const w0 = muro(-1), w1 = muro(1), ancho = Math.min(4.5, w0 + w1), K = Math.floor(ancho / 0.25); e.p = [e.p[0] + (n[0] * (w1 - w0)) / 2, e.p[1] + (n[1] * (w1 - w0)) / 2]; m.con(MAT.plastico, () => { for (let k = 0; k < K; k++) { const s0 = -ancho / 2 + k * 0.25, c = matiz(amarilla && k % 2 ? '#c89a2c' : '#26262a', azar(k), 0.08); const v = (s: number, t: number, h: number): V3 => { const X = e.p[0] + n[0] * s + e.u[0] * t, Z = e.p[1] + n[1] * s + e.u[1] * t; return [X, suelo(X, Z) + 0.19 + h, Z]; }; const T: P2[] = [[-0.3, 0], [-0.12, 0.05], [0.12, 0.05], [0.3, 0]]; for (let i = 0; i < 3; i++) m.quad(v(s0 + 0.005, T[i][0], T[i][1]), v(s0 + 0.245, T[i][0], T[i][1]), v(s0 + 0.245, T[i + 1][0], T[i + 1][1]), v(s0 + 0.005, T[i + 1][0], T[i + 1][1]), c, ARRIBA); } }); };
@@ -94,12 +94,12 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
 
   // ==== Lo visto ====
   // Faroles de pared.
-  for (const [x, z] of [[232.9, -145], [190.9, -76.8], [200.4, -68.4], [201.1, -91.7], [150.6, -0.5], [155.6, -12.9], [123.8, 29.2], [178.3, 94], [213, 122.2], [203, 113.8], [206.4, 131.3], [211.3, 155.8], [227.5, 60.1], [212.6, -113.5]] as P2[]) { const q = pegada(x, z, 4.6); if (q) colgar(q.P, q.s, q.g); }
+  for (const [x, z] of [[232.9, -145], [190.9, -76.8], [200.4, -68.4], [201.1, -91.7], [150.6, -0.5], [155.6, -12.9], [123.8, 29.2], [178.3, 94], [213, 122.2], [203, 113.8], [206.4, 131.3], [211.3, 155.8], [227.5, 60.1], [212.6, -113.5], [-9.4, -121.5], [-23.4, -78.4], [-6.7, -150], [142.4, 139.8], [154.4, 260.4]] as P2[]) { const q = pegada(x, z, 4.6); if (q) colgar(q.P, q.s, q.g); }
   // Cruce de la avenida de Aragón con la carretera: paso de peatones, bancos y señales.
-  cebra(215, 146, 3); { const n = alBorde(210, 143.6), s = alBorde(220, 148.4); peatones(n[0], n[1], [n[0] + 0.6, n[1] - 9]); peatones(s[0], s[1], [s[0] - 0.6, s[1] + 9]); }
+  cebra(214.5, 147, 4); { const n = alBorde(210, 143.6), s = alBorde(220, 148.4); peatones(n[0], n[1], [n[0] + 0.6, n[1] - 9]); peatones(s[0], s[1], [s[0] - 0.6, s[1] + 9]); }
   { const p = alBorde(220.3, 168.1); resalto40(p[0], p[1], [p[0] - 1.6, p[1] + 9]); } { const p = libre([207.3, 113.4], [207, 125]); galones(p[0], p[1], [207, 125]); }
   banco(222.9, 122.9, [221, 127]); banco(220.8, 135.2, [218.4, 131.6]);
-  reductor(123.4, 31.2, true); reductor(232.5, -141.8, false);
+  reductor(123.4, 31.2, true); reductor(232.5, -141.8, false); reductor(43.9, -59.8, true, d.calles.filter((c) => /Fueros de Arag/.test(c.nombre ?? '')));
   placa(119.1, 29.1, 'AVENIDA', 'DE ARAGÓN'); placa(156.7, -11, 'AVENIDA D. GREGORIO', 'ARTAL MOLINOS'); placa(118.8, 21.1, 'CALLE', 'FUEROS DE ARAGÓN');
   // Plazuela de Artal: fuente de pilar y farola negra con globo. Posición vista; medidas y molduras, estimadas.
   { const [x, z] = alBorde(216.2, -85.1, 0.8), e = eje(x, z), P = hacia(x, z, e.p), g = suelo(x, z), C = '#b9ac93';
@@ -109,13 +109,16 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
     const [a, , b] = P.en(-0.42, 0, 0), [c, , f] = P.en(0.42, 0, 0), [h, , i] = P.en(0, 0, 0.9); segs.push([a, b, c, f], [a, b, h, i], [c, f, h, i]); }
   { const [x, z] = alBorde(225.9, -90.3, 0.6), g = suelo(x, z), R = 0.19, cy = g + 3.32; palo(x, z, 3.1, 0.09, NEGRO); m.con(MAT.metal, () => { poste(m, x, z, g - 0.1, g + 0.7, 0.16, NEGRO); poste(m, x, z, g + 3.08, g + 3.15, 0.2, NEGRO); });
     m.con(MAT.plastico, () => { const v = (i: number, j: number): V3 => { const a = (i / 12) * Math.PI * 2, b = (j / 8) * Math.PI - Math.PI / 2; return [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; }, q = (n: V3): V3 => [x + n[0] * R, cy + n[1] * R, z + n[2] * R]; for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) { const n = v(i + 0.5, j + 0.5); m.quad(q(v(i, j)), q(v(i + 1, j)), q(v(i + 1, j + 1)), q(v(i, j + 1)), '#eeeadd', n); } }); }
+  // Fueros norte: contenedores al final del muro de piedra (sitio aproximado).
+  m.con(MAT.plastico, () => { for (const [x, z, c, t] of [[4.7, -175.6, '#c9a227', '#a98618'], [5.3, -173.6, '#2f6a3c', '#27572f'], [5.9, -171.6, '#2a5d9a', '#244f84']] as [number, number, string, string][]) { const P = hacia(x, z, [x - 9.6, z + 2.6]), g = suelo(x, z);
+    P.caja(m, -0.66, 0.66, g + 0.12, g + 1.2, -0.5, 0.5, c); P.caja(m, -0.7, 0.7, g + 1.2, g + 1.32, -0.54, 0.54, t); for (const q of [-0.5, 0.5]) P.caja(m, q - 0.07, q + 0.07, g, g + 0.14, 0.2, 0.36, NEGRO); const [a, , b] = P.en(-0.66, 0, 0), [e, , f] = P.en(0.66, 0, 0); segs.push([a, b, e, f]); } });
   // Entradas del pueblo.
   { const p = alBorde(332.7, -354.6, 1.2); flecha(p[0], p[1], [p[0] - 2.7, p[1] - 3.4], ['LETUX', 'SAMPER']); } { const p = alBorde(370.6, -335.8, 0.8), e = eje(...p); poblado(p[0], p[1], [p[0] + e.u[0] * 9, p[1] + e.u[1] * 9], 'LETUX'); }
   // Postes de hormigón con luz y su tendido.
-  const virgen = [[180.9, 352.1], [173.1, 393.8], [152.6, 456.3]].map(([x, z]) => posteLuz(x, z)); for (let k = 0; k + 1 < virgen.length; k++) cable(virgen[k], virgen[k + 1], 0.55);
-  posteLuz(183.4, 347.6, 7, true, false);
-  posteLuz(381, -326.8); cable(posteLuz(296.1, -218.5), posteLuz(265.6, -191.6), 0.6);
-  const carr = [posteLuz(284.6, -61.9), posteLuz(292.5, -105.7), posteLuz(299.8, -135.4)]; cable(carr[0], carr[1], 0.6); cable(carr[1], carr[2], 0.45);
+  const virgen = [[177.9, 356.4], [171.6, 388], [166.3, 416.3], [147.9, 454.5]].map(([x, z]) => posteLuz(x, z)); for (let k = 0; k + 1 < virgen.length; k++) cable(virgen[k], virgen[k + 1], 0.55);
+  posteLuz(180.2, 351.4, 7, true, false);
+  posteLuz(380.1, -323.1); cable(posteLuz(292.7, -217.3), posteLuz(268, -194.7), 0.6);
+  const carr = [posteLuz(282.3, -67.8), posteLuz(290.6, -102.4), posteLuz(297, -133.1)]; cable(carr[0], carr[1], 0.6); cable(carr[1], carr[2], 0.45);
   // Cables que cruzan de casa a casa.
   cruce([222, 118], [199, 110], 5.6, 0.35, true); cruce([222, 119], [204, 138], 5.6, 0.35); cruce([167.5, 92.3], [171.7, 85.7], 5.2, 0.15); cruce([231.4, -133], [225.7, -137.5], 5.4, 0.18); cruce([209, 224], [215.6, 227], 5.2, 0.15);
 }

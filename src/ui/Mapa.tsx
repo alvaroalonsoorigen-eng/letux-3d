@@ -26,6 +26,7 @@ function dibujarPlano(d: Datos) {
     g.lineWidth = cl.ancho;
     g.beginPath(); for (let k = 0; k < cl.p.length; k += 3) g[k ? 'lineTo' : 'moveTo'](X(cl.p[k]), Z(cl.p[k + 2])); g.stroke();
   }
+  g.fillStyle = '#dcc5a2'; for (const p of d.parcelas ?? []) { poli(p); g.fill(); }
   for (const e of d.edificios) {
     g.fillStyle = e.uso === 'industrial' || e.uso === 'agricola' ? '#b9ad99' : '#c79a7a';
     poli(e.p); g.fill();

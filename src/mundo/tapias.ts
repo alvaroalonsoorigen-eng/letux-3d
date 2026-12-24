@@ -34,7 +34,7 @@ function simplificar(pts: [number, number][], tol: number): [number, number][] {
   return [...simplificar(pts.slice(0, k + 1), tol).slice(0, -1), ...simplificar(pts.slice(k), tol)];
 }
 const SILLAR = '#c2aa7c', HIERRO = '#2b2b2b', VERDE_TUBO = '#3f6b45', GRIS = '#8a8d8f';
-const PORTONES = { madera: MADERA, verde: '#3f6e3e', gris: '#8f9497', arco: '#5a3a26' } as const;
+const PORTONES = { madera: MADERA, verde: '#3f6e3e', gris: '#8f9497', azul: '#2f6fb8', blanco: '#e6e4de', arco: '#5a3a26' } as const;
 
 function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, number][], tt: TipoTapia, id: string, segs: Seg[]) {
   const tipo = tt.tipo ?? (azar(id) < 0.25 ? 'encalada' : 'piedra');
@@ -67,7 +67,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   else cRem.copy(cMuro).offsetHSL(0, -0.03, 0.06);
   let porton = -1;
   const pc = tt.porton && tt.porton !== 'no' ? PORTONES[tt.porton] : MADERA;
-  if (tt.porton && tt.porton !== 'no' && total > 2.2) {
+  if (tt.porton && tt.porton !== 'no' && total > Math.min(2.2, (tt.porton_w ?? 2.3) + 0.3)) {
     porton = total / 2;
     if (tt.porton_en) {
       let mejor = 1e9, acc = 0;
@@ -142,9 +142,9 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         }
       }
     }
-    if (porton >= acum && porton < acum + L - 1.4 && alto > 1.5) {
-      const s0 = Math.max(0.2, porton - acum), w = Math.min(tt.porton_w ?? (tt.porton ? 2.3 : 2.6), L - s0 - 0.2);
-      if (w > 1.6) {
+    if (porton >= acum && porton < acum + L - Math.min(1.4, tt.porton_w ?? 1.4) && alto > 1.5) {
+      const s0 = Math.max(0.1, porton - acum), w = Math.min(tt.porton_w ?? (tt.porton ? 2.3 : 2.6), L - s0 - 0.1);
+      if (w > (tt.porton_w ? 0.6 : 1.6)) {
         const q0: [number, number] = [ax + ux * s0, az + uz * s0], q1: [number, number] = [ax + ux * (s0 + w), az + uz * (s0 + w)];
         const gq = Math.min(suelo(...q0), suelo(...q1)), hp = Math.min(alto - 0.3, tt.porton_h ?? (tt.porton === 'arco' ? 2.6 : 2.3));
         const qm: [number, number] = [(q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2];
@@ -162,11 +162,11 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
             }
           } else {
             m.quad(P(q0, s, gq), P(q1, s, gq), P(q1, s, gq + hp), P(q0, s, gq + hp), pc, N);
-            const oscuro = tt.porton === 'gris' ? '#6d7275' : tt.porton === 'verde' ? '#2f5a33' : '#4a3424';
-            m.quad(P([qm[0] - ux * 0.03, qm[1] - uz * 0.03], s * 1.02, gq), P([qm[0] + ux * 0.03, qm[1] + uz * 0.03], s * 1.02, gq),
+            const oscuro = tt.porton === 'gris' ? '#6d7275' : tt.porton === 'verde' ? '#2f5a33' : tt.porton === 'azul' ? '#24568f' : tt.porton === 'blanco' ? '#b9b7b0' : '#4a3424';
+            if (w > 1.3) m.quad(P([qm[0] - ux * 0.03, qm[1] - uz * 0.03], s * 1.02, gq), P([qm[0] + ux * 0.03, qm[1] + uz * 0.03], s * 1.02, gq),
               P([qm[0] + ux * 0.03, qm[1] + uz * 0.03], s * 1.02, gq + hp), P([qm[0] - ux * 0.03, qm[1] - uz * 0.03], s * 1.02, gq + hp), oscuro, N);
-            if (tt.porton === 'gris' || tt.porton === 'verde') for (let i = 1; i < (tt.porton === 'verde' ? 16 : 8); i++) {
-              const nn = tt.porton === 'verde' ? 16 : 8;
+            if (tt.porton === 'gris' || tt.porton === 'verde' || tt.porton === 'azul' || tt.porton === 'madera') for (let i = 1; i < (tt.porton === 'verde' || tt.porton === 'madera' ? 16 : 8); i++) {
+              const nn = tt.porton === 'verde' || tt.porton === 'madera' ? 16 : 8;
               const f = i / nn, c: [number, number] = [q0[0] + (q1[0] - q0[0]) * f, q0[1] + (q1[1] - q0[1]) * f];
               m.quad(P([c[0] - ux * 0.015, c[1] - uz * 0.015], s * 1.015, gq), P([c[0] + ux * 0.015, c[1] + uz * 0.015], s * 1.015, gq),
                 P([c[0] + ux * 0.015, c[1] + uz * 0.015], s * 1.015, gq + hp), P([c[0] - ux * 0.015, c[1] - uz * 0.015], s * 1.015, gq + hp), oscuro, N);

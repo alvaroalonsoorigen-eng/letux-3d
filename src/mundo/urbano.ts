@@ -44,6 +44,7 @@ type Acera = { ancho: number; alto: number; color: string; mat: number; firme: n
 /** Tipo de acera de cada calle, comprobado en Street View. Sin entrada: sin acera. */
 export function aceraDe(c: Calle | null, z = -999): Acera | null {
   const n = c?.nombre ?? '';
+  if (c?.firme === 'tierra') return null;
   // El arranque de Gregorio Artal es estrecho: franja de ladrillo de menos de un metro a cada lado.
   if (/Gregorio Artal/.test(n) && z > -62) return { ancho: 0.85, alto: 0.09, color: '#a88478', mat: MAT.adoquin, firme: 0.15 };
   // Avenida de Aragón, tramo del casco: ladrillo rojizo con bordillo bajo.
@@ -52,7 +53,7 @@ export function aceraDe(c: Calle | null, z = -999): Acera | null {
   if (/Mínguez|La Muela|Frontón|Carretería|Eras/.test(n)) return ras(0.13);
   // Calle Huerta: franja de hormigón liso a ras, más clara que las losas del centro, sin ladrillo ni bordillo.
   if (/Huerta/.test(n)) return { ancho: 0.95, alto: 0.012, color: '#b3a692', mat: MAT.hormigon, firme: 0.13 };
-  if (/Fueros de Arag/.test(n)) return { ancho: 0.95, alto: 0.07, color: '#a88478', mat: MAT.adoquin, firme: 0.16 };
+  if (/Fueros de Arag/.test(n)) return { ancho: 0.95, alto: 0.07, color: '#a88478', mat: MAT.adoquin, firme: 0.13 };
   if (/Constituci/.test(n)) return { ancho: 0.7, alto: 0.09, color: '#b08d80', mat: MAT.adoquin, firme: 0.16 };
   if (/Gregorio Artal|Calle Carretera/.test(n)) return { ancho: 1.9, alto: 0.12, color: '#bdb4a4', mat: MAT.hormigon, firme: 0.15 };
   if (/Avenida de la Virgen/.test(n)) return { ancho: 1.3, alto: 0.12, color: '#b7b0a4', mat: MAT.hormigon, firme: 0.19 };

@@ -13,6 +13,8 @@ export type Fachada = {
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
   cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
  ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string }[];
+  /** pl: 1 si la cubierta es plana. */
+  pl?: number;
   /** qc: color de las cadenas de esquina. */
   qc?: string;
   /** lo: color del vuelo de los balcones y de los alféizares. */
@@ -28,7 +30,7 @@ type Json = {
   terreno: { casco: MetaRejilla; entorno: MetaRejilla; colorCasco?: number };
   edificios: Edificio[]; calles: Calle[]; cauces: Calle[]; zonas: Zona[]; pois: Poi[];
   arboles?: number[][];
-  tapias?: number[][];
+  parcelas?: number[][]; tapias?: number[][];
   tapiaTipos?: TipoTapia[];
   sinContencion?: number[][];
   marquesinas?: number[][];
@@ -38,7 +40,7 @@ type Json = {
 export type TipoTapia = {
   tipo?: 'piedra' | 'encalada' | 'sillar' | 'tapial' | 'poyete' | 'verja' | 'barandilla' | 'jardin' | 'malla' | 'terraza';
   alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
-  porton?: 'no' | 'madera' | 'verde' | 'gris' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
+  porton?: 'no' | 'madera' | 'verde' | 'gris' | 'azul' | 'blanco' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
  reja_color?: string; reja_h?: number;
   /** Aparejo (el mismo número que en las fachadas) y remate, cuando se han visto en la calle. */
   marco?: number; remate?: 'teja' | 'losa' | 'piedras' | 'nada';

@@ -3,7 +3,7 @@ import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../dato
 import { ShapeUtils, Vector2 } from 'three';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
-import { bola, hojas, poste, prisma, type Suelo } from './piezas';
+import { bola, hojas, prisma, type Suelo } from './piezas';
 
 type P2 = [number, number];
 const ARRIBA: V3 = [0, 1, 0], FORJA = '#1d1c1b';
@@ -226,7 +226,7 @@ function ruinaEsquina(d: Datos, m: Malla) {
   });
 }
 
-export function mallaPlaza(d: Datos, suelo: Suelo, m: Malla, segs: [number, number, number, number][]) {
+export function mallaPlaza(d: Datos, _suelo: Suelo, m: Malla, segs: [number, number, number, number][]) {
   if (d.origen.lat !== 41.2551) return;
   const plana = ISLETA.flat(), y: Suelo = (x, z) => alturaTerreno(d, x, z) + ALTO;
   // Losa de árido lavado: fondo de color arena, y en rosa la cuña de la fuente, el lado sur y la franja de la acera oeste.
@@ -292,15 +292,6 @@ export function mallaPlaza(d: Datos, suelo: Suelo, m: Malla, segs: [number, numb
     m.con(MAT.metal, () => { cilindro(m, x, z, g, g + 0.01, 0.36, 0.36, '#6a5a4b', 24); cilindro(m, x, z, g, g + 0.013, 0.31, 0.31, '#4a3a30', 24); for (let i = -5; i <= 5; i++) { const l = Math.sqrt(0.085 - (i * 0.05) ** 2) * 2; prisma(m, x + i * 0.05, z, 0, 1, l, 0.02, g, g + 0.019, '#5a483c'); } });
   }
   fuente(m, -6.75, -18.65, y(-6.75, -18.65)); segs.push([-7.05, -18.65, -6.45, -18.65], [-6.75, -18.95, -6.75, -18.35]);
-  { // Contenedor verde junto al murete de la terraza.
-    const [x, z] = [-11.2, 9.2], g = suelo(x, z);
-    m.con(MAT.plastico, () => { prisma(m, x, z, 0.24, 0.97, 1.3, 0.95, g + 0.15, g + 1.05, '#2c4a33'); prisma(m, x, z, 0.24, 0.97, 1.36, 1.0, g + 1.05, g + 1.16, '#345a3d'); for (const s of [-0.5, 0.5]) for (const t of [-0.35, 0.35]) poste(m, x + 0.24 * s - 0.97 * t, z + 0.97 * s + 0.24 * t, g, g + 0.16, 0.1, '#1c1c1c'); });
-    segs.push([x - 0.4, z - 0.6, x + 0.4, z + 0.6], [x + 0.4, z - 0.6, x - 0.4, z + 0.6]);
-  }
-  { // Dos escalones de piedra en el extremo norte del murete.
-    const [x, z] = [-13.2, 7.4], g = suelo(x, z);
-    m.con(MAT.piedra, () => { prisma(m, x, z, 0.97, -0.24, 1.9, 0.45, g - 0.3, g + 0.17, '#a99b83'); prisma(m, x + 0.1, z + 0.42, 0.97, -0.24, 1.9, 0.45, g - 0.3, g + 0.34, '#a19379'); });
-  }
   ruinaEsquina(d, m);
   // Alcorques de los dos árboles de la acera.
   for (const [x, z] of [[5.35, -17.3], [4.95, -4.4]] as P2[]) { const g = alturaTerreno(d, x, z) + 0.235; m.con(MAT.hormigon, () => prisma(m, x, z, 1, 0.09, 0.86, 0.86, g - 0.05, g + 0.012, '#8d877b')); m.con(MAT.tierra, () => prisma(m, x, z, 1, 0.09, 0.7, 0.7, g - 0.05, g + 0.016, '#5e4c3a')); }
