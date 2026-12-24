@@ -79,6 +79,7 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
           <div className="lugares">{LUGARES.slice(1, 5).map((l) => <button key={l.nombre} disabled={!cargado} onClick={() => entrar(l)}>{l.nombre}</button>)}</div>
         </>}
         <button className="como" onClick={() => abrirAyuda(true)}>Cómo jugar</button>
+        <a className="como" href="./que-ver-en-letux/">Qué ver en Letux</a>
         <p className="nota">{TACTIL
           ? 'Mando de la derecha para andar. Arrastra el resto de la pantalla para mirar.'
           : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para andar, ratón para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>

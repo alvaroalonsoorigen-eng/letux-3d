@@ -138,12 +138,12 @@ export function portonR(mm: Malla, m: Malla, P: Pared, h: Hueco, c: C, metal: bo
     });
     return;
   }
-  if (COCHERA === 'persiana' || (metal && azar(sem) < 0.6)) {
+  if (COCHERA === 'persiana' || (metal && COCHERA !== 'hojas' && azar(sem) < 0.6)) {
     lamas(m, P, a + 0.03, b - 0.03, y0, y1, -D + 0.01, c, 0.09);
     m.con(MAT.metal, () => { for (const s of [a, b - 0.05]) P.caja(m, s, s + 0.05, y0, y1, -D, -D + 0.06, osc); });
     return;
   }
-  const hojas = w > 3.2 && metal ? 3 : 2, hw = w / hojas;
+  const hojas = (w > 3.2 || (COCHERA === 'hojas' && w > 2.8)) && metal ? 3 : 2, hw = w / hojas;
   m.con(metal ? MAT.metal : MAT.madera, () => {
     for (let k = 0; k < hojas; k++) {
       const q = a + k * hw + 0.008, r = a + (k + 1) * hw - 0.008, n = Math.max(3, Math.round(hw / (metal ? 0.2 : 0.15)));

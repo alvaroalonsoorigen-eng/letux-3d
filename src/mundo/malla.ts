@@ -24,7 +24,7 @@ export class Malla {
   private tipo = new Int8Array(this.cabe * 4);
   /** Solo existe si hay muros con aparejo: las piezas sueltas se apañan con `tipo`. */
   private asp: Float32Array | null = null;
-  marco: { ox: number; oz: number; ux: number; uz: number; tipo: number; L: number; g?: number } | null = null;
+  marco: { ox: number; oz: number; ux: number; uz: number; tipo: number; L: number; g?: number; g1?: number } | null = null;
   /** Material de lo que se dibuje a partir de ahora mientras `marco` sea null. */
   mat: number = MAT.liso;
   /** Dirección de las baldosas en el suelo, en radianes: así siguen la calle y no el norte. */
@@ -69,7 +69,7 @@ export class Malla {
       nor[k] = nx; nor[k + 1] = ny; nor[k + 2] = nz;
       if (!asp) { this.tipo[k + 2] = this.mat; this.tipo[k + 1] = Math.round(this.giro * 40); }
       // u, v en metros sobre el muro; g es la cota de la calle para la suciedad del pie.
-      else if (f) { asp[k] = (v[0] - f.ox) * f.ux + (v[2] - f.oz) * f.uz; asp[k + 1] = v[1]; asp[k + 2] = f.tipo; asp[k + 3] = f.tipo >= 10 ? f.L : f.g ?? -999; }
+      else if (f) { asp[k] = (v[0] - f.ox) * f.ux + (v[2] - f.oz) * f.uz; asp[k + 1] = v[1]; asp[k + 2] = f.tipo; asp[k + 3] = f.tipo >= 10 && f.tipo < 30 ? f.L : f.g === undefined ? -999 : f.g + ((f.g1 ?? f.g) - f.g) * Math.max(0, Math.min(1, asp[k] / (f.L || 1))); }
       else { asp[k + 2] = this.mat; asp[k + 1] = Math.round(this.giro * 40); }
     }
   }

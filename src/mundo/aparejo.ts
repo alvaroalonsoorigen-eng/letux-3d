@@ -76,6 +76,8 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   if (tipo > 0.5) {
     float u = a.x, v = a.y, pie = a.w, L = 1e3;
     float esq = floor(tipo / 10.); tipo -= esq * 10.;
+    // 37: revoco deteriorado de una casa en uso, con pocas calvas; el 7 a secas es el de las ruinas.
+    bool leve = esq > 2.5; if (leve) esq = 0.;
     if (esq > 0.5) { L = a.w; pie = -999.; }
     vec2 q = vec2(u, v);
     float capa = 0., t = 2.4, f = 0.9, rel = 0.8;
@@ -104,7 +106,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
       if (tipo == 7.) {
         // Revoco viejo: asoma la mampostería por donde se ha caído, más cerca del suelo.
         float alto = pie > -900. ? clamp((v - pie) / 4., 0., 1.) : 0.6;
-        float k = nubes(q * vec2(0.9, 1.1) + 11.) + (0.16 - alto * 0.2);
+        float k = nubes(q * vec2(0.9, 1.1) + 11.) + (leve ? 0.03 - alto * 0.1 : 0.16 - alto * 0.2);
         float borde = smoothstep(0.57, 0.6, k);
         vec3 piedra = vec3(0.47, 0.36, 0.23) * grano(q / 2.3, 3., 1.);
         s.c = mix(s.c * mix(1., 0.75, smoothstep(0.5, 0.57, k)), piedra, borde);
@@ -312,9 +314,8 @@ export const comunes = { uT: { value: 0 }, u2k: { value: 0 }, tGrano2: { value: 
 /** Un único material para todo lo que sale de Malla. `capa` separa superficies casi coplanares. */
 export function materialMuros(mats: Materiales, capa = 0) {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide });
-  if (capa) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -capa * 4; } // sin factor de pendiente: hacía asomar los cantos a través de otras piezas
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, comunes);
+    Object.assign(s.uniforms, comunes); s.uniforms.uCapa = { value: capa * 0.0012 };
     s.uniforms.tGrano = { value: mats.grano };
     s.uniforms.tRelieve = { value: mats.relieve };
     s.uniforms.tOrto = { value: mats.orto };
@@ -322,7 +323,9 @@ export function materialMuros(mats: Materiales, capa = 0) {
     s.uniforms.tLejos = { value: mats.lejos };
     s.uniforms.uLejos = { value: new Vector4(...(ORTO.lejos as [number, number, number, number])) };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\n' + GLSL_V)
+      .replace('#include <common>', '#include <common>\nuniform float uCapa;\n' + GLSL_V)
+      // Adelanta la profundidad en proporción a la distancia. Con polygonOffset, el canto de los postes asomaba por delante de las señales.
+      .replace('#include <project_vertex>', '#include <project_vertex>\nif (uCapa > 0.) { vec4 ade = projectionMatrix * vec4(mvPosition.xyz * (1. - uCapa), 1.); gl_Position.z = ade.z / ade.w * gl_Position.w; }')
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= vColor.rgb;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAsp = tipo > 0.5 ? vec4(muro.xy / 400., tipo, muro.z < -32700. ? -999. : muro.z / 400.) : vec4(0., giro, tipo, 0.); vMun = (modelMatrix * vec4(position, 1.)).xyz; vNor = normal;');
     s.fragmentShader = s.fragmentShader
@@ -333,7 +336,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros7';
+  m.customProgramCacheKey = () => 'muros27';
   return m;
 }
 
@@ -367,11 +370,14 @@ function pila(talla: number, letra: string, anis: number, capas = Array.from({ l
 
 let fina: Promise<void> | null = null;
 /** Santiago Mínguez y la plaza: revoco, piedra, hormigón y enfoscado a 2048 píxeles (1024 en el móvil). */
-export function cargarFina() {
+export function cargarFina(gl: WebGLRenderer, quieto: () => boolean) {
   if (fina || document.getElementById('datos-pueblo')) return;
   const talla = TACTIL ? 1024 : 2048;
+  // Subir estas fotos a la tarjeta gráfica cuesta un tirón: se hace de una en una y mientras la persona está parada (como mucho 20 s de espera).
+  const pausa = () => new Promise<void>((ok) => { const t0 = performance.now(); let n = 0; const mira = () => { n = quieto() ? n + 1 : 0; if (n >= 4 || performance.now() - t0 > 20000) ok(); else setTimeout(mira, 100); }; mira(); });
   fina = (async () => {
-    const a = await pila(talla, 'c', 8, [2, 3, 8, 0]), b = await pila(talla, 'n', 8, [2, 3, 8, 0]);
+    const a = await pila(talla, 'c', 8, [2, 3, 8, 0]); await pausa(); gl.initTexture(a);
+    const b = await pila(talla, 'n', 8, [2, 3, 8, 0]); await pausa(); gl.initTexture(b);
     comunes.tGrano2.value = a; comunes.tRelieve2.value = b; comunes.u2k.value = 1;
   })().catch(() => { /* sin alta definición se sigue con la normal */ });
 }

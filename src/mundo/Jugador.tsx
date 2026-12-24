@@ -42,6 +42,18 @@ function distEdificio(d: Datos, especial: string, x: number, z: number, px: numb
   return m;
 }
 
+const CAJAS = new WeakMap<Datos, { c: Datos['calles'][number]; x0: number; x1: number; z0: number; z1: number }[]>();
+/** Caja de cada calle con nombre, para no repasar todos sus tramos al buscar en cuál se está. */
+function cajas(d: Datos) {
+  let r = CAJAS.get(d);
+  if (!r) CAJAS.set(d, r = d.calles.filter((c) => c.nombre).map((c) => {
+    const m = c.ancho / 2 + 3; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let k = 0; k < c.p.length; k += 3) { x0 = Math.min(x0, c.p[k]); x1 = Math.max(x1, c.p[k]); z0 = Math.min(z0, c.p[k + 2]); z1 = Math.max(z1, c.p[k + 2]); }
+    return { c, x0: x0 - m, x1: x1 + m, z0: z0 - m, z1: z1 + m };
+  }));
+  return r;
+}
+
 function lugar(d: Datos, x: number, z: number): string {
   const poi = (radio: number) => {
     let n = '', dmin = radio;
@@ -59,14 +71,14 @@ function lugar(d: Datos, x: number, z: number): string {
   mejor = poi(28);
   if (mejor) return mejor;
   let dcalle = Infinity;
-  for (const c of d.calles) {
-    if (!c.nombre) continue;
+  for (const { c, x0, x1, z0, z1 } of cajas(d)) {
+    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
     for (let k = 0; k + 3 < c.p.length; k += 3) {
       const ax = c.p[k], az = c.p[k + 2], bx = c.p[k + 3], bz = c.p[k + 5];
       const ux = bx - ax, uz = bz - az, l2 = ux * ux + uz * uz || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / l2));
       const r = Math.hypot(x - ax - ux * t, z - az - uz * t);
-      if (r < c.ancho / 2 + 2.5 && r < dcalle) { dcalle = r; mejor = c.nombre; }
+      if (r < c.ancho / 2 + 2.5 && r < dcalle) { dcalle = r; mejor = c.nombre!; }
     }
   }
   return mejor;
@@ -80,7 +92,7 @@ export function Jugador({ datos, paredes, libre, sol }: {
   const sombra = useRef('');
   const pos = useRef({ x: 0, z: 0, y: 0, vuelo: 0, v: 0 });
   const aterrizar = useRef(false);
-  const reloj = useRef(0);
+  const reloj = useRef(0), rotulado = useRef([1e9, 0]);
   const limites = useMemo(() => {
     const c = datos.casco;
     return { x0: c.x0 - 150, x1: c.x0 + (c.nx - 1) * c.paso + 150, z0: c.z0 - 150, z1: c.z0 + (c.nz - 1) * c.paso + 150 };
@@ -115,6 +127,7 @@ export function Jugador({ datos, paredes, libre, sol }: {
       const prisa = t.has('ShiftLeft') || t.has('ShiftRight') || joy > 0.92;
       const v = (entrada.rapido ? RAPIDO * (prisa ? 1.6 : 1) : prisa ? CORRER : ANDAR) * (entrada.aereo ? 5 : 1);
       if (n > 0.01) {
+        entrada.movido = performance.now();
         const s = Math.sin(entrada.yaw), c = Math.cos(entrada.yaw);
         const dx = (-s * fwd + c * lado) * v * dt, dz = (-c * fwd - s * lado) * v * dt;
         if (entrada.aereo) { p.x += dx; p.z += dz; }
@@ -149,7 +162,7 @@ export function Jugador({ datos, paredes, libre, sol }: {
     }
 
     reloj.current += dt;
-    if (reloj.current > 0.4) { reloj.current = 0; setUi({ lugar: lugar(datos, p.x, p.z) }); }
+    if (reloj.current > 0.4 && Math.hypot(p.x - rotulado.current[0], p.z - rotulado.current[1]) > 0.7) { reloj.current = 0; rotulado.current = [p.x, p.z]; setUi({ lugar: lugar(datos, p.x, p.z) }); }
   });
   return null;
 }

@@ -12,6 +12,8 @@ export const LUGARES: Lugar[] = [
   { nombre: 'Calle Huerta', que: 'Junto a las huertas', x: 115, z: 85, yaw: 125, pitch: 4 },
   { nombre: 'Iglesia y palacio', que: 'Marqueses de Lazán', x: -6, z: 0, yaw: 95, pitch: 14 },
   { nombre: 'Ermita', que: 'Virgen de los Dolores', x: 178, z: 536, yaw: 88, pitch: 8 },
+  { nombre: 'Frontón', que: 'Junto al camino de Belchite', x: 221, z: -122, yaw: -126, pitch: 8 },
+  { nombre: 'Piscinas', que: 'Junto a la A-1506', x: 284.5, z: -371, yaw: 63, pitch: -6 },
 ];
 export function irA(l: Lugar) {
   entrada.ir = l;
@@ -28,6 +30,10 @@ export const entrada = {
   x: 0, z: 0,
   /** Sitio al que saltar en el próximo fotograma. */
   ir: null as Lugar | null,
+  /** Momento del último giro o paso: las cargas pesadas esperan a que la persona esté quieta. */
+  movido: 0,
+  /** Nivel de detalle que aguanta el aparato: 1 completo; baja si no llega a una imagen fluida. */
+  nivel: 1,
 };
 
 /** Preferencias que se recuerdan entre visitas (si el navegador lo permite). */
@@ -98,6 +104,7 @@ addEventListener('blur', () => entrada.teclas.clear());
 
 export const SENS_RATON = 0.0022, SENS_DEDO = 0.0055;
 export function girar(dx: number, dy: number, sens: number) {
+  entrada.movido = performance.now();
   entrada.yaw -= dx * sens;
   entrada.pitch = Math.max(-1.35, Math.min(1.35, entrada.pitch - dy * sens));
 }

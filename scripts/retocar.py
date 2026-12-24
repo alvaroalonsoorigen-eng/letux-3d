@@ -48,6 +48,22 @@ def funde(a, b):
         if ig(act[1], r[0]) and todos: return None
     # Quita los puntos que quedan en mitad de una fachada recta.
     return [p for i, p in enumerate(r) if ds(p, r[i - 1], r[(i + 1) % len(r)])[0] > .12]
+# Volúmenes que en la calle no ocupan toda su planta del Catastro: cada uno se cambia por las piezas vistas en foto.
+for _id, _piezas in json.load(open(R + '/scripts/street_view.json')).get('partir', {}).items():
+    _e = next((e for e in d['edificios'] if e['id'] == _id), None)
+    if _e is None: print('no se puede partir', _id); continue
+    for _q in _piezas:
+        _v = next((e for e in d['edificios'] if e['id'] == _q['id']), None)
+        if _v is None: _v = {**_e}; d['edificios'].append(_v)
+        _v.update(_q)
+# Puntos de fachada que faltan en el contorno del Catastro (medianera o quiebro visto en la calle): se meten en su lado más cercano.
+for _id, _ps in json.load(open(R + '/scripts/street_view.json')).get('vertices', {}).items():
+    _e = next((e for e in d['edificios'] if e['id'] == _id), None)
+    if _e is None: print('sin volumen para el vértice', _id); continue
+    for _p in _ps:
+        _r = pts(_e['p'])
+        if min(math.dist(_p, q) for q in _r) < .05: continue
+        _i = min(range(len(_r)), key=lambda i: ds(_p, _r[i], _r[(i + 1) % len(_r)])[0]); _e['p'][2 * _i + 2:2 * _i + 2] = _p
 # Casas que el Catastro parte en varios volúmenes con la misma altura y que en la calle son una sola fachada (Street View).
 for ref, partes in json.load(open(R + '/scripts/street_view.json')).get('fundir', {}).items():
     g = [next((e for e in d['edificios'] if e['id'].startswith(ref) and e['id'].endswith('_part' + str(k))), None) for k in partes]
@@ -144,7 +160,7 @@ for e in eds:
         i = next(i for i in range(0, len(e['p']), 2) if math.dist(e['p'][i:i + 2], (32.8, 98.2)) < .05); e['p'][i:i] = [34.97, 101.08]
 for e in eds:
     ref = e['id'].split('_')[0]
-    if ref == 'fundir': continue
+    if ref in ('fundir', 'partir', 'vertices'): continue
     capas = [t.get(ref) or t.get(ref[:7]), sv.get(ref[:7]), sv.get(e['id'])]
     if not any(capas): continue
     f = e.setdefault('fachada', {'m': 'r', 'c': '#d8ccb8', 'k': '#6a5a48'})

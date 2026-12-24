@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, Group, type Material, Mesh as MeshCls, type Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture } from 'three';
 import { alturaSuelo, caja, dentro, type Datos } from '../datos';
-import { TACTIL, URL_, getUi } from '../entrada';
+import { TACTIL, URL_, entrada, getUi } from '../entrada';
 import { Paredes } from './colision';
 import { Arboles } from './Arboles';
 import { cargarFina, comunes, materialMuros, type Materiales } from './aparejo';
@@ -64,8 +64,8 @@ function Detalles({ pueblo, mat }: { pueblo: Pueblo; mat: Material }) {
   useFrame((_, dt) => {
     const q = e.current, g = grupo.current;
     if (!g) return;
-    // Como mucho dos trozos nuevos por fotograma, para que no se note el tirón.
-    for (let k = 0; k < 2 && q.listas.length; k++) { const [c, p] = q.listas.shift()!, m = malla(p, mat, false); g.add(m); q.puestas.set(c, { m, p }); q.t = 1; }
+    // Trozos nuevos de uno en uno (dos en ordenador), para que no se note el tirón.
+    for (let k = 0; k < (TACTIL ? 1 : 2) && q.listas.length; k++) { const [c, p] = q.listas.shift()!, m = malla(p, mat, false); g.add(m); q.puestas.set(c, { m, p }); q.t = 1; }
     q.t += dt;
     if (q.t < 0.2) return;
     q.t = 0;
@@ -84,8 +84,8 @@ function Detalles({ pueblo, mat }: { pueblo: Pueblo; mat: Material }) {
       const l = Math.hypot(d(k), Math.max(0, y - 12));
       if (l > CERCA + 50) { g.remove(v.m); v.p.g.dispose(); q.puestas.delete(k); continue; }
       v.m.visible = l < CERCA + 6;
-      v.p.g.setDrawRange(0, l < MEDIO ? v.p.total : l < POCO ? v.p.medio : v.p.grande);
-      const s = l < SOMBRA; if (s !== v.m.castShadow) { v.m.castShadow = s; gl.shadowMap.needsUpdate = true; }
+      v.p.g.setDrawRange(0, l < MEDIO * entrada.nivel ? v.p.total : l < POCO * entrada.nivel ? v.p.medio : v.p.grande);
+      const s = l < SOMBRA * entrada.nivel; if (s !== v.m.castShadow) { v.m.castShadow = s; gl.shadowMap.needsUpdate = true; }
     }
   });
   return <group ref={grupo} name="detalles" />;
@@ -124,12 +124,12 @@ function Medidor({ montaje }: { montaje: number }) {
 /** Zonas en alta definición: Santiago Mínguez y la plaza de España. */
 function AltaDefinicion({ datos }: { datos: Datos }) {
   const puntos = useMemo(() => [[-6, -8], [106.5, 8.8], [86.4, -19.9], [230, -115], [280, -385], [215, 130], [152, -8], ...datos.calles.filter((c) => /Santiago Mínguez|Calle Huerta|Avenida de Aragón/.test(c.nombre ?? '')).flatMap((c) => { const r: number[][] = []; for (let k = 0; k < c.p.length; k += 3) r.push([c.p[k], c.p[k + 2]]); return r; })], [datos]);
-  const t = useRef(0);
-  useFrame(({ camera }, dt) => {
+  const t = useRef(0), quieto = () => performance.now() - entrada.movido > 250;
+  useFrame(({ camera, gl }, dt) => {
     comunes.uT.value = (comunes.uT.value + Math.min(dt, 0.1)) % 600;
     if ((t.current += dt) < 1.5 || !getUi().dentro) return;
     t.current = 0;
-    if (puntos.some(([x, z]) => Math.hypot(x - camera.position.x, z - camera.position.z) < 90)) cargarFina();
+    if (puntos.some(([x, z]) => Math.hypot(x - camera.position.x, z - camera.position.z) < 90)) cargarFina(gl, quieto);
   });
   return null;
 }
@@ -175,21 +175,44 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <Jardin suelo={suelo} />
       <AltaDefinicion datos={datos} />
       <Calidad />
+      <Recupera />
       <Jugador datos={datos} paredes={paredes} libre={libre} sol={sol} />
     </>
   );
 }
 
+/** Si el móvil le quita la tarjeta gráfica a la página (al cambiar de aplicación), se recarga en el mismo sitio: las piezas ya no guardan copia en memoria. */
+function Recupera() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const c = gl.domElement, vuelve = (e: Event) => {
+      e.stopImmediatePropagation();
+      const u = new URL(location.href);
+      if (getUi().dentro) { const g = (r: number) => ((r * 180) / Math.PI).toFixed(1); u.searchParams.set('pos', `${entrada.x.toFixed(2)},${entrada.z.toFixed(2)},0`); u.searchParams.set('yaw', g(entrada.yaw)); u.searchParams.set('pitch', g(entrada.pitch)); u.searchParams.set('go', '1'); }
+      location.replace(u);
+    };
+    c.addEventListener('webglcontextrestored', vuelve, true);
+    return () => c.removeEventListener('webglcontextrestored', vuelve, true);
+  }, [gl]);
+  return null;
+}
+
 /** Ajusta la nitidez a lo que dé el aparato: baja por pasos si no llega y sube hasta 2K en ordenador si le sobra. */
 function Calidad() {
   const setDpr = useThree((s) => s.setDpr), dpr = useThree((s) => s.viewport.dpr), ao = !TACTIL && URL_.has('maxima');
-  const m = useRef({ t: -3, n: 0, tope: Math.min(devicePixelRatio || 1, TACTIL ? 1.5 : 2) });
+  const m = useRef({ t: -3, n: 0, mal: 0, tope: Math.min(devicePixelRatio || 1, TACTIL ? 1.5 : 2) });
   useFrame((_, dt) => {
     if (document.hidden || dt > 0.5 || !getUi().dentro) return;
     const q = m.current; q.t += dt; if (q.t > 0) q.n++;
     if (q.t < 2.5) return;
     const fps = q.n / q.t; q.t = -0.5; q.n = 0;
-    if (fps < 40 && dpr > 0.7) { q.tope = Math.max(0.7, dpr - (fps < 25 ? 0.4 : 0.2)); setDpr(q.tope); }
+    // Hacen falta dos medidas malas seguidas (o una muy mala): un tirón suelto al cargar no cambia la calidad.
+    q.mal = fps < 45 ? q.mal + 1 : 0;
+    if (q.mal >= 2 || fps < 25) {
+      q.mal = 0;
+      if (dpr > 0.85) { q.tope = Math.max(0.8, dpr - (fps < 25 ? 0.4 : 0.2)); setDpr(q.tope); }
+      else if (entrada.nivel > 0.5) entrada.nivel = Math.max(0.5, entrada.nivel - 0.2); // con menos nitidez no basta: menos detalle lejano
+    }
     else if (fps > 56 && dpr < q.tope - 0.05) setDpr(Math.min(q.tope, dpr + 0.25));
   });
   return ao ? <Suspense><Efectos /></Suspense> : null;

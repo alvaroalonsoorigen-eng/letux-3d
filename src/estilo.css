@@ -56,6 +56,7 @@ kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; display: inline-block; pa
 
 
 .como { margin: 14px 0 0; padding: 8px 14px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--gules); text-decoration: underline; text-underline-offset: 3px; }
+a.como { display: inline-block; }
 .pasos { margin: 4px 0 14px; } .pasos > div { padding: 9px 0; border-top: 1px solid #e4dccf; }
 .pasos dt { font-weight: 700; font-size: 15.5px; } .pasos dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--gris); }
 .alterna { width: 100%; min-height: 44px; margin-bottom: 8px; border: 1px solid #d9d0c2; border-radius: 8px; background: #fff; font-size: 14.5px; font-weight: 600; }
