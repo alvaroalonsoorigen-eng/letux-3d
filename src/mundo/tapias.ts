@@ -34,7 +34,7 @@ function simplificar(pts: [number, number][], tol: number): [number, number][] {
   return [...simplificar(pts.slice(0, k + 1), tol).slice(0, -1), ...simplificar(pts.slice(k), tol)];
 }
 const SILLAR = '#c2aa7c', HIERRO = '#2b2b2b', VERDE_TUBO = '#3f6b45', GRIS = '#8a8d8f';
-const PORTONES = { madera: MADERA, verde: '#3f6e3e', gris: '#8f9497', azul: '#2f6fb8', blanco: '#e6e4de', arco: '#5a3a26' } as const;
+const PORTONES = { madera: MADERA, verde: '#3f6e3e', gris: '#8f9497', azul: '#2f6fb8', blanco: '#e6e4de', arco: '#5a3a26', amarillo: '#b08a35' } as const;
 
 function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, number][], tt: TipoTapia, id: string, segs: Seg[]) {
   const tipo = tt.tipo ?? (azar(id) < 0.25 ? 'encalada' : 'piedra');
@@ -104,7 +104,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     const ya = cima[k], yb = cima[k + 1];
     const P = (p: [number, number], s: number, y: number): V3 => { const n = p === p0 ? N0 : p === p1 ? N1 : [nx, nz]; return [p[0] + n[0] * s, y, p[1] + n[1] * s]; };
     if (alto > 0.05) {
-      m.marco = marco ? { ox: ax - ux * acum, oz: az - uz * acum, ux, uz, tipo: marco, L } : null; // el aparejo sigue de un tramo a otro
+      m.marco = marco ? { ox: ax - ux * (acum % 40), oz: az - uz * (acum % 40), ux, uz, tipo: marco, L } : null; // el aparejo sigue de un tramo a otro; el cocido no guarda más de 81 m seguidos
       for (const s of [h, -h]) m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);
       // Testeros con el mismo aparejo que el muro.
       m.marco = marco ? { ox: ax, oz: az, ux: nx, uz: nz, tipo: marco, L: grueso } : null;
@@ -152,9 +152,11 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       if (reja.tablas) {
         for (const hh of [0.12, 0.42, 0.72]) largo(hh, 0.03, 0.2, reja.color);
       } else if (reja.malla) {
-        largo(H + 0.15, 0.05, 0.05, GRIS);
+        // Con postes de madera la malla va tensada con alambres, sin tubo arriba.
+        if (tt.reja_color) for (let hh = 0.1; hh < H + 0.12; hh += 0.18) largo(hh, 0.012, 0.012, '#9ea5a9');
+        else largo(H + 0.15, 0.05, 0.05, GRIS);
         if (tt.opaca) largo(0.05, 0.02, H + 0.05, '#2f5a3c');
-        else for (const hh of [0.35, 0.75, 1.15]) if (hh < H) largo(hh, 0.015, 0.015, '#9ea5a9');
+        else if (!tt.reja_color) for (const hh of [0.35, 0.75, 1.15]) if (hh < H) largo(hh, 0.015, 0.015, '#9ea5a9');
       } else {
         largo(H - 0.05, 0.05, 0.05, reja.color);
         largo(0.08, 0.03, 0.03, reja.color);

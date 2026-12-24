@@ -98,8 +98,19 @@ for s in (0.8, 1.15, 1.6, 2.2, 3.0):
             cand.append((v * (1 + 0.1 * s), i, j, 1.55 * s, g_ - r_, g_ - b_))
 # Vistos a mano en la foto: copas pegadas a las casas que la regla de sombras descarta, y manchas que no son árboles (toldos, coches, camiones).
 A_MANO = [(260.5, -213.7, 2.2), (287.7, -229.5, 2.6), (233.6, -192.6, 2), (237.9, -79, 3.6), (265, -122, 2.6), (1, 20, 2.6), (179, 424, 3.8), (162, 445.7, 3.6), (131.6, 441, 4.4), (236.8, 28.4, 3.2), (256, 138, 3.5), (287.5, -70, 2.8), (277, -95, 2.6), (5.35, -17.3, 2.3), (4.95, -4.4, 2.3)]
+# Cementerio: cipreses y coníferas vistos en la foto aérea (los de la entrada, también en la foto de la verja). Dentro no se busca nada más: el resto son sepulturas.
+CEMENTERIO = [(416, 501, 2.4), (418.6, 509.5, 1.8), (420.6, 519.5, 1.8), (422.4, 526.6, 1.8), (430.6, 520, 2), (433.6, 524.6, 2.4), (402, 508, 2.4), (427, 508, 1.3), (442, 512, 1.3), (446.4, 528.4, 1.2)]
+A_MANO += CEMENTERIO
+def dentro_(x, z, p):
+    s = False
+    for i in range(0, len(p), 2):
+        xa, za, xb, zb = p[i], p[i + 1], p[i - 2], p[i - 1]
+        if (za > z) != (zb > z) and x < (xb - xa) * (z - za) / (zb - za) + xa: s = not s
+    return s
 NO_SON = [(14, 25), (176, 487), (-3.8, -64.8), (2.5, 61.5), (176, -206), (184, -210), (185, -222)]
 cand = [c for c in cand if not any(math.hypot(X0 + c[1] * mt - df['dx'] - x, Z0 + c[2] * mt - df['dz'] - z) < 5 for x, z in NO_SON)]
+cem = next((z['p'] for z in d['zonas'] if z['tipo'] == 'cementerio'), [])
+cand = [c for c in cand if not (cem and dentro_(X0 + c[1] * mt - df['dx'], Z0 + c[2] * mt - df['dz'], cem))]
 cand += [(9999, round(cel(x, z)[0]), round(cel(x, z)[1]), r, 20, 30) for x, z, r in A_MANO]
 cand.sort(reverse=True)
 # Sotos cerrados: donde las copas se tocan no hay manchas sueltas. Se rellenan las masas muy oscuras y rugosas, con copas cada 5 m.
@@ -107,7 +118,7 @@ sua = G(L, 1.6).load(); anc = G(L, 4).load(); rug = G(ImageChops.difference(L, G
 for j in range(6, nz - 6, 3):
     for i in range(6, nx - 6, 3):
         r_, g_, b_ = col[i, j]
-        if sua[i, j] < SO and rug[i, j] > RG and anc[i, j] < SO + 14 and not oc[i, j] and not cerca[i, j] and b_ < g_ + 10: masa.append((-1000 - sua[i, j], i, j, 3.4, g_ - r_, 20))
+        if sua[i, j] < SO and rug[i, j] > RG and anc[i, j] < SO + 14 and not oc[i, j] and not cerca[i, j] and b_ < g_ + 10 and not (cem and dentro_(X0 + i * mt - df['dx'], Z0 + j * mt - df['dz'], cem)): masa.append((-1000 - sua[i, j], i, j, 3.4, g_ - r_, 20))
 masa.sort(); cand += masa
 def cauce(x, z):
     m = 99, 0, 0
@@ -118,7 +129,7 @@ def cauce(x, z):
             if abs(ax - x) > 60 or abs(az - z) > 60: continue
             t = max(0, min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz or 1))); m = min(m, (math.hypot(x - ax - ux * t, z - az - uz * t), x - ax - ux * t, z - az - uz * t))
     return m
-cip = [(a[0], a[1]) for a in d['arboles'] if a[3] == 3]
+cip = [(a[0], a[1]) for a in d['arboles'] if a[3] == 3] + [(x, z) for x, z, _ in CEMENTERIO]
 celdas = {}; out = []
 for v, i, j, r, gr, gb in cand:
     x, z = X0 + i * mt - df['dx'], Z0 + j * mt - df['dz']; agua, ux, uz = cauce(x, z)

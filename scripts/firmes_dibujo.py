@@ -38,7 +38,7 @@ TIPOS = [
     (r'Fueros de Aragón$', (H, '#bfb9ad', 3.5, (.95, .07, L, rojo))), (r'Constituci', (A, '#6f6b66', 3.5, (.7, .09, L, '#b08d80'))),
     (r'Mínguez', (H, '#aa9e8e', 3.5, (.95, 0, L, '#b39a8c'))), (r'Huerta', (H, '#aa9e8e', 3.5, (.95, 0, H, '#b3a692'))),
     (r'La Muela', (H, '#b3a792', 3.5, (.95, 0, L, '#b39a8c'))), (r'Frontón|Carretería|Eras', (H, '#cbc7be', 3.5, (.95, 0, L, '#b39a8c'))),
-    (r'Lorca', (H, '#d3cdc1', 3.5, None)), (r'Plaza de España', (H, '#b9ae9b', 3.5, None)),
+    (r'Lorca', (H, '#d3cdc1', 3.5, None)), (r'Plaza de España', (H, '#a99a83', 3.5, None)),
 ]
 GRIS, CLARO = '#8a857c', '#c9c2b5'
 pieza, SAL = [], []
@@ -66,7 +66,11 @@ SUR = Polygon([(40, -88), (66.5, -88), (66.5, -84), (90, -84), (90, -30), (40, -
 # Lo que en la foto aérea no es calle: la isleta de tierra entre Goya y Fueros
 ISLETAS = [Polygon([(51.5, -57), (54.2, -59.2), (56.3, -58.6), (56.9, -55.5), (58.8, -50.7), (63.8, -45.3), (57.4, -50.2)]),
     Polygon([(220, 106.5), (226, 106.5), (226, 124), (221.4, 125), (220, 122)])]  # y el jardín de la esquina de Carretera con Aragón
-libre = libre.difference(ISLETAS[1])
+# Solares cerrados con malla o muro (La Muela 13 y Tradiciones con Frontón): dentro hay tierra y hierba, no calle.
+SOLARES = [Polygon([(-43.2, -29.8), (-40.3, -35.9), (-38.1, -40.9), (-49, -44.5), (-54, -34)]), Polygon([(11.6, 36.4), (7.5, 37.4), (6.3, 38.1), (8.9, 46.2), (13.5, 45.5)])]
+libre = libre.difference(unary_union(ISLETAS[1:] + SOLARES))
+# Carretera, 213,111: la acera acaba afilándose contra la pared, como en la foto aérea, y enfrente no hay ninguna.
+SIN_ACERA = unary_union([Polygon([(217, 102.8), (213.9, 110.3), (213, 114.5), (216, 114.5)]), Polygon([(217.5, 106.5), (221, 106.5), (221, 113), (217.5, 113)])])
 hecho, capas = Polygon(), {}
 def partes(g): return [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and not q.is_empty]
 def pon(g, e, eje=None):
@@ -98,7 +102,7 @@ for q in partes(hecho):
             k = max(capas, key=lambda k: capas[k].buffer(.1).intersection(h.buffer(.1)).area); capas[k] = capas[k].union(h); hecho = hecho.union(h)
 # Retranqueos: el paño de parcela abierto entre la calle y la casa (hasta 3,4 m, sin tapia en el lindero) lleva el mismo suelo que la calle.
 dentro_casa = casas.buffer(-.12, join_style=2)
-fondo = hecho.union(casas).buffer(1.7, join_style=2).buffer(-1.7, join_style=2).difference(hecho).difference(dentro_casa).difference(plazas).difference(tapias.buffer(.25)).difference(unary_union(ISLETAS))
+fondo = hecho.union(casas).buffer(1.7, join_style=2).buffer(-1.7, join_style=2).difference(hecho).difference(dentro_casa).difference(plazas).difference(tapias.buffer(.25)).difference(unary_union(ISLETAS + SOLARES))
 for q in partes(fondo.buffer(-.1).buffer(.1)):
     if q.area > 45 or q.area < .3 or q.distance(casas) > .2 or q.boundary.intersection(hecho.buffer(.15)).length < 1: continue
     k = max(capas, key=lambda k: capas[k].intersection(q.buffer(.3)).area); n = q.buffer(.12).difference(hecho).difference(dentro_casa); capas[k] = capas[k].union(n); hecho = hecho.union(n)
@@ -120,6 +124,7 @@ for (mat, color, ac), g in capas.items():
         banda = g.intersection(junto).intersection(paso)
         # Sin puntas: la franja mide al menos 35 cm y 2,5 m de largo, y no dobla hacia los huecos entre casas.
         banda = abre(banda, .17).intersection(g); flecos = g.difference(banda).difference(abre(g.difference(banda), .3)).intersection(junto); banda = unary_union([banda] + [q for q in partes(flecos) if q.distance(banda) < .02 and q.area < 1.5]).buffer(.01).buffer(-.01).intersection(g); banda = unary_union([q for q in partes(banda) if q.area > ancho * 2.5])
+        if alto: banda = banda.difference(SIN_ACERA)
         if not banda.is_empty:
             resto = g.difference(banda)
             if alto:

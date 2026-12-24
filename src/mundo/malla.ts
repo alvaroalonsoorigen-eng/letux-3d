@@ -69,7 +69,7 @@ export class Malla {
       nor[k] = nx; nor[k + 1] = ny; nor[k + 2] = nz;
       if (!asp) { this.tipo[k + 2] = this.mat; this.tipo[k + 1] = Math.round(this.giro * 40); }
       // u, v en metros sobre el muro; g es la cota de la calle para la suciedad del pie.
-      else if (f) { asp[k] = (v[0] - f.ox) * f.ux + (v[2] - f.oz) * f.uz; asp[k + 1] = v[1]; asp[k + 2] = f.tipo; asp[k + 3] = (f.tipo >= 10 && f.tipo < 30) || f.tipo > 40 ? f.L : f.g === undefined ? -999 : f.g + ((f.g1 ?? f.g) - f.g) * Math.max(0, Math.min(1, asp[k] / (f.L || 1))); }
+      else if (f) { asp[k] = (v[0] - f.ox) * f.ux + (v[2] - f.oz) * f.uz; asp[k + 1] = v[1]; asp[k + 2] = f.tipo; asp[k + 3] = (f.tipo >= 10 && f.tipo < 40 && f.tipo !== 37) || f.tipo > 40 ? f.L : f.g === undefined ? -999 : f.g + ((f.g1 ?? f.g) - f.g) * Math.max(0, Math.min(1, asp[k] / (f.L || 1))); }
       else { asp[k + 2] = this.mat; asp[k + 1] = Math.round(this.giro * 40); }
     }
   }

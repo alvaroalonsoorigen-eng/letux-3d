@@ -5,6 +5,7 @@ import { mallaCalles } from './calles';
 import { mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
 import { mallaRio } from './rio';
+import { mallaCementerio } from './cementerio';
 import { mallaPuentes, registrarPuentes } from './puentes';
 import { mallaTapias } from './tapias';
 import { mallaCobertizos } from './cobertizos';
@@ -77,7 +78,7 @@ export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Fl
   const suelo = (x: number, z: number) => alturaSuelo(d, x, z);
   registrarPuentes(d);
   // Primero la calle: las puertas se apoyan en la acera que de verdad se ha puesto.
-  const urb = mallaUrbano(d, suelo), ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), mob = mallaMobiliario(d, suelo); mallaPuentes(d, mob.malla);
+  const urb = mallaUrbano(d, suelo), ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), mob = mallaMobiliario(d, suelo); mallaPuentes(d, mob.malla); if (d.origen.lat === 41.2551) mallaCementerio(suelo, mob.malla, mob.segmentos);
   const cob = mallaCobertizos(d, suelo);
   const troncos = (d.arboles ?? []).flatMap(([x, z]) => { const r = 0.25; return [x - r, z - r, x + r, z - r, x + r, z - r, x + r, z + r, x + r, z + r, x - r, z + r, x - r, z + r, x - r, z - r]; });
   const segs = new Float32Array([...[...ed.segmentos, ...tap.segmentos, ...urb.segmentos, ...mob.segmentos, ...cob.segmentos].flat(), ...troncos]);

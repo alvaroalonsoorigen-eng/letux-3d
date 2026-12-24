@@ -4,12 +4,13 @@ import { Color } from 'three';
 import { barra, caja_, lamas, placa, puertaR, reja, ventanaR, type Hueco } from '../carpinteria';
 import { MAT, type Malla } from '../malla';
 import type { Pared } from '../pared';
+import { artal47, artal52, artal56, estructura22, naveCurva, naveUnAgua } from './fuera';
 
 type P2 = [number, number];
 type Ctx = { mm: Malla; cortes: Hueco[]; ale: number; pared: Color; paredAlta: Color; yAlta: number; pisa?: (P: Pared, h: Hueco) => void };
 const HIERRO = '#26262a', OXIDO = '#4a3228', CABLE = '#26262a', BARRO = '#a65f42';
 
-class Kit {
+export class Kit {
   g: number; mm: Malla;
   constructor(public m: Malla, public P: Pared, public c: Ctx, g: number, public off: number) { this.g = g; this.mm = c.mm; }
   s(x: number) { return this.P.L - (x - this.off); }
@@ -428,6 +429,12 @@ export const DETALLES: Record<string, Lado[]> = {
   '4196615XL8649E_part1': [{ v: [113, 13, 114.48, 15.16], off: 0, f: fueros6 }],
   '4196616XL8649E_part2': [{ v: [114.48, 15.16, 115.2, 16.2], off: 2.62, f: fueros6 }],
   '4195405XL8649E_part3': [{ v: [94.2, -0.7, 92.4, -3.7], off: 0, f: fueros7 }, { v: [80, 1.3, 94.2, -0.7], off: 0, f: fueros7lado }],
+  '002500700XL86F_part4': [{ v: [275.3, -211.7, 282.3, -224.2], off: 0, f: artal47 }],
+  '4498201XL8649G_part2': [{ v: [283.7, -193.9, 294.1, -190.9], off: 0, f: artal52 }],
+  '4498203XL8649G_part3': [{ v: [349, -278.8, 342.2, -275], off: 0, f: artal56 }],
+  '4294815XL8649C_part4': [{ v: [204.2, 244.9, 205.2, 240.4], off: 0, f: estructura22 }],
+  '50140A00800037_part1': [{ v: [498.2, -396.8, 509.6, -406.6], off: 0, f: naveCurva }],
+  '50140A00800103_part1': [{ v: [453.3, -177.1, 464.4, -184], off: 0, f: naveUnAgua }],
 };
 
 /** Monta la fachada si está hecha a mano. Devuelve falso si no lo está. */

@@ -57,13 +57,14 @@ const calzada = (x, z) => { let y = null; for (const k of firmes.cerca(x, z, 0))
 const pared = (x, z, r = 0.3) => { const g = suelo(x, z); return Math.min(aFijo([x, g + 0.6, z], r + 0.3), aFijo([x, g + 1.6, z], r + 0.3)) < r; };
 // El ancho de calle de los datos llega de pared a pared (incluye las aceras), así que una acera pegada a su casa siempre caía «en la calzada».
 // Por eso las aceras se revisan aparte, una a una y con su propia orientación (lista ACERAS_PUESTAS de urbano.ts).
-const aceras = (await M('urbano')).ACERAS_PUESTAS;
+const aceras = (await M('urbano')).ACERAS_PUESTAS, { firmeEn } = await M('calles');
 const esAcera = (x, z) => aceras.some((a) => { const dx = x - a.x, dz = z - a.z, q = dx * a.nx + dz * a.nz; return q > -0.4 && q < a.ancho + 0.5 && Math.abs(dx * a.nz - dz * a.nx) < 2; });
 for (const a of aceras) {
   const o = a.ancho + 0.14, bx = a.x + a.nx * o, bz = a.z + a.nz * o; let libre = 12;
   for (let s = 0.1; s < 12 && libre === 12; s += 0.2) { const x = bx + a.nx * s, z = bz + a.nz * s; if (pared(x, z, 0.1) || aceras.some((b) => b !== a && b.nx * a.nx + b.nz * a.nz < -0.5 && (() => { const q = (x - b.x) * b.nx + (z - b.z) * b.nz; return q > 0 && q < b.ancho + 0.14 && Math.abs((x - b.x) * b.nz - (z - b.z) * b.nx) < 1.2; })())) libre = s; }
   const v = `${a.calle}; x ${f(bx)}, z ${f(bz)}`; if (libre < 2.6 && calzada(bx + a.nx * 0.5, bz + a.nz * 0.5) !== null) mal.push(['ACERA ESTRECHA EL PASO', `quedan ${f(libre)} m en ${v}`]);
-  const c = calzada(bx, bz); if (c !== null && a.y - c < 0.03) mal.push(['ACERA HUNDIDA', `el bordillo asoma ${((a.y - c) * 100).toFixed(1)} cm; ${v}`]);
+  // En las esquinas el punto cae en el bordillo de la otra acera: ahí no hay calzada con la que comparar.
+  const c = calzada(bx, bz); if (c !== null && !firmeEn(bx, bz)?.alto && a.y - c < 0.03) mal.push(['ACERA HUNDIDA', `el bordillo asoma ${((a.y - c) * 100).toFixed(1)} cm; ${v}`]);
 }
 for (const p of I) {
   if (p.y1 - p.y0 < 0.6 && enRio(...p.m)) continue; // espuma y cantos del agua

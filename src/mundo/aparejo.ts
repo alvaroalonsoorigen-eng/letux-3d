@@ -172,7 +172,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     float u = a.x, v = a.y, pie = a.w, L = 1e3;
     float esq = floor(tipo / 10.); tipo -= esq * 10.;
     // 37: revoco deteriorado de una casa en uso, con pocas calvas; el 7 a secas es el de las ruinas.
-    bool leve = esq > 2.5; if (leve) esq = 0.;
+    bool leve = esq > 2.5 && tipo > 6.5; if (leve) esq = 0.;
     if (esq > 0.5) { L = a.w; pie = -999.; }
     vec2 q = vec2(u, v);
     float capa = 0., t = 2.4, f = 0.9, rel = 0.8;
@@ -432,7 +432,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros28';
+  m.customProgramCacheKey = () => 'muros29';
   return m;
 }
 

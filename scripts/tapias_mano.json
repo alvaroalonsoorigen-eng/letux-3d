@@ -40,6 +40,34 @@
   [
    58.28,
    208.56
+  ],
+  [
+   120.1,
+   231.6
+  ],
+  [
+   -325.7,
+   -345.06
+  ],
+  [
+   407.85,
+   459.05
+  ],
+  [
+   212.27,
+   240.84
+  ],
+  [
+   62.65,
+   -151.95
+  ],
+  [
+   270.6,
+   -235.8
+  ],
+  [
+   225.9,
+   45.6
   ]
  ],
  "pon": [
@@ -104,17 +132,6 @@
     154.4,
     103.2,
     153.5
-   ],
-   "tipo": "piedra",
-   "porton": "no"
-  },
-  {
-   "n": "Boca del camino junto a Señorío de Lazán: queda libre el hueco que se ve en la foto aérea",
-   "p": [
-    282,
-    322.7,
-    291.1,
-    324.8
    ],
    "tipo": "piedra",
    "porton": "no"
@@ -410,6 +427,343 @@
    "tipo": "balaustrada",
    "color": "#dccdb0",
    "porton": "no"
+  },
+  {
+   "n": "Cementerio: tapia de la portada, a la derecha de la verja, y cierre del lado oeste y sur (foto del Catastro y planta). Alturas estimadas",
+   "p": [
+    397.28,
+    463.25,
+    388.1,
+    466.2,
+    414.4,
+    548.2,
+    459.9,
+    529.1
+   ],
+   "tipo": "encalada",
+   "color": "#e2d9c6",
+   "alto": 2.0,
+   "remate": "losa",
+   "porton": "no"
+  },
+  {
+   "n": "Cementerio: tapia blanca entre la verja y la caseta",
+   "p": [
+    402.7,
+    461.5,
+    405.71,
+    460.53
+   ],
+   "tipo": "encalada",
+   "color": "#f0ede5",
+   "alto": 2.15,
+   "remate": "losa",
+   "porton": "no"
+  },
+  {
+   "n": "Cementerio: cierre del lado del camino",
+   "p": [
+    408.6,
+    459.6,
+    455.9,
+    523.8
+   ],
+   "tipo": "encalada",
+   "color": "#e2d9c6",
+   "alto": 2.0,
+   "remate": "losa",
+   "porton": "no"
+  },
+  {
+   "n": "Cementerio: valla de malla oscura a la izquierda de la caseta (foto del Catastro)",
+   "p": [
+    408.5,
+    459.4,
+    404.5,
+    455.3,
+    404.08,
+    454.36,
+    403.2,
+    453.8,
+    402.78,
+    452.86,
+    402.09,
+    452.05
+   ],
+   "tipo": "malla",
+   "porton": "no"
+  },
+  {
+   "n": "Señorío de Lazán 24: tapia de ladrillo del costado, hasta donde se ve en la foto aérea",
+   "p": [
+    278.0,
+    320.0,
+    276.8,
+    334.5
+   ],
+   "tipo": "encalada",
+   "marco": 4,
+   "color": "#b98652",
+   "alto": 2.2,
+   "remate": "nada",
+   "porton": "no"
+  },
+  {
+   "n": "Labordeta 1 (4197503): corral de mampostería con el portón ocre en el chaflán (foto del Catastro y foto aérea). Alturas y ancho del portón estimados",
+   "p": [
+    62.6,
+    -152.9,
+    64.6,
+    -138.7
+   ],
+   "tipo": "piedra",
+   "color": "#b9a06e",
+   "remate": "losa",
+   "alto": 1.9,
+   "porton": "no"
+  },
+  {
+   "tipo": "piedra",
+   "color": "#b9a06e",
+   "remate": "losa",
+   "alto": 2.95,
+   "porton": "amarillo",
+   "p": [
+    64.6,
+    -138.7,
+    67.8,
+    -136.1
+   ],
+   "porton_en": [
+    66.2,
+    -137.4
+   ],
+   "porton_w": 2.5,
+   "porton_h": 2.5
+  },
+  {
+   "p": [
+    67.8,
+    -136.1,
+    74.5,
+    -137.5
+   ],
+   "tipo": "piedra",
+   "color": "#b9a06e",
+   "remate": "losa",
+   "alto": 1.9,
+   "porton": "no"
+  },
+  {
+   "n": "Labordeta 4 (4297103): tapia de ladrillo hueco con puerta junto a la casa (foto del Catastro y foto aérea). Alturas y sitio de la puerta estimados",
+   "p": [
+    124.6,
+    -133.8,
+    143.1,
+    -132.7,
+    145,
+    -135.3
+   ],
+   "tipo": "encalada",
+   "marco": 8,
+   "color": "#b4633a",
+   "alto": 2.25,
+   "remate": "nada",
+   "porton": "gris",
+   "porton_en": [
+    128.2,
+    -133.6
+   ],
+   "porton_w": 0.95,
+   "porton_h": 2.1
+  },
+  {
+   "n": "Avenida de Aragón, 4394217: murete con reja negra en el lindero del jardín (foto del Catastro y foto aérea). Alturas estimadas. Cancela entre dos pilares; su sitio, calculado con la perspectiva de la foto",
+   "p": [
+    220.3,
+    173.2,
+    220.3,
+    182
+   ],
+   "tipo": "verja",
+   "marco": 2,
+   "murete": 0.7,
+   "color": "#9a9184",
+   "reja_h": 0.9,
+   "porton": "no"
+  },
+  {
+   "p": [
+    220.3,
+    182,
+    220.3,
+    183
+   ],
+   "tipo": "cancela",
+   "alto": 1.9,
+   "color": "#a39a86",
+   "porton": "no"
+  },
+  {
+   "p": [
+    220.3,
+    183,
+    220.26,
+    186
+   ],
+   "tipo": "verja",
+   "marco": 2,
+   "murete": 0.7,
+   "color": "#9a9184",
+   "reja_h": 0.9,
+   "porton": "no"
+  },
+  {
+   "n": "0025015: el portón gris va en el propio cierre (foto del Catastro). Ancho y sitio estimados",
+   "p": [
+    270.6,
+    -235.8,
+    264.2,
+    -237.4,
+    263.3,
+    -237.9
+   ],
+   "tipo": "encalada",
+   "color": "#a58a5c",
+   "alto": 2.3,
+   "remate": "nada",
+   "porton": "gris",
+   "porton_en": [
+    267.2,
+    -236.65
+   ],
+   "porton_w": 4.4,
+   "porton_h": 2.1
+  },
+  {
+   "n": "Barranco: portón de chapa que cierra la calle (Street View, enero de 2025). Medidas estimadas",
+   "p": [
+    -3.05,
+    -52.75,
+    -2.4,
+    -49.5
+   ],
+   "tipo": "encalada",
+   "marco": 8,
+   "color": "#a9654c",
+   "alto": 2.35,
+   "remate": "nada",
+   "porton": "gris",
+   "porton_en": [
+    -2.75,
+    -51.25
+   ],
+   "porton_w": 2.6,
+   "porton_h": 2.1
+  },
+  {
+   "n": "La Muela 13 (4097831), solar: malla (Street View, enero de 2025). Altura estimada",
+   "p": [
+    -40.3,
+    -35.9,
+    -38.1,
+    -40.9
+   ],
+   "tipo": "malla",
+   "murete": 0.02,
+   "reja_h": 1.5,
+   "reja_color": "#7a6248",
+   "porton": "no"
+  },
+  {
+   "n": "Tradiciones con Frontón (4195429), solar: muro de piedra con remate de cemento (Street View, enero de 2025; el final del lado de Tradiciones, por la foto aérea). Altura estimada",
+   "p": [
+    11.6,
+    36.4,
+    7.5,
+    37.4,
+    6.3,
+    38.1,
+    7.4,
+    42.2,
+    8.8,
+    46.1
+   ],
+   "tipo": "piedra",
+   "alto": 2,
+   "remate": "losa",
+   "porton": "no"
+  },
+  {
+   "n": "Bloque de pisos junto a la carretera: la misma verja de la foto sigue por el lindero hasta la calle. Trazado estimado",
+   "p": [
+    230.6,
+    48.6,
+    225.9,
+    45.6,
+    219.95,
+    40.15
+   ],
+   "tipo": "verja",
+   "murete": 0.5,
+   "color": "#cdbf9c",
+   "reja_h": 0.9,
+   "porton": "no"
+  },
+  {
+   "n": "Artal 47 (0025007): murete de piedra oscura con remate claro calado (foto del Catastro y foto aérea). Altura estimada",
+   "p": [
+    277,
+    -211,
+    281.9,
+    -219.1
+   ],
+   "tipo": "verja",
+   "murete": 0.75,
+   "color": "#4c5052",
+   "reja_h": 0.3,
+   "reja_color": "#c9b98f",
+   "marco": 2,
+   "porton": "no"
+  },
+  {
+   "n": "Fueros 38: muro que sostiene la calle de arriba, con remate de ladrillo (foto del Catastro y foto aérea). Altura estimada",
+   "p": [
+    56.3,
+    -58.6,
+    56.9,
+    -55.5,
+    58.8,
+    -50.7,
+    63.8,
+    -45.3
+   ],
+   "tipo": "encalada",
+   "color": "#77736b",
+   "alto": 0.3,
+   "remate": "losa",
+   "porton": "no"
+  },
+  {
+   "n": "San Atanasio 1 (4196404): el segundo portón gris (foto del Catastro). Medidas estimadas",
+   "p": [
+    101.1,
+    -73.5,
+    106,
+    -66.8
+   ],
+   "tipo": "encalada",
+   "marco": 8,
+   "color": "#a9654c",
+   "alto": 3.4,
+   "remate": "nada",
+   "porton": "gris",
+   "porton_en": [
+    103.3,
+    -70.4
+   ],
+   "porton_w": 3.8,
+   "porton_h": 3
   }
  ]
 }

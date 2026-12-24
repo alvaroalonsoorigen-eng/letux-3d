@@ -99,7 +99,7 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   // Cruce de la avenida de Aragón con la carretera: paso de peatones, bancos y señales.
   cebra(214.5, 147, 4); { const n = alBorde(210, 143.6), s = alBorde(220, 148.4); peatones(n[0], n[1], [n[0] + 0.6, n[1] - 9]); peatones(s[0], s[1], [s[0] - 0.6, s[1] + 9]); }
   { const p = alBorde(220.3, 168.1); resalto40(p[0], p[1], [p[0] - 1.6, p[1] + 9]); } { const p = libre([207.3, 113.4], [207, 125]); galones(p[0], p[1], [207, 125]); }
-  banco(222.9, 122.9, [221, 127]); banco(217, 141.7, [221, 137]);
+  banco(222.9, 122.9, [221, 127]); banco(219.1, 141.9, [215, 142]);
   // Plaza del palacio: panel informativo azul con dos postes blancos. No se lee el texto: se deja liso.
   { const P = hacia(-26.2, 12.3, [-20, 11.4]), g = suelo(-26.2, 12.3); m.con(MAT.metal, () => { for (const o of [-0.62, 0.62]) P.caja(m, o - 0.03, o + 0.03, g - 0.3, g + 2, -0.03, 0.03, '#e8e8e4'); P.caja(m, -0.6, 0.6, g + 0.95, g + 1.85, -0.015, 0.015, '#d9dcdc'); }); m.con(MAT.plastico, () => { P.plano(m, -0.57, 0.57, g + 0.98, g + 1.82, 0.02, '#2c5f96'); P.plano(m, -0.5, 0.5, g + 1.62, g + 1.74, 0.024, '#dfe6ea'); }); segs.push([-26.2 - 0.09, 12.3 - 0.61, -26.2 + 0.09, 12.3 + 0.61]); }
   reductor(123.4, 31.2, true); reductor(232.5, -141.8, false); reductor(43.9, -59.8, true, d.calles.filter((c) => /Fueros de Arag/.test(c.nombre ?? '')));

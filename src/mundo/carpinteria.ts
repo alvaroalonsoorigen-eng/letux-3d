@@ -237,7 +237,8 @@ const CIFRAS = ['1011111', '0000101', '1110110', '1110101', '0101101', '1111001'
 export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number, yCable?: number) {
   const pu = cortes.filter((h) => h.y0 < g + 0.5).sort((x, y) => (y.y1 - y.y0) - (x.y1 - x.y0))[0];
   if (!pu) return;
-  const s = (pu.a + pu.b) / 2, y0 = Math.min(pu.y1 + 0.26, g + 2.72), t = String(n), w = 0.065 * t.length + 0.05;
+  // El tope de 2,72 m no puede meter la placa debajo del recercado de la puerta.
+  const s = (pu.a + pu.b) / 2, sobre = pu.y1 + 0.26, y0 = sobre - (g + 2.72) < 0.15 ? sobre : g + 2.72, t = String(n), w = 0.065 * t.length + 0.05;
   // Si el mazo de cables pasa por delante, la placa sube justo por encima.
   const y = yCable !== undefined && Math.abs(y0 - yCable) < 0.19 ? yCable + 0.19 : y0;
   if (cortes.some((h) => h.a < s + w && h.b > s - w && h.y0 < y + 0.09 && h.y1 > y - 0.09)) return;

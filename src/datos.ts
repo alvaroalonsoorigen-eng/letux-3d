@@ -21,8 +21,8 @@ export type Fachada = {
   pl?: number; sp?: number;
   /** pr: color del pretil de celosía de una cubierta plana. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */
   pr?: string; ya?: number;
-  /** bd: franjas de color en esquinas y entre pisos: color, cotas sobre h1 y ancho. */
-  bd?: { c: string; y: number[]; w?: number };
+  /** bd: franjas de color en esquinas y entre pisos: color, cotas sobre h1 y ancho; az: 1 si remata en azotea con cornisa ajedrezada. */
+  bd?: { c: string; y: number[]; w?: number; az?: number };
   /** un: tejado de una sola agua; 1 o -1, el lado del caballete donde queda la cumbre. */
   un?: number;
   /** qc: color de las cadenas de esquina. */
@@ -55,7 +55,7 @@ export type TipoTapia = {
   /** Seto visto en la foto: 1 si asoma por encima del murete con verja, 2 si baja recortado hasta el suelo. */
   seto?: number;
   alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
-  porton?: 'no' | 'madera' | 'verde' | 'gris' | 'azul' | 'blanco' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
+  porton?: 'no' | 'madera' | 'verde' | 'gris' | 'azul' | 'blanco' | 'arco' | 'amarillo'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
  reja_color?: string; reja_h?: number;
   /** Aparejo (el mismo número que en las fachadas) y remate, cuando se han visto en la calle. */
   marco?: number; remate?: 'teja' | 'losa' | 'piedras' | 'nada';

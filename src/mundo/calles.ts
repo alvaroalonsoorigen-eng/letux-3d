@@ -3,6 +3,7 @@ import FIRMES from '../../scripts/firmes.json';
 import { alturaSuelo, azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { faldon, faldonCerrado } from './bordes';
 import { enPuente } from './puentes';
+import { sinTerrazas } from './terrazas';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
 function firme(c: Calle): { color: string; sobre: number; mat: number } {
@@ -104,7 +105,8 @@ function tonoSuelo(d: Datos, x: number, z: number, camino: string, f: number): s
 
 const ENLOSADA = /Iglesia/;
 
-export function mallaCalles(d: Datos): Malla {
+export const mallaCalles = (d: Datos) => sinTerrazas(d, () => trazaCalles(d));
+function trazaCalles(d: Datos): Malla {
   const m = new Malla();
   const carreteras = d.calles.filter((c) => c.tipo === 'primary' || c.tipo === 'tertiary' || c.tipo === 'secondary');
   const cruces: [number, number][] = [];

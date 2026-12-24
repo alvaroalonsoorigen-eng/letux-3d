@@ -87,5 +87,7 @@ for q in (json.load(open(F))['portones'] if os.path.exists(F) else []):
     b.update({k: q[k] for k in ('porton', 'porton_en', 'porton_w', 'porton_h')}, **q.get('tapia', {}), sv=1); puestos += 1
 print(puestos, 'portones puestos')
 d['tapias'], d['tapiaTipos'] = [t for t, _ in T], [b for _, b in T]
+# Muro de contención que el relieve inventaba en la isleta de Goya con Fueros: en la foto aérea no hay muro.
+if [57, -54, 9] not in d.setdefault('sinContencion', []): d['sinContencion'].append([57, -54, 9])
 json.dump(d, open(J, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'{unidas} extremos de tapia unidos, {quitadas} trozos sueltos fuera, {len(T)} tapias')

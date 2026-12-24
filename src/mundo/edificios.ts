@@ -2,10 +2,12 @@ import { Color, ShapeUtils, Vector2 } from 'three';
 import { fachadaAyuntamiento } from './casas/ayuntamiento';
 import { azar, caja, dentro, registrarSuelo, type Calle, type Datos, type Edificio, type Fachada } from '../datos';
 import { COTA_FIRME, firmeEn } from './calles';
+import { enTerraza, registrarTerrazas } from './terrazas';
 import { ACERAS_PUESTAS, FAROLAS_PARED } from './urbano';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { detallar } from './casas/detalle';
+import { CHOQUES } from './casas/fuera';
 import { esMonumento, mallaMonumentos } from './monumentos';
 import { antena, pintarForja, elegirCochera, balconR, caja_, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
@@ -234,8 +236,10 @@ export function abrirSala(d: Datos | undefined, segs: Segmento[], sala: [number,
 
 export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) => number, datos?: Datos) {
   prepararAlzada(datos);
+  if (datos) registrarTerrazas(datos);
   const m = new Malla();
   const segmentos: Segmento[] = [];
+  CHOQUES.length = 0;
   // Donde no hay medida del láser y la foto enseña más de lo que cabe bajo el alero supuesto, el alero sube lo justo (1,3 m como mucho).
   for (const e of eds) {
     const f = e.fachada; if (!f?.frente || !f.h || e.at || f.at || esMonumento(e.id) || INTACTA.test(e.id) || DECORADA[e.id.split('_')[0]]) continue;
@@ -308,7 +312,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const k = cumbrera(ext, nave ? (f.ej ? e.eje : undefined) : f.gi ? undefined : e.eje ?? dirP);
     // Ficha `un`: una sola agua, con la cumbre en el borde de ese lado.
     if (f.un) { k.centro += f.un * k.semi; k.semi *= 2; }
-    const pendienteTejado = f.pd ?? (nave ? 0.2 : 0.32);
+    const pendienteTejado = f.bd?.az ? 0 : f.pd ?? (nave ? 0.2 : 0.32);
     const sube = Math.min(k.semi * pendienteTejado, nave ? 2.5 : 3.2);
     const dist = (x: number, z: number) => x * k.tx + z * k.tz - k.centro;
     // Ficha `cu`: tejado a cuatro aguas, con un faldón en cada testero.
@@ -393,6 +397,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
             if (sv < 0.25 || sv > L - 0.25 || ctx.cortes.some((h) => h.a < sv + 0.22 && h.b > sv - 0.22 && h.y0 < y + 0.5 && h.y1 > y - 0.05)) continue;
             contador(dm, P, sv, y, rnd('ct')); break;
           }
+          if (f.bd?.az) azotea(dm, P, ctx, a === principal);
           if (f.bd) bandas(dm, P, ctx, e.h1, a === principal);
           if (a === principal && f.ac) aire(dm, P, gm + (f.ac === 2 ? ale - gm - 1.95 : (f.cb ?? 3.05) + 0.45));
           if (a === principal && f.no) placa(dm, P, ctx.arco ? [...ctx.cortes, ctx.arco] : ctx.cortes, f.no, gm, f.cb ? gm + f.cb : undefined);
@@ -564,7 +569,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
   cuelgaFarolas(m);
   // Lo grande de los monumentos va en la malla general, para verse desde lejos; lo menudo, en la de detalle.
   const menudo = new Malla();
-  segmentos.push(...mallaMonumentos(m, menudo, suelo));
+  segmentos.push(...CHOQUES, ...mallaMonumentos(m, menudo, suelo));
   return { malla: m, segmentos, detalles: [...trozos.values(), { malla: menudo }] };
 }
 
@@ -612,6 +617,7 @@ function prepararAlzada(d?: Datos) {
   const tr = (d?.calles ?? []).flatMap((c) => { const o: { c: Calle; q: number[] }[] = []; for (let k = 0; k + 3 < c.p.length; k += 3) o.push({ c, q: [c.p[k], c.p[k + 2], c.p[k + 3], c.p[k + 5]] }); return o; });
   alzada = (x, z) => {
     // En el casco manda el suelo dibujado: la pieza de firme o de acera que hay justo ahí.
+    if (enTerraza(d, x, z)) return 0.02;
     const pz = firmeEn(x, z); if (pz) return COTA_FIRME + (pz.alto ?? 0) + 0.015;
     let b: Calle | null = null, md = 2.5;
     for (const { c, q: [ax, az, bx, bz] } of tr) { if (Math.min(ax, bx) - 9 > x || Math.max(ax, bx) + 9 < x || Math.min(az, bz) - 9 > z || Math.max(az, bz) + 9 < z) continue; const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), D = Math.hypot(ax + ex * t - x, az + ez * t - z) - c.ancho / 2; if (D < md) { md = D; b = c; } }
@@ -673,6 +679,17 @@ function cuelgaFarolas(m: Malla) {
     for (let k = 0; k <= 60 && holgura(mejor) < 0; k++) for (const v of [s + k * 0.1, s - k * 0.1]) if (v > 0.25 && v < P.L - 0.25 && holgura(v) > holgura(mejor)) mejor = v;
     if (holgura(mejor) > -0.2) pinta(m, mejor); // sin sitio entre huecos no se cuelga
   }
+}
+
+/** Constitución 19: cornisa de canecillos con azulejo ajedrezado y peto de la azotea, bajo en la fachada y alto en el costado (foto del Catastro). */
+function azotea(m: Malla, P: Pared, c: Ctx, principal: boolean) {
+  const L = P.L, y = c.ale, H = principal ? 0.3 : 0.85, n = Math.max(1, Math.round(L / 0.34)), w = L / n, R = c.f.bd!.c;
+  m.con(MAT.hormigon, () => {
+    P.caja(m, -0.3, L + 0.3, y - 0.09, y + 0.02, -0.05, 0.34, '#8d8168'); P.caja(m, 0, L, y - 0.38, y - 0.32, 0, 0.05, '#8d8168');
+    for (let k = 0; k <= n; k++) { const s = Math.min(L - 0.05, Math.max(0.05, k * w)); P.caja(m, s - 0.045, s + 0.045, y - 0.22, y - 0.09, 0, 0.3, '#7b705a'); P.caja(m, s - 0.045, s + 0.045, y - 0.32, y - 0.22, 0, 0.16, '#7b705a'); }
+  });
+  m.con(MAT.plastico, () => { for (let k = 0; k < n; k++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const s = (k + 0.5) * w - 0.09 + i * 0.045, v = y - 0.3 + j * 0.045; P.plano(m, s, s + 0.045, v, v + 0.045, 0.012, (i + j) % 2 ? '#23262c' : '#e9e6dc'); } });
+  m.con(MAT.enfoscado, () => { P.caja(m, 0, L, y, y + H, -0.2, 0, c.f.c); for (const s of principal ? [L - 0.34] : [0]) P.caja(m, s, s + 0.34, y, y + 1, -0.32, 0.012, R); });
 }
 
 /** Ficha `bd`: franjas de color en las esquinas y entre pisos, solo en las caras con huecos medidos; se cortan en cada hueco. */

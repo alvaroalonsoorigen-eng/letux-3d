@@ -8,6 +8,7 @@ import { ermita } from './ermita';
 
 // Parcelas del Catastro que se sustituyen por el modelo hecho a mano.
 const SUSTITUIDAS = new Set([
+  '002504800XL86F', // cementerio: el Catastro da el recinto entero como un edificio (cementerio.ts)
   '4096803XL8649E', // iglesia de Nuestra Señora de las Nieves
   '4096804XL8649E', '4096805XL8649E', '4096806XL8649E', '4096807XL8649E', // palacio de los Marqueses de Lazán
   '4290401XL8649A', // ermita de la Virgen de los Dolores
