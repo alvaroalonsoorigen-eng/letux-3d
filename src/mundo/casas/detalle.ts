@@ -346,7 +346,7 @@ function fueros6(k: Kit) {
 function fueros7(k: Kit) {
   const h = k.puerta(0.78, 1.72, 2.2, 1, '#5a3c30', '#6b4d3c'); k.caja(0.7, 1.8, 2.2, 2.32, 0, 0.03, '#5b4030', MAT.madera); placa(k.m, k.P, [{ ...h, y1: h.y1 + 0.1 }], 7, k.g);
   k.ventana(1.68, 2.5, 3.15, 4.2, { persiana: '#80858a', carp: '#80858a', prof: 0.14, alfeizar: '#a99f8c' }); k.caja(1.6, 2.58, 4.2, 4.3, 0, 0.03, '#5b4030', MAT.madera);
-  k.cable([[2.75, 1.5], [2.75, 2.5], [2.95, 2.62], [2.95, 3.2], [3.5, 3.25]], 0.03, 0.03);
+  k.cable([[2.75, 1.5], [2.75, 2.5], [2.95, 2.62], [2.95, 3.2], [3.5, 3.25]], 0.03, 0.014);
 }
 
 /** Fueros de Aragón 7, costado de la plazoleta: tres huecos bajos con reja y dos altos de lamas. */

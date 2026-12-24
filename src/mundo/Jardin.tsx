@@ -113,7 +113,7 @@ function planta(e: Planta): BufferGeometry {
 let mat: MeshStandardMaterial | null = null;
 function material() {
   if (mat) return mat;
-  const t = new TextureLoader().load(document.getElementById('mat-hojas-webp')?.textContent || `${import.meta.env.BASE_URL}mat/hojas.webp`); t.colorSpace = SRGBColorSpace; t.anisotropy = TACTIL ? 4 : 8;
+  const t = new TextureLoader().load(document.getElementById('mat-hojas-webp')?.textContent || `${import.meta.env.BASE_URL}mat/hojas.webp${import.meta.env.MARCA}`); t.colorSpace = SRGBColorSpace; t.anisotropy = TACTIL ? 4 : 8;
   mat = new MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.62, metalness: 0, envMapIntensity: 0.75, alphaTest: 0.45, side: DoubleSide });
   mat.onBeforeCompile = (s) => {
     s.uniforms.uViento = viento;

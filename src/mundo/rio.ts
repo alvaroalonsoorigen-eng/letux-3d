@@ -31,10 +31,10 @@ export function mallaRio(d: Datos): Malla {
       });
       for (let k = 0; k + 1 < filas.length; k++) {
         if (!dentroCasco(...pts[k]) || !dentroCasco(...pts[k + 1])) continue;
-        for (let f = 0; f < 4; f++) if (!orilla || !pisada((filas[k][f][0] + filas[k + 1][f + 1][0]) / 2, (filas[k][f][2] + filas[k + 1][f + 1][2]) / 2)) m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], matiz(color, azar(k * 5 + f), 0.07), [0, 1, 0]);
+        for (let f = 0; f < 4; f++) if (!orilla || ((f === 0 || f === 3) && !pisada((filas[k][f][0] + filas[k + 1][f + 1][0]) / 2, (filas[k][f][2] + filas[k + 1][f + 1][2]) / 2))) m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], matiz(color, azar(k * 5 + f), 0.07), [0, 1, 0]);
       }
     };
-    // Ribera de hierba, barro húmedo y agua, de fuera adentro.
+    // Ribera de hierba, barro húmedo y agua, de fuera adentro. La hierba solo va por los lados: por debajo del agua asomaba.
     tira(semi + 3.4, 0.04, '#565c3a', true);
     tira(semi + 0.9, 0.06, '#5f5a43');
     m.con(MAT.agua, () => tira(semi, 0.09, '#46584a'));

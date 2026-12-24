@@ -63,6 +63,9 @@ export function aceraDe(c: Calle | null, z = -999): Acera | null {
   return null;
 }
 
+/** Farolas de pared ya situadas. Las cuelga edificios.ts, que sabe dónde quedan las ventanas y los balcones. */
+export const FAROLAS_PARED: { P: Pared; s: number; y: number; pinta: (m: Malla, s: number) => void }[] = [];
+
 export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   const m = new Malla(), segmentos: Segmento[] = [], cables: number[] = []; ACERAS_PUESTAS.length = 0;
 
@@ -191,7 +194,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   });
 
   // Farol de forja sobre brazo de pared, como los de las calles de Letux.
-  const farola = (P: Pared, s: number, g: number) => {
+  const pintaFarola = (m: Malla, P: Pared, s: number, g: number) => {
     const y = g + 3.9, D = 0.72;
     m.con(MAT.metal, () => {
       P.caja(m, s - 0.05, s + 0.05, y - 0.42, y + 0.1, 0, 0.02, FORJA);
@@ -209,6 +212,8 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3, w = 0.008, c = Math.cos(a), n = Math.sin(a), f = (r: number, yy: number, o: number) => P.en(s + c * r - n * o, yy, D + n * r + c * o); m.con(MAT.metal, () => m.quad(f(0.1, y + 0.05, -w), f(0.1, y + 0.05, w), f(0.162, y + 0.36, w), f(0.162, y + 0.36, -w), FORJA, [P.ux * c + P.nx * n, 0, P.uz * c + P.nz * n])); }
     tr(y + 0.35, 0.18, y + 0.39, 0.18, FORJA, MAT.metal); tr(y + 0.39, 0.18, y + 0.52, 0.05, FORJA, MAT.metal); tr(y + 0.52, 0.05, y + 0.6, 0.012, FORJA, MAT.metal);
   };
+  FAROLAS_PARED.length = 0;
+  const farola = (P: Pared, s: number, g: number) => { FAROLAS_PARED.push({ P, s, pinta: (q, sv) => pintaFarola(q, P, sv, g), y: g + 3.9 }); };
   const puestos: [number, number][] = (d.mobiliario ?? []).filter((p) => FAROLAS.has(p.t)).map((p) => [p.x, p.z]);
   puestos.push([103.6, -0.8], [30.6, 99.1]); // las dos fernandinas de casas/detalle.ts
   const libreDe = (x: number, z: number, r: number) => puestos.every(([px, pz]) => Math.hypot(px - x, pz - z) > r);

@@ -1,7 +1,7 @@
 import { Color, ShapeUtils, Vector2 } from 'three';
 import { fachadaAyuntamiento } from './casas/ayuntamiento';
 import { azar, caja, dentro, registrarSuelo, type Calle, type Datos, type Edificio, type Fachada } from '../datos';
-import { ACERAS_PUESTAS } from './urbano';
+import { ACERAS_PUESTAS, FAROLAS_PARED } from './urbano';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { detallar } from './casas/detalle';
@@ -19,7 +19,7 @@ for (const c of Object.values(mod)) A_MEDIDA['4195826XL8649E'] = { fachada: c.fa
 const INTACTA = /^(4195831|4195826|4195825)XL8649E/;
 
 const PLANTA = 2.65, BAJA = 3.0;
-const VUELO = 0.45, CANTO = 0.18;
+const VUELO = 0.45, CANTO_ALERO = 0.18;
 const TEJA = '#a8664c';
 
 const hsl = { h: 0, s: 0, l: 0 };
@@ -280,6 +280,8 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const ale = e.h1 + alero(e);
     const al = f.al === 'no' ? '' : f.al ?? (f.m === 'b' || nave ? '' : rnd('al') < (f.m === 'r' ? 0.45 : 0.25) ? 'ladrillo' : rnd('al') > 0.65 ? 'madera' : '');
     const vuelo = f.vu ?? (nave ? 0.25 : al === 'madera' ? 0.62 : al === 'ladrillo' ? 0.32 : VUELO);
+    // Canto del tejado: tablero y teja, unos 9 cm. Con 18 parecía una viga lisa.
+    const CANTO = fija || nave || f.pl ? CANTO_ALERO : 0.09;
     let principal = -1;
     if (f.frente) {
       const [fx0, fz0, fx1, fz1] = f.frente;
@@ -328,7 +330,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
       const u1 = Math.atan2(p[1] - o[1], p[0] - o[0]), u2 = Math.atan2(q[1] - p[1], q[0] - p[0]);
       if (!(Math.abs(Math.sin(u2 - u1)) > 0.42 || Math.cos(u2 - u1) < 0)) return false;
       // Si la pared sigue en la casa de al lado no es una esquina: sin columna de sillares en mitad de la fachada.
-      if (f.q !== 1) for (const [t, s] of [[u1, 1], [u2, -1]]) { const x = p[0] + Math.cos(t) * 0.45 * s, z = p[1] + Math.sin(t) * 0.45 * s; if (eds.some((v) => v !== e && Math.abs(v.p[0] - x) < 60 && Math.abs(v.p[1] - z) < 60 && dentro(x, z, v.p))) return false; }
+      if (f.q !== 1) for (const [t, s] of [[u1, 1], [u2, -1]]) { for (const d of [0, 0.35]) { const x = p[0] + Math.cos(t) * 0.45 * s - Math.sin(t) * d, z = p[1] + Math.sin(t) * 0.45 * s + Math.cos(t) * d; if (eds.some((v) => v !== e && Math.abs(v.p[0] - x) < 60 && Math.abs(v.p[1] - z) < 60 && dentro(x, z, v.p))) return false; } }
       return true;
     };
 
@@ -472,7 +474,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         // La cornisa va solo en el tramo sin casa delante: nunca se mete en la pared del vecino.
         if (anillo === ext && !ruina && al && !f.pl && (cu || Math.abs(ux * k.tx + uz * k.tz) < 0.4)) for (const { u, w, libre } of bordes[a].t) {
           const l = Math.hypot(w[0] - u[0], w[1] - u[1]);
-          if (libre && l > (L > 1.5 ? 0.4 : 1.5) && Math.abs(alto((u[0] + w[0]) / 2, (u[1] + w[1]) / 2) - ale) < 0.3) cornisa(dm, new Pared(u[0], u[1], ux, uz, l), ale, al, vuelo, sube / k.semi, rnd('c' + a));
+          if (libre && l > (L > 1.5 ? 0.4 : 1.5) && Math.abs(alto((u[0] + w[0]) / 2, (u[1] + w[1]) / 2) - ale) < 0.3) cornisa(dm, new Pared(u[0], u[1], ux, uz, l), ale, al, vuelo, sube / k.semi, rnd('c' + a), !fija);
         }
       }
     }
@@ -553,6 +555,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     }
   });
   // Los detalles de los monumentos van en la malla general para que la torre se vea desde lejos.
+  cuelgaFarolas(m);
   segmentos.push(...mallaMonumentos(m, m, suelo));
   return { malla: m, segmentos, detalles: [...trozos.values()] };
 }
@@ -603,7 +606,7 @@ function prepararAlzada(d?: Datos) {
     let b: Calle | null = null, md = 2.5;
     for (const { c, q: [ax, az, bx, bz] } of tr) { if (Math.min(ax, bx) - 9 > x || Math.max(ax, bx) + 9 < x || Math.min(az, bz) - 9 > z || Math.max(az, bz) + 9 < z) continue; const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), D = Math.hypot(ax + ex * t - x, az + ez * t - z) - c.ancho / 2; if (D < md) { md = D; b = c; } }
     // Con acera levantada manda su canto; si no la hay, el firme de la calle.
-    for (const q of ACERAS_PUESTAS) { const dx = x - q.x, dz = z - q.z; if (Math.abs(dx * q.nz - dz * q.nx) < 1.5 && Math.abs(dx * q.nx + dz * q.nz) < q.ancho + 0.4) return q.alza; }
+    for (const q of ACERAS_PUESTAS) { const dx = x - q.x, dz = z - q.z; const f = dx * q.nx + dz * q.nz; if (Math.abs(dx * q.nz - dz * q.nx) < 0.8 && f > -0.15 && f < q.ancho + 0.1) return q.alza; }
     return !b ? 0.09 : (b as Calle).tipo === 'primary' || (b as Calle).tipo === 'tertiary' ? 0.2 : /Constituci/.test((b as Calle).nombre ?? '') || (b as Calle).firme === 'asphalt' ? 0.17 : 0.145;
   };
 }
@@ -612,11 +615,17 @@ function pisar(P: Pared, h: Hueco, g: (s: number) => number, tope: number): Huec
   let y = -Infinity; for (const f of [0, 0.5, 1]) { const s = h.a + (h.b - h.a) * f, [x, , z] = P.en(s, 0, 0.3); y = Math.max(y, g(s) + alzada(x, z) + 0.02); }
   const sube = y - h.y0; if (sube > 0 && sube < 0.6) { h.y0 = y; h.y1 = Math.max(h.y1, Math.min(tope, h.y1 + Math.min(sube, 0.12))); } return h;
 }
+/** Portón ancho en cuesta fuerte: baja hasta que la cuña de hormigón alcance el lado bajo (40 cm); en el alto, el firme tapa el pie de la hoja. */
+function rebaja(P: Pared, h: Hueco, g: (s: number) => number) {
+  const cae = h.y0 - Math.min(...[h.a, (h.a + h.b) / 2, h.b].map((s) => { const [x, , z] = P.en(s, 0, 0.6); return g(s) + alzada(x, z); }));
+  if (cae > 0.55) h.y0 -= cae - 0.4;
+}
 /** En las calles en cuesta un lado del umbral queda en alto: la puerta lleva un peldaño y la cochera, una cuña de hormigón. */
-function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number) {
+function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number, fija = false) {
   const w = h.b - h.a, coche = w > 1.7, D = coche ? 0.6 : 0.32;
   const piso = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return g(s) + alzada(x, z); }, cae = Math.max(h.y0 - piso(h.a, D), h.y0 - piso(h.b, D), h.y0 - piso((h.a + h.b) / 2, D));
-  if (cae < 0.12 || cae > 0.6) return;
+  // La cuña del portón se pone siempre: donde el firme llega a la pared queda debajo, y donde no llega salva el escalón de tierra.
+  if (cae < (coche && !fija ? 0.01 : 0.12) || cae > 0.6) return;
   h.peldano = true;
   m.con(MAT.hormigon, () => {
     if (!coche) { P.caja(m, Math.max(0, h.a - 0.08), Math.min(P.L, h.b + 0.08), h.y0 - cae - 0.25, h.y0 - Math.min(0.17, cae / 2), -0.02, D, '#a59d90'); return; }
@@ -625,10 +634,21 @@ function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number) {
   });
 }
 /** Huecos dibujados, para que scripts/revisar.mjs compruebe umbrales y que nada los tape. */
-export const HUECOS: { x: number; z: number; nx: number; nz: number; y0: number; y1: number; puerta: boolean; peldano: boolean; id: string }[] = [];
+export const HUECOS: { w: number; x: number; z: number; nx: number; nz: number; y0: number; y1: number; puerta: boolean; peldano: boolean; id: string }[] = [];
 function anota(m: Malla, P: Pared, c: Ctx, g: (s: number) => number) {
-  for (const q of c.cortes) if (q.paso && q.y0 - g((q.a + q.b) / 2) < 0.6) entrada(m, P, q, g);
-  for (const q of c.cortes) { const s = (q.a + q.b) / 2, [x, , z] = P.en(s, 0, 0); HUECOS.push({ x, z, nx: P.nx, nz: P.nz, y0: q.y0, y1: q.y1, puerta: !!q.paso && q.y0 - g(s) < 0.6, peldano: !!q.peldano, id: c.e.id }); }
+  for (const q of c.cortes) if (q.paso && q.y0 - g((q.a + q.b) / 2) < 0.6) entrada(m, P, q, g, INTACTA.test(c.e.id));
+  for (const q of c.cortes) { const s = (q.a + q.b) / 2, [x, , z] = P.en(s, 0, 0); HUECOS.push({ w: q.b - q.a, x, z, nx: P.nx, nz: P.nz, y0: q.y0, y1: q.y1, puerta: !!q.paso && q.y0 - g(s) < 0.6, peldano: !!q.peldano, id: c.e.id }); }
+}
+
+/** Cada farola va en el paño libre más cercano: nunca encima de una ventana ni de un balcón. */
+function cuelgaFarolas(m: Malla) {
+  for (const { P, s, y, pinta } of FAROLAS_PARED) {
+    const hs = HUECOS.flatMap((h) => { const vx = h.x - P.x, vz = h.z - P.z; return Math.abs(vx * P.nx + vz * P.nz) < 0.5 && h.nx * P.nx + h.nz * P.nz > 0.9 && h.y0 < y + 0.7 && h.y1 > y - 0.55 ? [{ s: vx * P.ux + vz * P.uz, w: h.w / 2 + 0.32 }] : []; });
+    const holgura = (v: number) => Math.min(9, ...hs.map((h) => Math.abs(h.s - v) - h.w));
+    let mejor = s;
+    for (let k = 0; k <= 60 && holgura(mejor) < 0; k++) for (const v of [s + k * 0.1, s - k * 0.1]) if (v > 0.25 && v < P.L - 0.25 && holgura(v) > holgura(mejor)) mejor = v;
+    if (holgura(mejor) > -0.2) pinta(m, mejor); // sin sitio entre huecos no se cuelga
+  }
 }
 
 /** Hueco colocado con las medidas tomadas de la foto. */
@@ -636,6 +656,7 @@ function exacta(m: Malla, P: Pared, c: Ctx, t: string, [cx, w, vuelo, a0, a1]: n
   const s = P.L - cx, gs = g(P.L / 2), h: Hueco = { a: Math.max(0.06, s - w / 2), b: Math.min(P.L - 0.06, s + w / 2), y0: gs + a0, y1: Math.min(gs + a1, c.ale - 0.12) };
   const f = c.f, rc = f.rc ? (f.rc === 'piedra' ? SILLAR_CLARO : f.rc) : '', pared = rc ? new Color(rc) : col(c, h.y0), sem = P.x * 3 + P.z * 5 + s * 7 + a0;
   if (t === 'G' || a0 < 0.45) pisar(P, h, g, c.ale - 0.12);
+  if (t === 'G' && !INTACTA.test(c.e.id)) rebaja(P, h, g);
   c.cortes.push(h);
   if (t === 'G') { portonR(c.mm, m, P, h, f.kg ? new Color(f.kg) : c.carp, f.po === 'metal' || f.po === 'hojas', pared, sem); return; }
   if (t === 'P') { if (rc) recercado(m, P, h, 0.13, rc, true); puertaR(c.mm, m, P, h, f.pt ?? 1, c.puerta, pared, sem, f.kc); return; }
@@ -705,7 +726,7 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         else if (t === 'H') porche(m, P, s, gs, Math.min(1.6, hueco - 0.3), Math.min(2.4, ale - gs - 0.5), c);
         else if (t === 'D') puertaEntornada(m, P, s, gs, Math.min(1.05, hueco - 0.3), Math.min(2.2, ale - gs - 0.5), c);
         else if (t === 'P' && (q?.w ?? 0) > 2.5) porton(m, P, s, gs, q!.w, Math.min(f.gh ?? 2.7, ale - gs - 0.5), f.kg ? new Color(f.kg) : c.carp, f.po === 'metal' || f.po === 'hojas', c);
-        else if (t === 'P') puertaCasa(m, P, s, gs, c, false, false, q?.w, !!q);
+        else if (t === 'P') puertaCasa(m, P, s, gs, c, false, false, q?.w ?? (prop && !INTACTA.test(e.id) ? Math.max(0.75, Math.min(0.95, anchos[i] - 0.2)) : undefined), !!q || (prop && !INTACTA.test(e.id)));
         else if (t === 'A') puertaCasa(m, P, s, gs, c, true, false, q?.w ?? Math.min(2.5, hueco - 0.2), !!q);
         else if (t === 'G') porton(m, P, s, gs, q?.w ?? Math.min(f.gw ?? (f.m === 'b' ? 3.6 : 2.6), w), Math.min(f.gh ?? (f.m === 'b' ? 3.6 : 2.7), ale - gs - 0.5), f.kg ? new Color(f.kg) : c.carp, f.po === 'metal' || f.po === 'hojas' || f.m === 'b', c);
         else if (t === 'V' || t === 'R' || t === 'B') ventana(m, P, s, gs + 1.0, gs + 2.2, q?.w ?? Math.min(0.85, w), c, { reja: t === 'R' || (!!f.rj && hueco < 2), persiana: true, alfeizar: true });
@@ -760,7 +781,7 @@ function ventana(m: Malla, P: Pared, s: number, y0: number, y1: number, w: numbe
   if (rc) recercado(m, P, h, 0.14, rc, !o.alfeizar && y1 - y0 > 1.8);
   else if (c.piedra) m.con(MAT.piedra, () => P.caja(m, h.a - 0.16, h.b + 0.16, y1, y1 + 0.2, 0, 0.02, SILLAR_CLARO));
   ventanaR(c.mm, m, P, h, {
-    reja: o.reja, persiana: o.persiana ? (c.f.e === 'mal' && t < 0.3 ? 0 : t < 0.35 ? 0.98 : t < 0.8 ? 0.25 + t * 0.5 : 0.14) : 0, colorPersiana: pers,
+    reja: o.reja, persiana: o.persiana && c.f.ps !== 0 ? (c.f.e === 'mal' && t < 0.3 ? 0 : t < 0.35 ? 0.98 : t < 0.8 ? 0.25 + t * 0.5 : 0.14) : 0, colorPersiana: pers,
     alfeizar: o.alfeizar ? c.alfeizar : undefined, carp: c.carp, pared: rc ? new Color(rc) : col(c, y0), prof: c.piedra ? 0.26 : 0.19, sem: P.x * 3 + P.z * 5 + s * 7 + y0,
     metal: c.f.pv === 1 || c.rnd('mt') < 0.35,
   });
@@ -830,6 +851,7 @@ function porton(m: Malla, P: Pared, s: number, g: number, w: number, h: number, 
   w = Math.min(w, P.L - 0.24); s = Math.max(w / 2 + 0.12, Math.min(P.L - w / 2 - 0.12, s));
   const q: Hueco = { a: s - w / 2, b: s + w / 2, y0: g + 0.06, y1: g + h };
   pisar(P, q, (v) => x.suelo(...(P.en(v, 0, 0.6).filter((_, i) => i !== 1) as [number, number])), x.ale - 0.12);
+  if (!INTACTA.test(x.e.id)) rebaja(P, q, (v) => x.suelo(...(P.en(v, 0, 0.6).filter((_, i) => i !== 1) as [number, number])));
   x.cortes.push(q);
   portonR(x.mm, m, P, q, metal ? c : c.clone().lerp(new Color('#6b4a30'), 0.25), metal, x.pared.clone(), P.x + s);
 }
@@ -1103,12 +1125,14 @@ function mirador_(m: Malla, P: Pared, s: number, y: number, c: Ctx, ancho?: numb
   P.caja(m, s - w / 2 - 0.08, s + w / 2 + 0.08, y + h, y + h + 0.14, 0, d + 0.1, c.carp);
 }
 
-function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number) {
+function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number, tapas = true) {
   const L = P.L;
   m.mat = tipo === 'madera' ? MAT.madera : MAT.enfoscado;
   if (tipo === 'madera') {
     const y = ale - pendiente * vuelo - 0.03;
     P.caja(m, 0, L, y - 0.035, y, 0, vuelo - 0.02, MADERA, true);
+    // Testero de madera en los dos extremos: cierra el hueco entre la tabla y el faldón.
+    if (tapas) for (const [v, k] of [[0.01, -1], [L - 0.01, 1]]) m.tri(P.en(v, y, 0), P.en(v, y, vuelo - 0.02), P.en(v, ale - 0.04, 0), MADERA, [P.ux * k, 0, P.uz * k]);
     for (let x = 0.3; x < L - 0.1; x += 0.55) P.caja(m, x - 0.055, x + 0.055, y - 0.2, y - 0.035, 0, vuelo - 0.08, MADERA, true);
   } else if (tipo === 'ladrillo') {
     const col = t < 0.45 ? ENCALADO : ['#b78a62', '#a9775a', '#c2a27c'][Math.floor(t * 97) % 3];

@@ -281,10 +281,11 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   else if (m == 13) { s.rug = 0.95; s.c *= 0.88 + 0.2 * sin(plano.x * 55.); return s; }
   else if (m == 16 || m == 17) {
     // Lamas: perfil curvo y ranura oscura, sin gastar geometría.
-    float paso = m == 16 ? 0.052 : 0.085, y = w.y / paso, f1 = fract(y), nit = smoothstep(0.7, 0.2, fwidth(y));
-    s.c *= mix(0.9, (0.55 + 0.5 * smoothstep(0.02, 0.22, f1)) * (0.94 + 0.1 * f1), nit);
-    s.c *= 0.95 + 0.07 * ruido(vec2(plano.x * 0.7, floor(y)));
-    s.uv = vec2(plano.x, y); s.rel = vec3(0.5, 0.5 + 0.38 * (f1 - 0.45) * 1.4, 0.5); s.fuerza = nit; s.rug = 0.5; return s;
+    // La ranura se ensancha y se aclara a la vez que se aleja: más fina que un píxel salía a rayas sueltas.
+    float paso = m == 16 ? 0.052 : 0.085, y = w.y / paso, f1 = fract(y), fw = fwidth(y), nit = smoothstep(0.5, 0.15, fw), an = max(0.13, fw * 1.1);
+    s.c *= mix(0.92, (1.02 - 0.5 * (0.13 / an) * smoothstep(an, 0., min(f1, 1. - f1))) * (0.95 + 0.07 * f1 * smoothstep(0.25, 0.1, fw)), nit);
+    s.c *= 0.985 + 0.07 * (ruido(vec2(plano.x * 0.7, floor(y))) - 0.5) * smoothstep(0.25, 0.1, fw);
+    s.uv = vec2(plano.x, y); s.rel = vec3(0.5, 0.5 + 0.38 * (f1 - 0.45) * 1.4, 0.5); s.fuerza = smoothstep(0.25, 0.1, fw); s.rug = 0.5; return s;
   }
   else if (m == 22) { capa = 14.; t = 0.9; f = 1.; rel = 1.5; }
   else if (m == 14) { capa = 8.; t = 0.9; f = 0.75; rel = 0.5; }
@@ -342,7 +343,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
 
 // En el archivo único, `data-de` apunta a la copia ligera ya incrustada para no repetirla.
 const incrustado = (id: string): string | undefined => { const e = document.getElementById(id); return e?.dataset.de ? incrustado(e.dataset.de) : e?.textContent || undefined; };
-const ruta = (n: string) => incrustado('mat-' + n.replace(/\W/g, '-')) || `${import.meta.env.BASE_URL}mat/${n}`;
+const ruta = (n: string) => incrustado('mat-' + n.replace(/\W/g, '-')) || `${import.meta.env.BASE_URL}mat/${n}${import.meta.env.MARCA}`;
 
 async function imagen(n: string): Promise<HTMLImageElement> {
   return insiste(async () => { const i = new Image(); i.src = ruta(n); await i.decode(); return i; });

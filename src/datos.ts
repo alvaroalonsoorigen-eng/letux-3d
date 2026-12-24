@@ -17,8 +17,8 @@ export type Fachada = {
  ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string; m?: string }[];
   /** cu: 1 si el tejado es a cuatro aguas; ej: 1 si la nave respeta el caballete de «eje»; kg: color del portón si no es el de las ventanas. */
   cu?: number; ej?: number; kg?: string;
-  /** pl: 1 si la cubierta es plana. */
-  pl?: number;
+  /** pl: 1 si la cubierta es plana. ps: 0 si la foto enseña las ventanas sin persiana. */
+  pl?: number; ps?: number;
   /** qc: color de las cadenas de esquina. */
   qc?: string;
   /** lo: color del vuelo de los balcones y de los alféizares. */
