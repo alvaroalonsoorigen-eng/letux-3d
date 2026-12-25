@@ -59,8 +59,14 @@ export function mallaCasco(d: Datos): Malla {
   m.mat = MAT.tierra;
   const v = (i: number, j: number): V3 => [r.x0 + i * r.paso, cota(r, i, j), r.z0 + j * r.paso];
   const oc = d.colorCasco, foto = new Color(), hsl = { h: 0, s: 0, l: 0 };
-  const color = (a: V3, b: V3, c: V3, ks: number[]) => {
-    const cx = (a[0] + b[0] + c[0]) / 3, cz = (a[2] + b[2] + c[2]) / 3;
+  // Ribera: en la foto aérea la sombra de los chopos la deja parda; la orilla es una franja de hierba de ancho desigual.
+  const rios = d.cauces.filter((q) => q.tipo === 'river').map((q) => q.p), orilla = new Color('#6b7646');
+  const alRio = (x: number, z: number) => { let m = 1e9; for (const p of rios) for (let k = 0; k + 5 < p.length; k += 3) { const ux = p[k + 3] - p[k], uz = p[k + 5] - p[k + 2], t = Math.max(0, Math.min(1, ((x - p[k]) * ux + (z - p[k + 2]) * uz) / (ux * ux + uz * uz || 1))); m = Math.min(m, Math.hypot(x - p[k] - ux * t, z - p[k + 2] - uz * t)); } return m; };
+  // Bajo las zonas verdes el suelo también verdea; si no, la hierba se ve rala sobre arena.
+  const HIERBA: Record<string, [Color, number]> = { cesped: [new Color('#6d8745'), 0.62], jardin: [new Color('#6d8745'), 0.5], prado: [new Color('#84904f'), 0.45], ribera: [orilla, 0.45] };
+  const pradera = (d.verdes ?? []).filter((q) => HIERBA[q.t]).map((q) => ({ ...q, b: caja(q.p) }));
+  const color = (a: V3, b: V3, c: V3, ks: number[], en?: V3) => {
+    const cx = en ? en[0] : (a[0] + b[0] + c[0]) / 3, cz = en ? en[2] : (a[2] + b[2] + c[2]) / 3;
     const q = zonaEn(idx, cx, cz);
     const t = q ? (q.t === 'cultivo' ? azar(q.z.p[0] + q.z.p[1]) : azar(Math.round(cx) * 7 + Math.round(cz))) : azar(Math.round(cx) * 13 + Math.round(cz));
     const out = matiz(SUELO[q?.t ?? 'tierra'], t, q?.t === 'cultivo' ? 0.1 : 0.05, tmp);
@@ -79,14 +85,21 @@ export function mallaCasco(d: Datos): Malla {
     }
     const s = pendiente(a, b, c);
     if (s > 0.08 && q?.t !== 'piscina') out.lerp(ROCA, Math.min(oc ? 0.3 : 0.55, (s - 0.08) * 2.2));
+    if (en && q?.t !== 'piscina') { const h = pradera.find((w) => cx > w.b.x0 && cx < w.b.x1 && cz > w.b.z0 && cz < w.b.z1 && dentro(cx, cz, w.p)); if (h) out.lerp(HIERBA[h.t][0], HIERBA[h.t][1]); }
+    if (en) { const m = alRio(cx, cz); if (m < 16) out.lerp(orilla, 0.7 * Math.max(0, Math.min(1, (13 + 3 * azar(cx * 3 + cz) - m) / 8))); }
     return out;
   };
+  // Un color por nudo de la rejilla: de la hierba a la tierra se pasa poco a poco, sin triángulos a la vista.
+  const TONO: Color[] = [], tono = (i: number, j: number) => TONO[j * r.nx + i] ??= (() => {
+    const p = v(i, j), q = v(i < r.nx - 1 ? i + 1 : i - 1, j), w = v(i, j < r.nz - 1 ? j + 1 : j - 1);
+    return color(p, q, w, [j * r.nx + i], p).clone();
+  })();
   for (let j = 0; j < r.nz - 1; j++) {
     for (let i = 0; i < r.nx - 1; i++) {
       const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), e = v(i + 1, j + 1);
-      const k = (ii: number, jj: number) => jj * r.nx + ii;
-      m.tri(a, b, c, color(a, b, c, [k(i, j), k(i + 1, j), k(i, j + 1)]), ARRIBA);
-      m.tri(b, e, c, color(b, e, c, [k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)]), ARRIBA);
+      const A = tono(i, j), B = tono(i + 1, j), C = tono(i, j + 1), E = tono(i + 1, j + 1);
+      m.triC([a, b, c], [A, B, C], ARRIBA);
+      m.triC([b, e, c], [B, E, C], ARRIBA);
     }
   }
   // Anillo de enlace con el terreno lejano: baja o sube poco a poco hasta él, sin corte en el borde.

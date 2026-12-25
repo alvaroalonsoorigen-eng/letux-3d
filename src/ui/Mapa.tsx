@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Datos } from '../datos';
-import { TACTIL, abrirAyuda, abrirMenu, alternarAereo, alternarRapido, capturarRaton, entrada, setUi, useUi } from '../entrada';
+import { abrirAyuda, abrirMenu, alternarAereo, alternarRapido, capturarRaton, entrada, setUi, useUi } from '../entrada';
 import { colocar, encuadre, pintarRotulos, type Rotulo } from './rotulos';
 
 const ZONAS: Record<string, string> = {
@@ -43,6 +43,7 @@ function dibujarPlano(d: Datos) {
 }
 
 export function Mapa({ datos }: { datos: Datos }) {
+  const tactil = useUi((u) => u.tactil);
   const grande = useUi((u) => u.mapa), dentro = useUi((u) => u.dentro), aereo = useUi((u) => u.aereo), rapido = useUi((u) => u.rapido);
   const plano = useMemo(() => dibujarPlano(datos), [datos]);
   const ref = useRef<HTMLCanvasElement>(null);
@@ -96,13 +97,13 @@ export function Mapa({ datos }: { datos: Datos }) {
         onClick={() => { setUi({ mapa: !grande, menu: false }); if (!grande) document.exitPointerLock?.(); else capturarRaton(); }}>
         <canvas ref={ref} />
         {!grande && <span className="norte">N</span>}
-        {grande && <span className="cerrar">{TACTIL ? 'Toca para cerrar' : 'M o clic para cerrar'}</span>}
+        {grande && <span className="cerrar">{tactil ? 'Toca para cerrar' : 'M o clic para cerrar'}</span>}
       </div>
       <nav className="mandos" aria-label="Opciones del paseo" onPointerDown={parar}>
-        <button onClick={() => abrirMenu(true)}>Lugares{TACTIL ? '' : <kbd>L</kbd>}</button>
-        <button aria-pressed={aereo} onClick={alternarAereo}>{aereo ? 'Bajar' : 'Vista aérea'}{TACTIL ? '' : <kbd>V</kbd>}</button>
-        <button aria-pressed={rapido} onClick={alternarRapido}>{rapido ? 'Andar' : 'Ir rápido'}{TACTIL ? '' : <kbd>R</kbd>}</button>
-        <button onClick={() => abrirAyuda(true)}>Cómo jugar{TACTIL ? '' : <kbd>H</kbd>}</button>
+        <button onClick={() => abrirMenu(true)}>Lugares{tactil ? '' : <kbd>L</kbd>}</button>
+        <button aria-pressed={aereo} onClick={alternarAereo}>{aereo ? 'Bajar' : 'Vista aérea'}{tactil ? '' : <kbd>V</kbd>}</button>
+        <button aria-pressed={rapido} onClick={alternarRapido}>{rapido ? 'Andar' : 'Ir rápido'}{tactil ? '' : <kbd>R</kbd>}</button>
+        <button onClick={() => abrirAyuda(true)}>Cómo jugar{tactil ? '' : <kbd>H</kbd>}</button>
       </nav>
     </>
   );

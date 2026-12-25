@@ -74,6 +74,13 @@ export class Malla {
     }
   }
 
+  /** Triángulo con un color por vértice, para suelos sin manchas de esquina viva. */
+  triC(p: [V3, V3, V3], c: [Color, Color, Color], hacia: V3) {
+    const [a, b, e] = p, ny = (b[2] - a[2]) * (e[0] - a[0]) - (b[0] - a[0]) * (e[2] - a[2]), da = ny * hacia[1] < 0 ? [0, 2, 1] : [0, 1, 2], i = this.n;
+    this.tri(a, b, e, c[0], hacia);
+    da.forEach((o, q) => { const k = (i + q) * 4, t = c[o]; this.col[k] = byte(t.r); this.col[k + 1] = byte(t.g); this.col[k + 2] = byte(t.b); });
+  }
+
   /** Triángulo con una normal por vértice, para superficies curvas (bolas, molduras, figuras). */
   triS(a: V3, b: V3, c: V3, na: V3, nb: V3, nc: V3, color: Color | string) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];

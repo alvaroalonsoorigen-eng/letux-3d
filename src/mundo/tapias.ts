@@ -16,6 +16,12 @@ export function mallaTapias(d: Datos, suelo: (x: number, z: number) => number) {
     const tt = d.tapiaTipos?.[n] ?? {};
     tapia(m, suelo, tt.porton_en ? simplificar(pts, 0.3) : pts, tt, 'tapia' + n, segmentos);
   });
+  for (const s of d.setos ?? []) for (let k = 0; k + 3 < s.p.length; k += 2) {
+    // Setos recortados que nacen del suelo; los tramos largos se parten para seguir la cuesta.
+    const [ax, az, bx, bz] = s.p.slice(k, k + 4), n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 4));
+    for (let i = 0; i < n; i++) { const P = (t: number): [number, number] => [ax + (bx - ax) * t, az + (bz - az) * t], a = P(i / n), b = P((i + 1) / n); seto(m, a, b, suelo(...a) - 0.05, suelo(...b) - 0.05, s.alto + 0.05, 'seto' + a, s.ancho / 0.58); }
+    if (s.alto > 0.7) segmentos.push([ax, az, bx, bz]);
+  }
   contencion(d, suelo, m, segmentos);
   return { malla: m, segmentos };
 }
@@ -105,6 +111,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   const nor = largos.map((L, k): [number, number] => [(pts[k + 1][1] - pts[k][1]) / L, -(pts[k + 1][0] - pts[k][0]) / L]);
   const ing = pts.map((_, k): [number, number] => { const a = nor[Math.max(0, k - 1)], b = nor[Math.min(nor.length - 1, k)], x = a[0] + b[0], z = a[1] + b[1], l = Math.hypot(x, z); if (l < 0.6) return b; const c = Math.max(0.62, (x * b[0] + z * b[1]) / l); return [x / l / c, z / l / c]; });
   let cima = pts.map((p) => suelo(...p) + alto); for (let v = 0; v < 2; v++) cima = cima.map((y, k) => (k && k + 1 < cima.length ? (cima[k - 1] + 2 * y + cima[k + 1]) / 4 : y));
+  // Pretil que muere en el suelo: baja en los últimos metros hasta meterse en el firme.
+  if (tt.muere) { let s = 0; for (let k = pts.length - 1; k >= 0 && s < tt.muere; k--) { cima[k] = suelo(...pts[k]) - 0.12 + ((alto + 0.12) * s) / tt.muere; s += largos[k - 1] ?? 0; } }
   if (tipo === 'cancela') { cancela(m, suelo, pts[0], pts[pts.length - 1], alto, tt.color ?? '#d9ae45', tt.marco ?? 1, tt.murete === 0, tt.reja_color); segs.push([...pts[0], ...pts[pts.length - 1]]); return; }
 
   if (tipo === 'balaustrada') { for (let k = 0; k + 1 < pts.length; k++) segs.push([...pts[k], ...pts[k + 1]]); balaustrada(m, suelo, pts[0], pts[pts.length - 1], tt.color ?? '#dccdb0'); return; }
@@ -264,11 +272,13 @@ function balaustrada(m: Malla, suelo: (x: number, z: number) => number, a: [numb
   });
 }
 /** Seto que asoma por encima de un murete con verja: cara ondulada y hojas sueltas. */
-function seto(m: Malla, a: [number, number], b: [number, number], ya: number, yb: number, h: number, id: string) {
+function seto(m: Malla, a: [number, number], b: [number, number], ya: number, yb: number, h: number, id: string, g = 1) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = uz, nz = -ux, n = Math.max(2, Math.round(L / 0.3));
-  const R = (x: number, z: number, q: number) => 0.24 + 0.1 * azar(Math.round(x * 5) * 3.3 + Math.round(z * 5) * 7.1 + q), v = (i: number, j: number, lado: number): V3 => { const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, r = R(x, z, j + lado * 9) * [0.75, 1.1, 0.8, 0.1][j]; return [x + nx * r * lado, ya + (yb - ya) * t + h * [0, 0.45, 0.9, 1.05][j] + (j ? (R(x, z, 40 + j) - 0.29) * 0.3 : 0), z + nz * r * lado]; };
+  const R = (x: number, z: number, q: number) => 0.24 + 0.1 * azar(Math.round(x * 5) * 3.3 + Math.round(z * 5) * 7.1 + q), v = (i: number, j: number, lado: number): V3 => { const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, r = R(x, z, j + lado * 9) * [0.75, 1.1, 0.8, 0.1][j] * g; return [x + nx * r * lado, ya + (yb - ya) * t + h * [0, 0.45, 0.9, 1.05][j] + (j ? (R(x, z, 40 + j) - 0.29) * 0.3 : 0), z + nz * r * lado]; };
   m.con(MAT.hierba, () => { for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) for (const l of [-1, 1]) m.quad(v(i, j, l), v(i + 1, j, l), v(i + 1, j + 1, l), v(i, j + 1, l), matiz('#3e4c2a', azar(id + i + ',' + j + l), 0.05), [nx * l, j === 2 ? 1.4 : 0.2, nz * l]); });
-  m.con(MAT.hoja, () => { for (let i = 0; i < L * 90; i++) { const q = azar(id + 'a' + i), w = azar(id + 'b' + i), l = azar(id + 'c' + i) < 0.5 ? -1 : 1, e = 0.05 + azar(id + 'd' + i) * 0.04, x = a[0] + (b[0] - a[0]) * q + nx * l * 0.3, z = a[1] + (b[1] - a[1]) * q + nz * l * 0.3, y = ya + (yb - ya) * q + w * h, t = azar(id + 'e' + i) * 2 - 1; m.tri([x - ux * e, y - e * t, z - uz * e], [x + ux * e, y + e * t, z + uz * e], [x + nx * l * 0.03, y + e * 1.3, z + nz * l * 0.03], matiz('#4a5a30', azar(id + 'f' + i), 0.12), [nx * l, 0.4, nz * l]); } });
+  // Las dos puntas, cerradas.
+  m.con(MAT.hierba, () => { for (const [i, s] of [[0, -1], [n, 1]]) for (let j = 0; j < 3; j++) m.quad(v(i, j, -1), v(i, j, 1), v(i, j + 1, 1), v(i, j + 1, -1), matiz('#3e4c2a', azar(id + i + j), 0.05), [ux * s, 0.1, uz * s]); });
+  m.con(MAT.hoja, () => { for (let i = 0; i < L * 90; i++) { const q = azar(id + 'a' + i), w = azar(id + 'b' + i), l = azar(id + 'c' + i) < 0.5 ? -1 : 1, e = 0.05 + azar(id + 'd' + i) * 0.04, x = a[0] + (b[0] - a[0]) * q + nx * l * 0.3 * g, z = a[1] + (b[1] - a[1]) * q + nz * l * 0.3 * g, y = ya + (yb - ya) * q + w * h, t = azar(id + 'e' + i) * 2 - 1; m.tri([x - ux * e, y - e * t, z - uz * e], [x + ux * e, y + e * t, z + uz * e], [x + nx * l * 0.03, y + e * 1.3, z + nz * l * 0.03], matiz('#4a5a30', azar(id + 'f' + i), 0.12), [nx * l, 0.4, nz * l]); } });
 }
 
 const URBANAS = new Set(['residential', 'living_street', 'unclassified', 'tertiary', 'pedestrian', 'service']);

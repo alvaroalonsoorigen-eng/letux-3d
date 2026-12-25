@@ -12,7 +12,7 @@ import { mallaCobertizos } from './cobertizos';
 import { mallaCasco, mallaEntorno } from './terreno';
 import { mallaUrbano } from './urbano';
 import { enRampa, recorta, registrarRampas } from './rampas';
-import { puestos } from './Matas';
+import { puestos } from './puestos';
 import type { Malla } from './malla';
 import { comprime, type Tramo } from './codec';
 

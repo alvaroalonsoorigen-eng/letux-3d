@@ -1,0 +1,5792 @@
+{
+ "pueblo": "Letux",
+ "base": "versiones/antes-verde (8.705 árboles); árboles identificados por coordenadas",
+ "ambito": "Casco y borde inmediato (al este de la Ronda y de la carretera, x hasta unos 330, z de -262 a 340), piscinas, frontón, parque de la ermita y cementerio. La vega y el campo van en letux-vega.json y letux-vega-sur.json.",
+ "letras_LETUX": {
+  "existe": true,
+  "fuente": "Aéreas PNOA 2024 y 2021 del IGN; en la de 2018 no estaba",
+  "lectura": "Se lee de norte a sur (z creciente); la parte de arriba de cada letra mira al este, hacia la carretera, y la base al oeste.",
+  "grosor_m": 0.6,
+  "alto_m": null,
+  "nota": "Seto bajo, pardo verdoso. Altura sin medir: el láser no lo recoge. Trazos con error de unos 0,3 m. No es árbol: usar seto recortado.",
+  "trazos": {
+   "L": {
+    "seguro": false,
+    "nota": "Se ve entera en 2021; en 2024 la tapa casi toda la planta del parterre y solo asoma el pie. Posición de 2021, ya llevada a la de 2024.",
+    "lineas": [
+     [
+      33.1,
+      -215.9,
+      35.9,
+      -215.9
+     ],
+     [
+      33.1,
+      -215.9,
+      33.3,
+      -214.6
+     ]
+    ]
+   },
+   "E": {
+    "seguro": true,
+    "nota": "El brazo central no se distingue; los dos extremos sí.",
+    "lineas": [
+     [
+      33.3,
+      -213.5,
+      36.1,
+      -213.5
+     ],
+     [
+      33.3,
+      -213.5,
+      33.4,
+      -212.2
+     ],
+     [
+      36,
+      -213.5,
+      36,
+      -212.5
+     ]
+    ]
+   },
+   "T": {
+    "seguro": true,
+    "lineas": [
+     [
+      33.8,
+      -210.4,
+      36,
+      -210.4
+     ],
+     [
+      36,
+      -211.6,
+      36.2,
+      -209.4
+     ]
+    ]
+   },
+   "U": {
+    "seguro": true,
+    "lineas": [
+     [
+      34.1,
+      -208.8,
+      36.6,
+      -208.8
+     ],
+     [
+      34.1,
+      -208.8,
+      34.2,
+      -207.1
+     ],
+     [
+      34.2,
+      -207.1,
+      36.8,
+      -207.1
+     ]
+    ]
+   },
+   "X": {
+    "seguro": false,
+    "nota": "Medio tapada por la sombra del árbol grande.",
+    "lineas": [
+     [
+      34.2,
+      -203.9,
+      36.6,
+      -206.3
+     ],
+     [
+      34.5,
+      -206.4,
+      36.9,
+      -204.5
+     ]
+    ]
+   }
+  }
+ },
+ "notas": [
+  "copa_m es el DIÁMETRO; el modelo guarda el RADIO en la tercera cifra.",
+  "En mover, de es la posición de hoy. En cambiar, de y x,z coinciden. En quitar, x,z es la posición de hoy.",
+  "Con letux-vega.json solo coinciden tres árboles, los de (18.6, -249.9), (11.6, -246.4) y (29.1, -238.9): aquí se quedan en su sitio con otra copa y altura, allí se mueven 2 a 4 m a la cima del láser. Aplicar solo uno de los dos.",
+  "Árboles del jardín delantero de la avenida de Gregorio Artal (x 287 a 302, z -247 a -228): en la aérea están dentro de la valla; en el modelo la calzada, de ancho estimado, les pisa entre 0,4 y 1 m. Arrimarlos a la casa o estrechar la calle antes de ponerlos.",
+  "La calle Fueros de Aragón (202190193) cruza en el modelo la arboleda de la entrada norte; en la aérea ahí hay copas y un camino claro más estrecho. Conviene revisar ese trazado.",
+  "Alturas del láser del IGN (celda de 2,5 m, metros enteros), anterior a la aérea de 2024. alto_m null: sin dato.",
+  "Los tres árboles de la plaza salen de la lista PLAZA de src/mundo/Arboles.tsx, no de pueblo.json."
+ ],
+ "ya_quitados_por_el_constructor": [
+  [
+   35.1,
+   -214.4
+  ],
+  [
+   35.1,
+   -209.4
+  ],
+  [
+   35.6,
+   -206.9
+  ]
+ ],
+ "arboles": [
+  {
+   "x": -21,
+   "z": -30.2,
+   "copa_m": 4,
+   "alto_m": 3.4,
+   "tipo": "arbol podado en cabeza",
+   "accion": "mover",
+   "de": [
+    -20.2,
+    -27
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN (copa en -21, -30,2) y foto de fachada del Catastro 4096620: tronco grueso con muñones. Hoy va en la lista PLAZA de Arboles.tsx, no en pueblo.json",
+   "seguro": false
+  },
+  {
+   "x": -15,
+   "z": -29.5,
+   "copa_m": 6.5,
+   "alto_m": 4,
+   "tipo": "arbol podado, copa plana",
+   "accion": "cambiar",
+   "de": [
+    -15,
+    -29.5
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN, copa de unos 6,5 m; foto de fachada del Catastro 4096617: joven, tronco fino y ramas en parasol. Va en la lista PLAZA de Arboles.tsx",
+   "seguro": true
+  },
+  {
+   "x": 17.2,
+   "z": -4,
+   "copa_m": 3.2,
+   "alto_m": null,
+   "tipo": "arbol podado en cabeza",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: en ese punto hay tejado y patio, sin copa. Va en la lista PLAZA de Arboles.tsx",
+   "seguro": false
+  },
+  {
+   "x": 2.6,
+   "z": -4.2,
+   "copa_m": 5,
+   "alto_m": 3.5,
+   "tipo": "arbol podado, copa plana",
+   "accion": "mover",
+   "de": [
+    2.9,
+    -5.0
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y foto de fachada del Catastro 4096718: árbol fino podado en la acera, junto a la puerta del garaje. Altura estimada con la puerta",
+   "seguro": false
+  },
+  {
+   "x": 31.6,
+   "z": -228.4,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es planta baja y tupida del parterre, no árbol (el láser no da altura)",
+   "seguro": false
+  },
+  {
+   "x": 32.6,
+   "z": -224.9,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es planta baja y tupida del parterre, no árbol (el láser no da altura)",
+   "seguro": false
+  },
+  {
+   "x": 32.6,
+   "z": -219.4,
+   "copa_m": 6.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es planta baja y tupida del parterre, no árbol (el láser no da altura)",
+   "seguro": false
+  },
+  {
+   "x": 5.6,
+   "z": -254.9,
+   "copa_m": 6.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: punta de sombra sobre hierba o calzada",
+   "seguro": true
+  },
+  {
+   "x": 8.6,
+   "z": -256.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: punta de sombra sobre hierba o calzada",
+   "seguro": true
+  },
+  {
+   "x": 20.3,
+   "z": -258.7,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: punta de sombra sobre hierba o calzada",
+   "seguro": true
+  },
+  {
+   "x": 20.1,
+   "z": -226.4,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba seca del borde de la acequia",
+   "seguro": true
+  },
+  {
+   "x": 23.1,
+   "z": -229.4,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba seca del borde de la acequia",
+   "seguro": true
+  },
+  {
+   "x": 13.1,
+   "z": -216.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 13.1,
+   "z": -220.9,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 13.6,
+   "z": -209.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 13.1,
+   "z": -201.9,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 22.1,
+   "z": -191.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 23.6,
+   "z": -184.4,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 7.6,
+   "z": -183.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 12.1,
+   "z": -188.4,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 0.6,
+   "z": -196.4,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hortaliza o mata del huerto, no árbol",
+   "seguro": true
+  },
+  {
+   "x": 24.6,
+   "z": -206.9,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de otra copa, repetido",
+   "seguro": true
+  },
+  {
+   "x": 37.6,
+   "z": -198.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de otra copa, repetido",
+   "seguro": true
+  },
+  {
+   "x": -8.4,
+   "z": -219.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de otra copa, repetido",
+   "seguro": true
+  },
+  {
+   "x": 10.6,
+   "z": -174.4,
+   "copa_m": 9.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: mata verde baja y continua (láser 2 m): va como matorral",
+   "seguro": false
+  },
+  {
+   "x": 17.1,
+   "z": -178.4,
+   "copa_m": 9.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: mata verde baja y continua (láser 2 m): va como matorral",
+   "seguro": false
+  },
+  {
+   "x": 15.1,
+   "z": -170.4,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: mata verde baja y continua (láser 2 m): va como matorral",
+   "seguro": false
+  },
+  {
+   "x": 29.6,
+   "z": -170.4,
+   "copa_m": 6.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hilera seca y baja: va como matorral",
+   "seguro": false
+  },
+  {
+   "x": 30.1,
+   "z": -164.9,
+   "copa_m": 6.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hilera seca y baja: va como matorral",
+   "seguro": false
+  },
+  {
+   "x": 31.6,
+   "z": -155.4,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hilera seca y baja: va como matorral",
+   "seguro": false
+  },
+  {
+   "x": 31.6,
+   "z": -148.9,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hilera seca y baja: va como matorral",
+   "seguro": false
+  },
+  {
+   "x": 23.6,
+   "z": -158.9,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba o huerto sin copa",
+   "seguro": true
+  },
+  {
+   "x": 25.6,
+   "z": -153.4,
+   "copa_m": 9.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba o huerto sin copa",
+   "seguro": true
+  },
+  {
+   "x": 19.6,
+   "z": -149.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba o huerto sin copa",
+   "seguro": true
+  },
+  {
+   "x": 20.1,
+   "z": -143.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba o huerto sin copa",
+   "seguro": true
+  },
+  {
+   "x": 20.6,
+   "z": -140.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba o huerto sin copa",
+   "seguro": true
+  },
+  {
+   "x": 63.8,
+   "z": -260.9,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra del muro",
+   "seguro": true
+  },
+  {
+   "x": 67.3,
+   "z": -261.4,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra del muro",
+   "seguro": true
+  },
+  {
+   "x": 11.6,
+   "z": -246.4,
+   "copa_m": 6,
+   "alto_m": 15,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    11.6,
+    -246.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 49.9,
+   "z": -254.6,
+   "copa_m": 5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    49.1,
+    -256.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 1.6,
+   "z": -242.4,
+   "copa_m": 10.0,
+   "alto_m": 14,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    1.6,
+    -242.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": -3.9,
+   "z": -239.4,
+   "copa_m": 7.0,
+   "alto_m": 16,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -3.9,
+    -239.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 18.6,
+   "z": -249.9,
+   "copa_m": 6.8,
+   "alto_m": 15,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    18.6,
+    -249.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 24.6,
+   "z": -251.9,
+   "copa_m": 9.6,
+   "alto_m": 13,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    24.6,
+    -251.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 26.1,
+   "z": -243.4,
+   "copa_m": 4.8,
+   "alto_m": 8,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    26.1,
+    -243.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 29.1,
+   "z": -238.9,
+   "copa_m": 9.4,
+   "alto_m": 10,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    29.1,
+    -238.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 31.6,
+   "z": -200.4,
+   "copa_m": 9,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    31.6,
+    -200.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 35.1,
+   "z": -191.4,
+   "copa_m": 10.0,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    35.1,
+    -191.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 27.3,
+   "z": -196.5,
+   "copa_m": 7,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 23.6,
+   "z": -203.8,
+   "copa_m": 4,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": -6,
+   "z": -247.3,
+   "copa_m": 7,
+   "alto_m": 14,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 41,
+   "z": -118,
+   "copa_m": 6.5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    40.6,
+    -114.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 43.9,
+   "z": -118.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: repetido con el árbol de al lado",
+   "seguro": true
+  },
+  {
+   "x": 48.0,
+   "z": -117.4,
+   "copa_m": 6.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: verde de suelo en un patio estrecho, sin copa clara",
+   "seguro": false
+  },
+  {
+   "x": 79.6,
+   "z": -259.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de muro, trasto o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 103.1,
+   "z": -232.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de muro, trasto o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 106.1,
+   "z": -230.4,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de muro, trasto o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 143.6,
+   "z": -253.4,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de muro, trasto o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 115.6,
+   "z": -200.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de muro, trasto o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 129.6,
+   "z": -190.4,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de muro, trasto o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 191.1,
+   "z": -135.9,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de muro, trasto o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 161.6,
+   "z": -251.9,
+   "copa_m": 5.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra, escombro o hierba seca, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 227.2,
+   "z": -259.3,
+   "copa_m": 5.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra, escombro o hierba seca, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 233.1,
+   "z": -264.9,
+   "copa_m": 3.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra, escombro o hierba seca, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 216.1,
+   "z": -209.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra, escombro o hierba seca, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 173.6,
+   "z": -187.4,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra, escombro o hierba seca, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 171.1,
+   "z": -181.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra, escombro o hierba seca, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 127.6,
+   "z": -178.4,
+   "copa_m": 6.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra y trastos",
+   "seguro": false
+  },
+  {
+   "x": 107.4,
+   "z": -198,
+   "copa_m": 6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    107.1,
+    -198.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 97,
+   "z": -184.6,
+   "copa_m": 5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    96.5,
+    -185.5
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 101.4,
+   "z": -188.2,
+   "copa_m": 4.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 88.8,
+   "z": -188.7,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 93.1,
+   "z": -180.4,
+   "copa_m": 7.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cae en el borde de la calle; lo que hay cerca es un objeto claro, no copa",
+   "seguro": false
+  },
+  {
+   "x": 155.4,
+   "z": -224.5,
+   "copa_m": 10,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    153.1,
+    -225.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 161.1,
+   "z": -223.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de la copa del árbol grande de ese corral",
+   "seguro": true
+  },
+  {
+   "x": 159.6,
+   "z": -226.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de la copa del árbol grande de ese corral",
+   "seguro": true
+  },
+  {
+   "x": 159.6,
+   "z": -221.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de la copa del árbol grande de ese corral",
+   "seguro": true
+  },
+  {
+   "x": 158.1,
+   "z": -219.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de la copa del árbol grande de ese corral",
+   "seguro": true
+  },
+  {
+   "x": 146.8,
+   "z": -225.6,
+   "copa_m": 3.6,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 206.1,
+   "z": -209.5,
+   "copa_m": 4.4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 250.6,
+   "z": -194.8,
+   "copa_m": 10,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    251.6,
+    -196.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 247.6,
+   "z": -191.9,
+   "copa_m": 2.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: repetido: es el mismo árbol grande de al lado",
+   "seguro": true
+  },
+  {
+   "x": 231.6,
+   "z": -183,
+   "copa_m": 4.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 228.7,
+   "z": -197.5,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 303.7,
+   "z": -263.8,
+   "copa_m": 6.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    303.6,
+    -264.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 310.2,
+   "z": -267.6,
+   "copa_m": 5.5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 301.3,
+   "z": -258.4,
+   "copa_m": 4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 287.2,
+   "z": -228,
+   "copa_m": 5.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    285.9,
+    -228.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 291.6,
+   "z": -234.2,
+   "copa_m": 4.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 295.5,
+   "z": -239,
+   "copa_m": 3.8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 297.6,
+   "z": -242.2,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 301.3,
+   "z": -246.8,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 314.1,
+   "z": -215.9,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: chatarra, tierra o mancha del corral",
+   "seguro": true
+  },
+  {
+   "x": 317.6,
+   "z": -208.4,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: chatarra, tierra o mancha del corral",
+   "seguro": true
+  },
+  {
+   "x": 315.6,
+   "z": -205.4,
+   "copa_m": 5.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: chatarra, tierra o mancha del corral",
+   "seguro": true
+  },
+  {
+   "x": 324.6,
+   "z": -207.4,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: chatarra, tierra o mancha del corral",
+   "seguro": true
+  },
+  {
+   "x": 260.9,
+   "z": -232.8,
+   "copa_m": 6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    260.9,
+    -232.8
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 130.6,
+   "z": -159.9,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 138.2,
+   "z": -151.3,
+   "copa_m": 6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    139.1,
+    -152.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 104.3,
+   "z": -151,
+   "copa_m": 4.5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 102.9,
+   "z": -142.8,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 99,
+   "z": -145.7,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 88.8,
+   "z": -118,
+   "copa_m": 4.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 94.7,
+   "z": -133.3,
+   "copa_m": 4.4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 96.6,
+   "z": -109,
+   "copa_m": 5,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 148.4,
+   "z": -96.8,
+   "copa_m": 5.5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 152.2,
+   "z": -162,
+   "copa_m": 4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 232.4,
+   "z": -99.6,
+   "copa_m": 9,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    231.1,
+    -98.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 227.4,
+   "z": -107.2,
+   "copa_m": 5,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 256.6,
+   "z": -129.4,
+   "copa_m": 11,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    257.1,
+    -130.3
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 265.1,
+   "z": -121.9,
+   "copa_m": 5.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: patio con trastos en sombra, sin copa clara",
+   "seguro": false
+  },
+  {
+   "x": 279.1,
+   "z": -162.4,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 284.6,
+   "z": -132.4,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 305.6,
+   "z": -98.1,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 247.5,
+   "z": -90.4,
+   "copa_m": 9,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    247.6,
+    -92.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 239,
+   "z": -77.5,
+   "copa_m": 9.5,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    237.7,
+    -77.5
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 256.8,
+   "z": -76,
+   "copa_m": 3.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    257.1,
+    -76.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 225.3,
+   "z": -169.4,
+   "copa_m": 5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 168.2,
+   "z": -123.9,
+   "copa_m": 3.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 188,
+   "z": -75.8,
+   "copa_m": 2.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: arbolito o arbusto de acera, en hilera ante las casas",
+   "seguro": true
+  },
+  {
+   "x": 183.2,
+   "z": -70,
+   "copa_m": 2.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: arbolito o arbusto de acera, en hilera ante las casas",
+   "seguro": true
+  },
+  {
+   "x": 180.1,
+   "z": -64,
+   "copa_m": 2.2,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: arbolito o arbusto de acera, en hilera ante las casas",
+   "seguro": true
+  },
+  {
+   "x": 200.6,
+   "z": -97.3,
+   "copa_m": 2.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: arbolito o arbusto de acera, en hilera ante las casas",
+   "seguro": true
+  },
+  {
+   "x": 299.6,
+   "z": -120.9,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de otra copa",
+   "seguro": true
+  },
+  {
+   "x": 302.6,
+   "z": -119.9,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de otra copa",
+   "seguro": true
+  },
+  {
+   "x": 316.1,
+   "z": -129.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: toldo o montón de leña",
+   "seguro": true
+  },
+  {
+   "x": 331.6,
+   "z": -127.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: toldo o montón de leña",
+   "seguro": true
+  },
+  {
+   "x": 328.6,
+   "z": -124.4,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: toldo o montón de leña",
+   "seguro": true
+  },
+  {
+   "x": 330.1,
+   "z": -120.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: toldo o montón de leña",
+   "seguro": true
+  },
+  {
+   "x": 295.6,
+   "z": -116.9,
+   "copa_m": 10.0,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    295.6,
+    -116.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 296.1,
+   "z": -121.5,
+   "copa_m": 7.2,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    296.1,
+    -121.5
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 304.2,
+   "z": -126.8,
+   "copa_m": 7,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 303.2,
+   "z": -116.6,
+   "copa_m": 5.5,
+   "alto_m": null,
+   "tipo": "palmera",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: copa en estrella sobre el césped",
+   "seguro": false
+  },
+  {
+   "x": 308.5,
+   "z": -131,
+   "copa_m": 1.6,
+   "alto_m": null,
+   "tipo": "cipres",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cuatro sombras en punta sobre el camino",
+   "seguro": false
+  },
+  {
+   "x": 310.2,
+   "z": -131,
+   "copa_m": 1.6,
+   "alto_m": null,
+   "tipo": "cipres",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cuatro sombras en punta sobre el camino",
+   "seguro": false
+  },
+  {
+   "x": 312,
+   "z": -131,
+   "copa_m": 1.6,
+   "alto_m": null,
+   "tipo": "cipres",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cuatro sombras en punta sobre el camino",
+   "seguro": false
+  },
+  {
+   "x": 313.8,
+   "z": -131,
+   "copa_m": 1.6,
+   "alto_m": null,
+   "tipo": "cipres",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cuatro sombras en punta sobre el camino",
+   "seguro": false
+  },
+  {
+   "x": 326.2,
+   "z": -106,
+   "copa_m": 7,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    326.1,
+    -108.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 323.6,
+   "z": -115.4,
+   "copa_m": 6,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    323.6,
+    -115.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 327.5,
+   "z": -100,
+   "copa_m": 6,
+   "alto_m": 8,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": -79.2,
+   "z": -70.0,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo o tapia, sin copa",
+   "seguro": true
+  },
+  {
+   "x": -81.4,
+   "z": -51.9,
+   "copa_m": 7.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo o tapia, sin copa",
+   "seguro": true
+  },
+  {
+   "x": -82.0,
+   "z": -34.7,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cultivo o verde bajo de la parcela, sin copa",
+   "seguro": true
+  },
+  {
+   "x": -83.1,
+   "z": -28.7,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cultivo o verde bajo de la parcela, sin copa",
+   "seguro": true
+  },
+  {
+   "x": -77.4,
+   "z": -27.9,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: cultivo o verde bajo de la parcela, sin copa",
+   "seguro": true
+  },
+  {
+   "x": -73.4,
+   "z": -21.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de casa o ladera",
+   "seguro": true
+  },
+  {
+   "x": -64.4,
+   "z": -43.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de casa o ladera",
+   "seguro": true
+  },
+  {
+   "x": -62.4,
+   "z": -36.9,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de casa o ladera",
+   "seguro": true
+  },
+  {
+   "x": -71.1,
+   "z": -83.7,
+   "copa_m": 9.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -71.1,
+    -83.7
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -66.9,
+   "z": -87.9,
+   "copa_m": 6.8,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -66.9,
+    -87.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -54.9,
+   "z": -86.4,
+   "copa_m": 6.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -54.9,
+    -86.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -50.9,
+   "z": -83.4,
+   "copa_m": 6.8,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -50.9,
+    -83.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -55.4,
+   "z": -78.4,
+   "copa_m": 2.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -55.4,
+    -78.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -56.4,
+   "z": -72.9,
+   "copa_m": 6.4,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -56.4,
+    -72.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -49.9,
+   "z": -73.4,
+   "copa_m": 2.4,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -49.9,
+    -73.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -62.4,
+   "z": -72.4,
+   "copa_m": 2.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -62.4,
+    -72.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde seguida de 2 a 3 m, no arbolado alto",
+   "seguro": false
+  },
+  {
+   "x": -67.5,
+   "z": -52.6,
+   "copa_m": 4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    -65.9,
+    -50.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": -70.9,
+   "z": -9.4,
+   "copa_m": 4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -70.9,
+    -9.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": -70.9,
+   "z": -15.9,
+   "copa_m": 4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -70.9,
+    -15.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": -69.4,
+   "z": -24.4,
+   "copa_m": 9.0,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    -69.4,
+    -24.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": -51.4,
+   "z": 35.1,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: ruina y sombra de la torre del castillo",
+   "seguro": true
+  },
+  {
+   "x": -54.4,
+   "z": 38.1,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: ruina y sombra de la torre del castillo",
+   "seguro": true
+  },
+  {
+   "x": -60.4,
+   "z": 42.1,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: ruina y sombra de la torre del castillo",
+   "seguro": true
+  },
+  {
+   "x": 1.2,
+   "z": 20.5,
+   "copa_m": 6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    0.9,
+    20.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": -0.4,
+   "z": 66,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    -0.2,
+    65.8
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": -1,
+   "z": 93.8,
+   "copa_m": 8,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    -0.4,
+    93.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": -4.4,
+   "z": 95.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de la misma copa",
+   "seguro": true
+  },
+  {
+   "x": -14.7,
+   "z": -55.2,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 22.6,
+   "z": -53.2,
+   "copa_m": 4.5,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 32.2,
+   "z": -44.5,
+   "copa_m": 4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": -3,
+   "z": -69,
+   "copa_m": 3,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 7.6,
+   "z": -55.7,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": -7,
+   "z": 57.6,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y 2021. En el modelo ese punto pisa 1 m de la calle Carretería: arrimarlo al muro del corral",
+   "seguro": false
+  },
+  {
+   "x": 26.7,
+   "z": 84.7,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 101,
+   "z": 16.4,
+   "copa_m": 4.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 94.5,
+   "z": 26,
+   "copa_m": 6,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 149.8,
+   "z": 31,
+   "copa_m": 6.5,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 124.7,
+   "z": -84.2,
+   "copa_m": 5.5,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 126.6,
+   "z": -19.4,
+   "copa_m": 3.8,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 152.7,
+   "z": -58,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 182.6,
+   "z": -19,
+   "copa_m": 6.5,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    182.6,
+    -19.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 197.6,
+   "z": -32.9,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: toldo o cubierta verde alargada, no olivo",
+   "seguro": true
+  },
+  {
+   "x": 221.6,
+   "z": -43.4,
+   "copa_m": 5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    221.6,
+    -43.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 223.1,
+   "z": -50.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de otra copa",
+   "seguro": true
+  },
+  {
+   "x": 219,
+   "z": -65.6,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 210.3,
+   "z": -59,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 210.6,
+   "z": -51.4,
+   "copa_m": 6.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: toldo o cubierta verde cuadrada: en 2021 se ve el suelo del patio",
+   "seguro": false
+  },
+  {
+   "x": 239.6,
+   "z": -40.9,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: trastos y mata en línea, ya dibujada como matas",
+   "seguro": true
+  },
+  {
+   "x": 246.1,
+   "z": -37.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: trastos y mata en línea, ya dibujada como matas",
+   "seguro": true
+  },
+  {
+   "x": 296.1,
+   "z": -71.9,
+   "copa_m": 5.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: montón de chatarra",
+   "seguro": true
+  },
+  {
+   "x": 319.1,
+   "z": -71.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: montón de chatarra",
+   "seguro": true
+  },
+  {
+   "x": 264.8,
+   "z": -47,
+   "copa_m": 5.2,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    263.1,
+    -47.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 302.4,
+   "z": -59,
+   "copa_m": 6.5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    302.1,
+    -59.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 287.6,
+   "z": -69.9,
+   "copa_m": 7,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    287.6,
+    -69.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 268.4,
+   "z": -42.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 265,
+   "z": -27.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 193.4,
+   "z": 14.5,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    193.6,
+    14.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 236.4,
+   "z": 29,
+   "copa_m": 8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    236.1,
+    28.3
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 241.2,
+   "z": 21.3,
+   "copa_m": 5.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 229.7,
+   "z": 43,
+   "copa_m": 5.4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 200.6,
+   "z": 72.6,
+   "copa_m": 8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 205.5,
+   "z": 69.2,
+   "copa_m": 4.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 191.4,
+   "z": 87.1,
+   "copa_m": 6.5,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 218.0,
+   "z": 72.3,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la pared",
+   "seguro": true
+  },
+  {
+   "x": 65.6,
+   "z": 158.6,
+   "copa_m": 9.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba y maleza baja, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 72.1,
+   "z": 159.5,
+   "copa_m": 8.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba y maleza baja, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 80.6,
+   "z": 155.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba y maleza baja, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 80.6,
+   "z": 163.1,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba y maleza baja, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 116.2,
+   "z": 118.3,
+   "copa_m": 5.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba y maleza baja, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 17.8,
+   "z": 175.9,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la casa",
+   "seguro": true
+  },
+  {
+   "x": 27.2,
+   "z": 184.6,
+   "copa_m": 4.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 32.2,
+   "z": 188,
+   "copa_m": 2.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 109,
+   "z": 126.2,
+   "copa_m": 4.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    107.5,
+    125
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 102.5,
+   "z": 124.6,
+   "copa_m": 4.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 83,
+   "z": 129.2,
+   "copa_m": 6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    82.6,
+    128.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 93.6,
+   "z": 135,
+   "copa_m": 7,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    91.8,
+    136.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 98,
+   "z": 142.2,
+   "copa_m": 4.8,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 122.6,
+   "z": 136.6,
+   "copa_m": 9,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    122.6,
+    136.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 136.3,
+   "z": 122.9,
+   "copa_m": 4.8,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 122.7,
+   "z": 170.2,
+   "copa_m": 8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    122.8,
+    169.3
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 211.8,
+   "z": 112.7,
+   "copa_m": 5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 213.2,
+   "z": 99.2,
+   "copa_m": 4.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 221,
+   "z": 127.2,
+   "copa_m": 4,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 175,
+   "z": 147,
+   "copa_m": 6.5,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 197,
+   "z": 150.5,
+   "copa_m": 3.6,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 223.5,
+   "z": 186.5,
+   "copa_m": 7,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    223.5,
+    186.5
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 223.3,
+   "z": 192.5,
+   "copa_m": 8,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    223.3,
+    192.5
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 221.8,
+   "z": 196.5,
+   "copa_m": 9,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    223.5,
+    198.5
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 222.6,
+   "z": 203,
+   "copa_m": 8,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    223.0,
+    204.0
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 137.6,
+   "z": 216.1,
+   "copa_m": 11,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    137.6,
+    216.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 146.6,
+   "z": 225.1,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba, muro o suelo oscuro",
+   "seguro": true
+  },
+  {
+   "x": 151.1,
+   "z": 231.6,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba, muro o suelo oscuro",
+   "seguro": true
+  },
+  {
+   "x": 97.6,
+   "z": 248.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: hierba, muro o suelo oscuro",
+   "seguro": true
+  },
+  {
+   "x": 146.4,
+   "z": 245.8,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 191.9,
+   "z": 195,
+   "copa_m": 5.5,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 194.8,
+   "z": 186.3,
+   "copa_m": 5.5,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 177.4,
+   "z": 202.7,
+   "copa_m": 5.5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 190.5,
+   "z": 212,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 179.8,
+   "z": 240.5,
+   "copa_m": 6.5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 236.4,
+   "z": 231.3,
+   "copa_m": 4,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 233.5,
+   "z": 247.2,
+   "copa_m": 6.5,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 248.5,
+   "z": 199.3,
+   "copa_m": 4.6,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 244.2,
+   "z": 225,
+   "copa_m": 2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 243.7,
+   "z": 230.3,
+   "copa_m": 2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 102,
+   "z": 300.6,
+   "copa_m": 4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "x": 155,
+   "z": 290.6,
+   "copa_m": 6,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    155.1,
+    289.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 134.6,
+   "z": 296.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo, coche o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 178.1,
+   "z": 320.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo, coche o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 165.6,
+   "z": 313.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo, coche o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 168.6,
+   "z": 312.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo, coche o hierba seca",
+   "seguro": true
+  },
+  {
+   "x": 217.6,
+   "z": 290.7,
+   "copa_m": 7,
+   "alto_m": 8,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN y foto de fachada del Catastro 0010007: árbol alto a la izquierda de la casa, sin hoja en la foto",
+   "seguro": true
+  },
+  {
+   "x": 225.3,
+   "z": 294.8,
+   "copa_m": 5.4,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 244.2,
+   "z": 296.3,
+   "copa_m": 4.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 246.6,
+   "z": 304.5,
+   "copa_m": 4.4,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 212.7,
+   "z": 332.8,
+   "copa_m": 6.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 232.6,
+   "z": 337.4,
+   "copa_m": 6,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 182.2,
+   "z": 286,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 41.4,
+   "z": 221.4,
+   "copa_m": 9.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: ladera de hierba, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 33.1,
+   "z": 222.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: ladera de hierba, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 33.1,
+   "z": 230.1,
+   "copa_m": 9.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: ladera de hierba, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 26.1,
+   "z": 231.6,
+   "copa_m": 9.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: ladera de hierba, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 48.1,
+   "z": 220.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 42.6,
+   "z": 231.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 37.6,
+   "z": 235.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 34.6,
+   "z": 238.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 48.1,
+   "z": 230.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 50.6,
+   "z": 233.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 51.6,
+   "z": 236.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 46.6,
+   "z": 237.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 48.6,
+   "z": 239.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 43.1,
+   "z": 240.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 32.1,
+   "z": 244.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 30.6,
+   "z": 246.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 37.6,
+   "z": 246.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 40.1,
+   "z": 244.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 46.6,
+   "z": 247.6,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 23.6,
+   "z": 246.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 25.6,
+   "z": 247.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: surcos de huerto, no árboles",
+   "seguro": true
+  },
+  {
+   "x": 54.6,
+   "z": 228.1,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra",
+   "seguro": true
+  },
+  {
+   "x": 58.6,
+   "z": 232.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: tierra",
+   "seguro": true
+  },
+  {
+   "x": 29.6,
+   "z": 254.1,
+   "copa_m": 9.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": 37.1,
+   "z": 254.1,
+   "copa_m": 9.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": 42.6,
+   "z": 250.1,
+   "copa_m": 9.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": 24.6,
+   "z": 252.6,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": 16.6,
+   "z": 243.1,
+   "copa_m": 9.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": 8.6,
+   "z": 249.6,
+   "copa_m": 9.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": 8.1,
+   "z": 256.6,
+   "copa_m": 9.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": -12.4,
+   "z": 245.6,
+   "copa_m": 7.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": -2.9,
+   "z": 246.6,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": -6.4,
+   "z": 246.6,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: vegetación baja y seguida de la acequia (el láser no da altura): va como zona",
+   "seguro": false
+  },
+  {
+   "x": 67.6,
+   "z": 233,
+   "copa_m": 5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    67.6,
+    232.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "x": 254.4,
+   "z": 141,
+   "copa_m": 9,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    256.1,
+    138.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 262,
+   "z": 147,
+   "copa_m": 9,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    264.1,
+    148.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 273.6,
+   "z": 138.1,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    273.6,
+    138.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 260.1,
+   "z": 200.8,
+   "copa_m": 6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 286.1,
+   "z": 156.1,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: matorral seco",
+   "seguro": true
+  },
+  {
+   "x": 283.6,
+   "z": 150.1,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: matorral seco",
+   "seguro": true
+  },
+  {
+   "x": 278.6,
+   "z": -392.4,
+   "copa_m": 9.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped; el láser viejo da un árbol que ya no está",
+   "seguro": true
+  },
+  {
+   "x": 261.1,
+   "z": -387.4,
+   "copa_m": 4.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombrilla o mesa",
+   "seguro": true
+  },
+  {
+   "x": 290.1,
+   "z": -406.4,
+   "copa_m": 5.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombrilla o mesa",
+   "seguro": true
+  },
+  {
+   "x": 269.1,
+   "z": -396.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombrilla o mesa",
+   "seguro": true
+  },
+  {
+   "x": 255.1,
+   "z": -378.4,
+   "copa_m": 5.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 268.1,
+   "z": -387.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 255.1,
+   "z": -384.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 284.1,
+   "z": -389.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 256.6,
+   "z": -375.9,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 243.6,
+   "z": -379.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 258.1,
+   "z": -391.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 237.6,
+   "z": -382.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 238.1,
+   "z": -379.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 241.1,
+   "z": -376.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 239.6,
+   "z": -386.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 245.1,
+   "z": -390.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 245.1,
+   "z": -385.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 262.6,
+   "z": -369.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 275.6,
+   "z": -370.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 312.1,
+   "z": -387.4,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 311.6,
+   "z": -383.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o borde de piscina, sin copa",
+   "seguro": true
+  },
+  {
+   "x": 293.6,
+   "z": -385.4,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra del tejado",
+   "seguro": true
+  },
+  {
+   "x": 269.6,
+   "z": -366.4,
+   "copa_m": 9.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 277.6,
+   "z": -366.4,
+   "copa_m": 9.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 293.1,
+   "z": -367.8,
+   "copa_m": 9.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 262.1,
+   "z": -364.4,
+   "copa_m": 5.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 257.1,
+   "z": -365.4,
+   "copa_m": 6.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 284.6,
+   "z": -365.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 253.6,
+   "z": -364.9,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 251.6,
+   "z": -366.4,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el seto recortado, ya construido en deportes.ts, o césped",
+   "seguro": true
+  },
+  {
+   "x": 239.1,
+   "z": -367.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de otra copa",
+   "seguro": true
+  },
+  {
+   "x": 297.6,
+   "z": -409.9,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de la masa de árboles, repetido",
+   "seguro": true
+  },
+  {
+   "x": 297.1,
+   "z": -400.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de la masa de árboles, repetido",
+   "seguro": true
+  },
+  {
+   "x": 298.1,
+   "z": -394.4,
+   "copa_m": 2.2,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de la masa de árboles, repetido",
+   "seguro": true
+  },
+  {
+   "x": 244.6,
+   "z": -402.9,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 253.1,
+   "z": -409.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 260.1,
+   "z": -411.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 265.6,
+   "z": -412.9,
+   "copa_m": 4.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 269.6,
+   "z": -415.9,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 235.7,
+   "z": -397.5,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 226.1,
+   "z": -390.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 229.6,
+   "z": -385.4,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra de la hilera sobre el camino",
+   "seguro": true
+  },
+  {
+   "x": 326.1,
+   "z": -373.9,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: coche aparcado",
+   "seguro": true
+  },
+  {
+   "x": 319.1,
+   "z": -406.9,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: solar de tierra",
+   "seguro": true
+  },
+  {
+   "x": 327.1,
+   "z": -407.4,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: solar de tierra",
+   "seguro": true
+  },
+  {
+   "x": 289.4,
+   "z": -379,
+   "copa_m": 3,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    290.1,
+    -380.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: mancha pequeña, árbol joven o sombrilla cerrada; el láser viejo daba uno grande",
+   "seguro": false
+  },
+  {
+   "x": 300.1,
+   "z": -405.4,
+   "copa_m": 8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    300.1,
+    -405.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa cerrada y baja, copas que se tocan",
+   "seguro": true
+  },
+  {
+   "x": 305.1,
+   "z": -401.4,
+   "copa_m": 8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    305.1,
+    -401.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa cerrada y baja, copas que se tocan",
+   "seguro": true
+  },
+  {
+   "x": 300.6,
+   "z": -398.4,
+   "copa_m": 8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    300.6,
+    -398.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa cerrada y baja, copas que se tocan",
+   "seguro": true
+  },
+  {
+   "x": 302.1,
+   "z": -391.9,
+   "copa_m": 8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    302.1,
+    -391.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa cerrada y baja, copas que se tocan",
+   "seguro": true
+  },
+  {
+   "x": 308.1,
+   "z": -393.9,
+   "copa_m": 8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    308.1,
+    -393.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa cerrada y baja, copas que se tocan",
+   "seguro": true
+  },
+  {
+   "x": 231.1,
+   "z": -389.9,
+   "copa_m": 8.8,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    231.1,
+    -389.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 240.1,
+   "z": -393.9,
+   "copa_m": 9.6,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    240.1,
+    -393.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 253.1,
+   "z": -402.9,
+   "copa_m": 4.8,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    253.1,
+    -402.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 259.1,
+   "z": -406.4,
+   "copa_m": 10.0,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    259.1,
+    -406.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 267.6,
+   "z": -407.4,
+   "copa_m": 10.0,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    267.6,
+    -407.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 274.1,
+   "z": -410.4,
+   "copa_m": 8.8,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    274.1,
+    -410.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 278.6,
+   "z": -417.9,
+   "copa_m": 9.2,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    278.6,
+    -417.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 287.1,
+   "z": -414.9,
+   "copa_m": 6.4,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    287.1,
+    -414.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 288.6,
+   "z": -420.9,
+   "copa_m": 6.8,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    288.6,
+    -420.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: hilera seguida; altura del láser de 5 a 7 m",
+   "seguro": false
+  },
+  {
+   "x": 301.2,
+   "z": -368.2,
+   "copa_m": 5.6,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    301.1,
+    -368.4
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 324.6,
+   "z": -378.6,
+   "copa_m": 8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    324.1,
+    -377.9
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 166.6,
+   "z": 543.4,
+   "copa_m": 12,
+   "alto_m": 11,
+   "tipo": "cedro",
+   "accion": "mover",
+   "de": [
+    170.1,
+    540.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN y foto de fachada del Catastro 4290401 (entrada de la ermita): conífera grande de ramas caídas, a la izquierda de la puerta",
+   "seguro": true
+  },
+  {
+   "x": 167.2,
+   "z": 528.6,
+   "copa_m": 7.4,
+   "alto_m": 6,
+   "tipo": "pino",
+   "accion": "mover",
+   "de": [
+    167.6,
+    528.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN y foto de fachada del Catastro 4290401 (entrada de la ermita): pino a la derecha de la puerta",
+   "seguro": true
+  },
+  {
+   "x": 161.1,
+   "z": 546.1,
+   "copa_m": 3.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra del cedro",
+   "seguro": true
+  },
+  {
+   "x": 160.1,
+   "z": 551.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra o mata de la valla",
+   "seguro": true
+  },
+  {
+   "x": 153.1,
+   "z": 549.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra o mata de la valla",
+   "seguro": true
+  },
+  {
+   "x": 153.1,
+   "z": 553.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra o mata de la valla",
+   "seguro": true
+  },
+  {
+   "x": 164.6,
+   "z": 554.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra o mata de la valla",
+   "seguro": true
+  },
+  {
+   "x": 162.6,
+   "z": 557.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra o mata de la valla",
+   "seguro": true
+  },
+  {
+   "x": 161.1,
+   "z": 562.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra o mata de la valla",
+   "seguro": true
+  },
+  {
+   "x": 169.6,
+   "z": 551.4,
+   "copa_m": 6,
+   "alto_m": 6,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    169.1,
+    551.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 158.1,
+   "z": 559.6,
+   "copa_m": 8.8,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    158.1,
+    559.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: masa verde de unos 2 m",
+   "seguro": false
+  },
+  {
+   "x": 156.1,
+   "z": 566.1,
+   "copa_m": 9.2,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    156.1,
+    566.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: masa verde baja",
+   "seguro": false
+  },
+  {
+   "x": 142.1,
+   "z": 509.6,
+   "copa_m": 7.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped del parque",
+   "seguro": true
+  },
+  {
+   "x": 149.6,
+   "z": 513.1,
+   "copa_m": 8.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped del parque",
+   "seguro": true
+  },
+  {
+   "x": 152.9,
+   "z": 513.7,
+   "copa_m": 5,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    156.1,
+    512.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "x": 146.1,
+   "z": 475.6,
+   "copa_m": 5.0,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o suelo del parque",
+   "seguro": true
+  },
+  {
+   "x": 141.1,
+   "z": 486.1,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o suelo del parque",
+   "seguro": true
+  },
+  {
+   "x": 139.6,
+   "z": 493.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o suelo del parque",
+   "seguro": true
+  },
+  {
+   "x": 146.6,
+   "z": 466.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: césped o suelo del parque",
+   "seguro": true
+  },
+  {
+   "x": 160.6,
+   "z": 508.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra del muro y borde de la acera",
+   "seguro": true
+  },
+  {
+   "x": 160.1,
+   "z": 521.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra del muro y borde de la acera",
+   "seguro": true
+  },
+  {
+   "x": 160.1,
+   "z": 523.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: sombra del muro y borde de la acera",
+   "seguro": true
+  },
+  {
+   "x": 136.6,
+   "z": 459.6,
+   "copa_m": 8.5,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    138.1,
+    458.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 126.1,
+   "z": 486.6,
+   "copa_m": 2.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: no hay ciprés: es la masa de copas anchas",
+   "seguro": true
+  },
+  {
+   "x": 130.6,
+   "z": 485.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: no hay ciprés: es la masa de copas anchas",
+   "seguro": true
+  },
+  {
+   "x": 131.6,
+   "z": 488,
+   "copa_m": 9,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    132.6,
+    489.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 132.1,
+   "z": 482.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de otra copa o suelo",
+   "seguro": true
+  },
+  {
+   "x": 135.6,
+   "z": 484.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de otra copa o suelo",
+   "seguro": true
+  },
+  {
+   "x": 132.1,
+   "z": 493.6,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: dentro de otra copa o suelo",
+   "seguro": true
+  },
+  {
+   "x": 134.6,
+   "z": 470.6,
+   "copa_m": 9.6,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    134.6,
+    470.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 135.1,
+   "z": 476.6,
+   "copa_m": 8,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    135.1,
+    476.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 136.5,
+   "z": 465.5,
+   "copa_m": 6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 135.1,
+   "z": 464.1,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: repetido con el árbol que se pone en el centro",
+   "seguro": true
+  },
+  {
+   "x": 138.6,
+   "z": 466.1,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: repetido con el árbol que se pone en el centro",
+   "seguro": true
+  },
+  {
+   "x": 151.7,
+   "z": 470,
+   "copa_m": 5.2,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 157,
+   "z": 494.2,
+   "copa_m": 3.4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "poner",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 147.1,
+   "z": 458.6,
+   "copa_m": 3.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    147.1,
+    458.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: arbusto redondo y oscuro de la hilera de la valla, no ciprés ni olivo",
+   "seguro": true
+  },
+  {
+   "x": 149.6,
+   "z": 463.1,
+   "copa_m": 3.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    149.6,
+    463.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: arbusto redondo y oscuro de la hilera de la valla, no ciprés ni olivo",
+   "seguro": true
+  },
+  {
+   "x": 153.6,
+   "z": 480.1,
+   "copa_m": 3.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    153.6,
+    480.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: arbusto redondo y oscuro de la hilera de la valla, no ciprés ni olivo",
+   "seguro": true
+  },
+  {
+   "x": 158.6,
+   "z": 498.6,
+   "copa_m": 3.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    158.6,
+    498.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: arbusto redondo y oscuro de la hilera de la valla, no ciprés ni olivo",
+   "seguro": true
+  },
+  {
+   "x": 160.1,
+   "z": 515.1,
+   "copa_m": 3.6,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    160.1,
+    515.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: arbusto redondo y oscuro de la hilera de la valla, no ciprés ni olivo",
+   "seguro": true
+  },
+  {
+   "x": 158.6,
+   "z": 505.2,
+   "copa_m": 4,
+   "alto_m": 2,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    159.1,
+    504.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 132.3,
+   "z": 443,
+   "copa_m": 9.5,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    131.6,
+    441.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 137.6,
+   "z": 445.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de otra copa",
+   "seguro": true
+  },
+  {
+   "x": 139.1,
+   "z": 448.1,
+   "copa_m": 2.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: borde de otra copa",
+   "seguro": true
+  },
+  {
+   "x": 136,
+   "z": 448.4,
+   "copa_m": 6,
+   "alto_m": 7,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    133.6,
+    446.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 119.4,
+   "z": 504,
+   "copa_m": 10,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "mover",
+   "de": [
+    119.1,
+    502.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 117.1,
+   "z": 512.1,
+   "copa_m": 9.8,
+   "alto_m": 3,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    117.1,
+    512.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 128.1,
+   "z": 512.1,
+   "copa_m": 7.0,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    128.1,
+    512.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 126.6,
+   "z": 517.1,
+   "copa_m": 6.8,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    126.6,
+    517.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 115.6,
+   "z": 525.6,
+   "copa_m": 9.8,
+   "alto_m": 5,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    115.6,
+    525.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "x": 130.1,
+   "z": 498.1,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo y borde de seto",
+   "seguro": true
+  },
+  {
+   "x": 124.6,
+   "z": 491.6,
+   "copa_m": 2.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: suelo y borde de seto",
+   "seguro": true
+  },
+  {
+   "x": 125.6,
+   "z": 508.6,
+   "copa_m": 4,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    125.6,
+    508.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: copa ancha dentro de la masa, no ciprés",
+   "seguro": false
+  },
+  {
+   "x": 119.1,
+   "z": 519.6,
+   "copa_m": 4,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    119.1,
+    519.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: copa ancha dentro de la masa, no ciprés",
+   "seguro": false
+  },
+  {
+   "x": 124.1,
+   "z": 522.6,
+   "copa_m": 4,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    124.1,
+    522.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: copa ancha dentro de la masa, no ciprés",
+   "seguro": false
+  },
+  {
+   "x": 117.6,
+   "z": 532.6,
+   "copa_m": 4,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    117.6,
+    532.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: copa ancha dentro de la masa, no ciprés",
+   "seguro": false
+  },
+  {
+   "x": 120.6,
+   "z": 535.6,
+   "copa_m": 4,
+   "alto_m": 4,
+   "tipo": "generico",
+   "accion": "cambiar",
+   "de": [
+    120.6,
+    535.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN: copa ancha dentro de la masa, no ciprés",
+   "seguro": false
+  },
+  {
+   "x": 126.1,
+   "z": 537.6,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: seto de la linde sur: va como zona",
+   "seguro": true
+  },
+  {
+   "x": 129.6,
+   "z": 538.1,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: seto de la linde sur: va como zona",
+   "seguro": true
+  },
+  {
+   "x": 415.8,
+   "z": 502.2,
+   "copa_m": 6.4,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    416.1,
+    501.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 419,
+   "z": 510.8,
+   "copa_m": 4,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    418.6,
+    509.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 421.3,
+   "z": 520.4,
+   "copa_m": 6,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    420.6,
+    519.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 422.6,
+   "z": 527.4,
+   "copa_m": 6,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    422.6,
+    526.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 432.3,
+   "z": 523.6,
+   "copa_m": 8,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    433.6,
+    524.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 402.6,
+   "z": 508.7,
+   "copa_m": 7.5,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    400.1,
+    508.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 426.4,
+   "z": 508.7,
+   "copa_m": 3.4,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    427.1,
+    508.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 440.9,
+   "z": 512,
+   "copa_m": 2.8,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    442.1,
+    512.1
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 446,
+   "z": 529,
+   "copa_m": 3.6,
+   "alto_m": null,
+   "tipo": "conifera",
+   "accion": "mover",
+   "de": [
+    446.6,
+    528.6
+   ],
+   "fuente": "Aérea PNOA 2024 del IGN: conífera ancha, no columna de 3 m",
+   "seguro": true
+  },
+  {
+   "x": 430.6,
+   "z": 520.1,
+   "copa_m": 2.8,
+   "alto_m": null,
+   "tipo": "generico",
+   "accion": "quitar",
+   "de": null,
+   "fuente": "Aérea PNOA 2024 del IGN: es el mismo árbol que el de al lado",
+   "seguro": true
+  }
+ ],
+ "zonas": [
+  {
+   "nombre": "Entrada norte, parterre junto a las letras",
+   "tipo": "jardin",
+   "poligono": [
+    30.8,
+    -231,
+    32.5,
+    -230.5,
+    34.6,
+    -224.5,
+    35.8,
+    -219,
+    35.8,
+    -216.3,
+    31.5,
+    -215.3,
+    30,
+    -219,
+    30.8,
+    -222
+   ],
+   "nota": "Planta baja y tupida, dos verdes distintos, sin copa ni altura en el láser.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "nombre": "Entrada norte, explanada de las letras",
+   "tipo": "tierra",
+   "poligono": [
+    21,
+    -224,
+    25,
+    -230,
+    30.5,
+    -231,
+    30,
+    -216,
+    33,
+    -214,
+    37.5,
+    -216,
+    38,
+    -205,
+    33,
+    -206,
+    26,
+    -206.5,
+    21,
+    -213
+   ],
+   "nota": "Tierra clara y lisa.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Fueros, mata alta junto al huerto",
+   "tipo": "matorral",
+   "poligono": [
+    8,
+    -166,
+    7,
+    -176,
+    12,
+    -181,
+    22,
+    -182,
+    26,
+    -178,
+    22,
+    -170,
+    18,
+    -166
+   ],
+   "nota": "Verde denso de unos 2 m con sombra propia; la mitad este es maleza seca.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "nombre": "Fueros, hilera seca",
+   "tipo": "matorral",
+   "poligono": [
+    27.5,
+    -177,
+    31,
+    -177,
+    34.5,
+    -160,
+    33.5,
+    -147,
+    30,
+    -147,
+    30.5,
+    -160
+   ],
+   "nota": "Maleza o arbustos sin hoja, grises, de unos 2 m.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "nombre": "Fueros, hierba junto al huerto del muro",
+   "tipo": "prado",
+   "poligono": [
+    19,
+    -163,
+    26,
+    -164,
+    31,
+    -150,
+    28,
+    -146,
+    22,
+    -147
+   ],
+   "nota": "Hierba irregular con calvas y piedras en el borde oeste.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Artal, jardín de la casa con piscina",
+   "tipo": "jardin",
+   "poligono": [
+    92,
+    -167.5,
+    102.5,
+    -166.5,
+    102.5,
+    -161,
+    92,
+    -160.5
+   ],
+   "nota": "Césped con seto bajo en el borde.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "nombre": "Solar entre la Ronda y la plaza",
+   "tipo": "prado",
+   "poligono": [
+    -32.8,
+    -49.3,
+    -21.5,
+    -48,
+    -23.2,
+    -37.5,
+    -33,
+    -41
+   ],
+   "nota": "Hierba y maleza dentro del solar cercado.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Ronda, masa verde al norte del huerto del portillo",
+   "tipo": "matorral",
+   "poligono": [
+    -76.5,
+    -79,
+    -73,
+    -92,
+    -63,
+    -103,
+    -49,
+    -104,
+    -46,
+    -88,
+    -49,
+    -76,
+    -57,
+    -69,
+    -66,
+    -69.5
+   ],
+   "nota": "Verde muy denso y continuo de 2 a 3 m, llega al pie de las casas.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Ronda, parcela verde de la esquina",
+   "tipo": "huerto",
+   "poligono": [
+    -84.5,
+    -51,
+    -67,
+    -50,
+    -67,
+    -27,
+    -77,
+    -26,
+    -85.5,
+    -28
+   ],
+   "nota": "Verde seguido y uniforme, con dos matas oscuras en (-81, -39) y (-76, -40). Sin surcos visibles: puede ser cultivo o maleza.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "nombre": "Ladera de la iglesia",
+   "tipo": "matorral",
+   "poligono": [
+    -73,
+    -26,
+    -68,
+    -27,
+    -67,
+    -12,
+    -70,
+    0,
+    -73,
+    -2
+   ],
+   "nota": "Maleza en cuesta al pie de las tapias, de 2 a 4 m en la parte alta.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": false
+  },
+  {
+   "nombre": "Solar de Artal y Huerta sur",
+   "tipo": "prado",
+   "poligono": [
+    35,
+    151,
+    48,
+    146,
+    66,
+    148,
+    71,
+    152,
+    71,
+    163,
+    52,
+    162,
+    47,
+    164
+   ],
+   "nota": "Hierba seca; más verde en la esquina este (62 a 71, 154 a 163).",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Paseo de la residencia hacia el sur",
+   "tipo": "seto",
+   "poligono": [
+    217.5,
+    170,
+    225,
+    170,
+    226,
+    190,
+    227,
+    207,
+    222,
+    209,
+    217,
+    203,
+    217,
+    190
+   ],
+   "nota": "Franja con árboles de varios troncos y hierba alta debajo; cuelga sobre la calle.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN y foto de fachada del Catastro 4394214",
+   "seguro": true
+  },
+  {
+   "nombre": "Seto alto del corral de 4294",
+   "tipo": "seto",
+   "poligono": [
+    178.3,
+    214,
+    182,
+    214,
+    182.8,
+    222,
+    181,
+    232,
+    177.5,
+    232,
+    178,
+    222
+   ],
+   "nota": "Hilera cerrada, verde oscuro, de 2 a 4 m.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Huerto tras las casas del camino del Cementerio",
+   "tipo": "huerto",
+   "poligono": [
+    27.5,
+    246.5,
+    37.5,
+    251.5,
+    57,
+    234,
+    51,
+    227,
+    45,
+    232
+   ],
+   "nota": "Surcos de unos 25 m, orden (0,75, -0,66), tres franjas verdes y el resto tierra.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Ladera de hierba tras las naves",
+   "tipo": "prado",
+   "poligono": [
+    29,
+    226,
+    44,
+    217,
+    45,
+    223,
+    40,
+    232,
+    27,
+    246,
+    20,
+    241,
+    24,
+    232
+   ],
+   "nota": "Hierba verde en cuesta, borde irregular.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Acequia al sur del huerto",
+   "tipo": "ribera",
+   "poligono": [
+    -16,
+    244,
+    0,
+    246,
+    18,
+    241,
+    22,
+    246,
+    37,
+    252,
+    47,
+    247,
+    48,
+    250,
+    38,
+    259,
+    27,
+    257,
+    20,
+    250,
+    12,
+    262,
+    5,
+    258,
+    6,
+    250,
+    -16,
+    248.5
+   ],
+   "nota": "Vegetación baja y densa que sigue la acequia, más oscura de 22 a 47.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Piscinas, césped",
+   "tipo": "cesped",
+   "poligono": [
+    238,
+    -384,
+    262,
+    -397,
+    284,
+    -411,
+    297,
+    -411,
+    313,
+    -401,
+    313,
+    -382,
+    294,
+    -385,
+    295,
+    -365.5,
+    268,
+    -363,
+    250,
+    -366.5,
+    242,
+    -374
+   ],
+   "nota": "Césped segado; calvas de tierra en (257, -390), (267, -396) y (285, -370). Descontar vasos y andenes.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Piscinas, hilera del camino",
+   "tipo": "seto",
+   "poligono": [
+    226,
+    -388,
+    240,
+    -400,
+    262,
+    -413,
+    284,
+    -421,
+    306,
+    -422,
+    306,
+    -413,
+    283,
+    -409,
+    262,
+    -399,
+    240,
+    -388,
+    230,
+    -383
+   ],
+   "nota": "Árboles y arbustos seguidos, copas claras al sur, de 5 a 7 m.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Parque de la ermita, césped norte",
+   "tipo": "cesped",
+   "poligono": [
+    144,
+    473,
+    150,
+    473.5,
+    153,
+    483,
+    149,
+    486,
+    144,
+    482
+   ],
+   "nota": "Verde irregular.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Parque de la ermita, césped central",
+   "tipo": "cesped",
+   "poligono": [
+    137,
+    509,
+    145,
+    505.5,
+    156,
+    498,
+    160,
+    503,
+    160.5,
+    519,
+    152,
+    518,
+    140,
+    518
+   ],
+   "nota": "Verde más vivo, borde irregular; alrededor, tierra y hierba seca.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Parque de la ermita, resto",
+   "tipo": "prado",
+   "poligono": [
+    141,
+    458,
+    149,
+    459,
+    161,
+    500,
+    160.5,
+    524,
+    145,
+    523,
+    131,
+    523,
+    133,
+    500,
+    140,
+    478
+   ],
+   "nota": "Hierba seca y tierra pisada; juego infantil sobre suelo de goma granate en (136 a 146, 493 a 505).",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Parque de la ermita, linde oeste",
+   "tipo": "seto",
+   "poligono": [
+    127,
+    455,
+    130,
+    455,
+    127.5,
+    480,
+    125,
+    500,
+    122.5,
+    500,
+    124.5,
+    478
+   ],
+   "nota": "Seto de 2 a 3 m pegado a la valla.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  },
+  {
+   "nombre": "Parque de la ermita, linde sur",
+   "tipo": "seto",
+   "poligono": [
+    112,
+    536.2,
+    125,
+    537,
+    139,
+    540.5,
+    139,
+    542,
+    124,
+    539.5,
+    112,
+    538.5
+   ],
+   "nota": "Seto o hierba alta en la linde.",
+   "fuente": "Aérea PNOA 2024 del IGN",
+   "seguro": false
+  },
+  {
+   "nombre": "Ermita, seto recortado de la entrada",
+   "tipo": "seto",
+   "poligono": [
+    170.2,
+    536.5,
+    171.4,
+    536.5,
+    171,
+    547,
+    169.6,
+    547
+   ],
+   "nota": "Seto bajo y recortado tras la verja, a la izquierda de la puerta. Situación aproximada.",
+   "fuente": "foto de fachada del Catastro 4290401",
+   "seguro": false
+  },
+  {
+   "nombre": "Ermita, masa verde al sur",
+   "tipo": "matorral",
+   "poligono": [
+    153,
+    556,
+    163,
+    556.5,
+    163,
+    562,
+    160,
+    570,
+    153,
+    570
+   ],
+   "nota": "Verde denso de unos 2 m entre el paso y la acera.",
+   "fuente": "Aérea PNOA 2024 del IGN y láser de vegetación del IGN",
+   "seguro": true
+  }
+ ]
+}

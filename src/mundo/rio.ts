@@ -6,7 +6,7 @@ export function mallaRio(d: Datos): Malla {
   const m = new Malla(), c = d.casco;
   const x1 = c.x0 + (c.nx - 1) * c.paso, z1 = c.z0 + (c.nz - 1) * c.paso;
   const dentroCasco = (x: number, z: number) => x > c.x0 + 1 && x < x1 - 1 && z > c.z0 + 1 && z < z1 - 1;
-  // La hierba de la ribera se corta antes de las calles y caminos.
+  // El barro de la orilla se corta antes de las calles y caminos.
   const pisada = (x: number, z: number) => d.calles.some((c) => {
     for (let k = 0; k + 5 < c.p.length; k += 3) {
       const ax = c.p[k], az = c.p[k + 2], ux = c.p[k + 3] - ax, uz = c.p[k + 5] - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
@@ -26,17 +26,18 @@ export function mallaRio(d: Datos): Malla {
     const tira = (w: number, sobre: number, color: string, orilla = false) => {
       const filas = pts.map(([x, z], k): V3[] => {
         const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-        const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, s = w * (0.85 + 0.3 * azar(Math.round(k / 4)));
-        return [-1, -0.5, 0, 0.5, 1].map((f): V3 => { const px = x + nx * s * f, pz = z + nz * s * f; return [px, alturaTerreno(d, px, pz) + sobre, pz]; });
+        const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, 
+          // Cada orilla entra y sale por su cuenta, con curvas suaves: ni recta ni a tirones.
+          onda = (q: number) => { const t = k / 3 + q, i = Math.floor(t), f = t - i, e = f * f * (3 - 2 * f); return azar(i * 3.1 + q) * (1 - e) + azar((i + 1) * 3.1 + q) * e; };
+        return [-1, -0.5, 0, 0.5, 1].map((f): V3 => { const s = w * (0.78 + 0.4 * onda(f < 0 ? 7 : 19)) + (orilla ? 0.5 * (azar(k * 1.7 + f) - 0.5) : 0), px = x + nx * s * f, pz = z + nz * s * f; return [px, alturaTerreno(d, px, pz) + (orilla && Math.abs(f) === 1 ? -0.05 : sobre), pz]; });
       });
       for (let k = 0; k + 1 < filas.length; k++) {
         if (!dentroCasco(...pts[k]) || !dentroCasco(...pts[k + 1])) continue;
-        for (let f = 0; f < 4; f++) if (!orilla || ((f === 0 || f === 3) && !pisada((filas[k][f][0] + filas[k + 1][f + 1][0]) / 2, (filas[k][f][2] + filas[k + 1][f + 1][2]) / 2))) m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], matiz(color, azar(k * 5 + f), 0.07), [0, 1, 0]);
+        for (let f = 0; f < 4; f++) if (!orilla || (!pisada((filas[k][f][0] + filas[k + 1][f + 1][0]) / 2, (filas[k][f][2] + filas[k + 1][f + 1][2]) / 2))) m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], matiz(color, azar(k * 5 + f), 0.02), [0, 1, 0]);
       }
     };
-    // Ribera de hierba, barro húmedo y agua, de fuera adentro. La hierba solo va por los lados: por debajo del agua asomaba.
-    tira(semi + 3.4, 0.04, '#565c3a', true);
-    tira(semi + 0.9, 0.06, '#5f5a43');
+    // Barro húmedo que muere bajo la hierba del terreno, y encima el agua. La hierba de la ribera es la del propio terreno.
+    m.con(MAT.tierra, () => tira(semi + 1.3, 0.05, '#5f5a43', true));
     m.con(MAT.agua, () => tira(semi, 0.09, '#46584a'));
   }
   return m;

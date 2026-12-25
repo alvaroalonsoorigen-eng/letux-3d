@@ -1,5 +1,6 @@
 import { Color, ShapeUtils, SRGBColorSpace, Vector2 } from 'three';
 import FIRMES from '../../scripts/firmes.json';
+import RELLENOS from './rellenos.json';
 import { alturaSuelo, alturaTerreno, azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { faldon, faldonCerrado } from './bordes';
 import { enPuente } from './puentes';
@@ -81,6 +82,12 @@ function mallaFirmes(d: Datos, m: Malla) {
       }); });
     }
   }
+  // Rellenos entre el firme y el pie de la pared (scripts/pie_firmes.py). `l`: bordes que dan al aire y llevan su caída al terreno.
+  for (const q of RELLENOS as { m: string; c: string; s: number; p: number[]; l: number[][] }[]) {
+    const mat = MAT[q.m as keyof typeof MAT], r = pares(q.p), sg = r.reduce((s, a, k) => { const b = r[(k + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1;
+    m.con(mat, () => manto(m, d, { mat: q.m, color: q.c, p: q.p, h: [] }, q.s, q.m === 'adoquin' ? giro : () => 0)); m.giro = 0;
+    for (const l of q.l) { const f = pares(l); if (f.length > 1) faldon(m, f.map(([x, z]): V3 => [x, y(x, z) + q.s, z]), (k) => { const a = f[Math.max(0, k - 1)], b = f[Math.min(f.length - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [((b[1] - a[1]) / L) * sg, (-(b[0] - a[0]) / L) * sg]; }, y, q.c, mat, Math.round(f[0][0] * 3)); }
+  }
   m.giro = antes;
   // Juntas del hormigón: una a lo largo del eje y otra a escuadra cada 5 m, como en las calles reales del pueblo.
   for (const c of d.calles) if (['residential', 'living_street', 'pedestrian'].includes(c.tipo)) m.con(MAT.liso, () => {
@@ -145,7 +152,8 @@ function trazaCalles(d: Datos): Malla {
     const { color, sobre: base, mat } = firme(c);
     m.mat = losas ? MAT.adoquin : mat;
     // Unos milímetros por calle: donde se cruzan dos firmes no parpadean ni hacen escalón.
-    const sobre = base + (losas ? 0.03 : 0) + (punta % 5) * 0.0025;
+    // El asfalto y el hormigón van a la cota de las piezas del casco: en la junta no hay escalón.
+    const sobre = (mat === MAT.tierra || losas ? base : COTA_FIRME - 0.012) + (losas ? 0.03 : 0) + (punta % 5) * 0.0025;
     const semi = c.ancho / 2;
     const filas: V3[][] = muestras.map((p, k) => {
       const a = muestras[Math.max(0, k - 1)], b = muestras[Math.min(muestras.length - 1, k + 1)];
@@ -154,7 +162,7 @@ function trazaCalles(d: Datos): Malla {
       return ancho.map((f): V3 => {
         const x = p[0] + nx * semi * f, z = p[1] + nz * semi * f;
         // Donde se cruzan dos firmes manda el mejor (asfalto, hormigón, tierra): el otro pasa por debajo y no asoma en picos.
-        return [x, alturaSuelo(d, x, z) + sobre - (firmeEn(x, z) ? (Math.abs(z - 300) < 3 ? sobre - COTA_FIRME + 0.012 : sobre - 0.04) : enOtra(c, x, z, (o) => RANGO.get(o)! > RANGO.get(c)!) ? 0.14 : enOtra(c, x, z, (o) => RANGO.get(o) === RANGO.get(c) && o.id < c.id) ? 0.05 : 0), z];
+        return [x, alturaSuelo(d, x, z) + sobre - (firmeEn(x, z) ? (mat !== MAT.tierra && !losas ? 0.025 : Math.abs(z - 300) < 3 ? sobre - COTA_FIRME + 0.012 : sobre - 0.04) : enOtra(c, x, z, (o) => RANGO.get(o)! > RANGO.get(c)!) ? 0.14 : enOtra(c, x, z, (o) => RANGO.get(o) === RANGO.get(c) && o.id < c.id) ? 0.05 : 0), z];
       });
     });
     // Dentro de la plaza manda el pavimento de la plaza: la calle no la cruza como una alfombra.

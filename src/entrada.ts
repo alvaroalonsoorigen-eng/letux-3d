@@ -2,7 +2,19 @@ import { useSyncExternalStore } from 'react';
 
 export const URL_ = new URLSearchParams(location.search);
 
-export const TACTIL = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+/**
+ * Móvil o tableta. No basta con preguntar por «hover: none»: muchos Android (los Samsung, entre otros) dicen que
+ * sí tienen puntero fino. Se mira también el sistema, y el iPad, que se presenta como un Mac con pantalla táctil.
+ */
+function esTactil() {
+  const n = navigator as Navigator & { userAgentData?: { mobile?: boolean } }, ua = n.userAgent || '';
+  const cumple = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
+  return cumple('(hover: none) and (pointer: coarse)') || !!n.userAgentData?.mobile
+    || /Android|iPhone|iPad|iPod|Mobile|Silk|HarmonyOS/i.test(ua)
+    || (/Macintosh/.test(ua) && n.maxTouchPoints > 1)
+    || (n.maxTouchPoints > 0 && cumple('(pointer: coarse)') && !cumple('(any-pointer: fine)'));
+}
+export const TACTIL = esTactil();
 
 export type Lugar = { nombre: string; que: string; x: number; z: number; yaw: number; pitch: number };
 export const LUGARES: Lugar[] = [
@@ -44,8 +56,8 @@ export function invertirGiro() {
   setUi({ invertido: v });
 }
 
-type Ui = { dentro: boolean; lugar: string; cargado: boolean; error: string | null; aereo: boolean; mapa: boolean; rapido: boolean; raton: boolean; menu: boolean; ayuda: boolean; invertido: boolean };
-let ui: Ui = { dentro: URL_.has('go'), lugar: '', cargado: false, error: null, aereo: false, mapa: false, rapido: false, raton: false, menu: false, ayuda: false, invertido: guardado('invertido') };
+type Ui = { dentro: boolean; lugar: string; cargado: boolean; error: string | null; aereo: boolean; mapa: boolean; rapido: boolean; raton: boolean; menu: boolean; ayuda: boolean; invertido: boolean; tactil: boolean };
+let ui: Ui = { dentro: URL_.has('go'), lugar: '', cargado: false, error: null, aereo: false, mapa: false, rapido: false, raton: false, menu: false, ayuda: false, invertido: guardado('invertido'), tactil: TACTIL };
 const oyentes = new Set<() => void>();
 export const getUi = () => ui;
 export function setUi(p: Partial<Ui>) {
@@ -57,6 +69,14 @@ export function setUi(p: Partial<Ui>) {
 export function useUi<T>(sel: (u: Ui) => T): T {
   return useSyncExternalStore((f) => { oyentes.add(f); return () => oyentes.delete(f); }, () => sel(ui));
 }
+
+// Red de seguridad: si un dedo toca la pantalla, salen los mandos aunque el aparato se haya presentado como ordenador.
+// En un portátil con pantalla táctil, al volver al ratón vuelven los de escritorio.
+addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') { if (!ui.tactil) { setUi({ tactil: true }); document.exitPointerLock?.(); } }
+  else if (e.pointerType === 'mouse' && !TACTIL && ui.tactil) setUi({ tactil: false });
+}, true);
+addEventListener('touchstart', () => { if (!ui.tactil) setUi({ tactil: true }); }, { capture: true, passive: true });
 
 const MOVIMIENTO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 addEventListener('keydown', (e) => {
@@ -71,7 +91,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') setUi({ menu: false, mapa: false, ayuda: false });
 });
 export function capturarRaton() {
-  if (TACTIL || document.pointerLockElement) return;
+  if (ui.tactil || document.pointerLockElement) return;
   const c = document.querySelector('canvas');
   try {
     const r = c?.requestPointerLock() as Promise<void> | undefined;

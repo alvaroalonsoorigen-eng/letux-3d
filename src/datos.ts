@@ -55,6 +55,10 @@ type Json = {
   juntas?: { p: number[]; y: number; caras: number[]; c: string; m: number }[];
   /** Rollizos entre dos medianeras: x, z, x, z y altura. */
   rollizos?: number[][];
+  /** Setos recortados que nacen del suelo: línea, altura y ancho en metros. */
+  setos?: { p: number[]; alto: number; ancho: number }[];
+  /** Zonas verdes leídas en la aérea y de qué se siembran. */
+  verdes?: { t: 'cesped' | 'prado' | 'seto' | 'ribera' | 'jardin' | 'matorral'; p: number[]; n?: string; talla?: number }[];
   mobiliario?: { t: string; x: number; z: number; r?: number }[];
   attribution: { texto: string; fuentes: { nombre: string; licencia: string; url: string }[] };
 };
@@ -62,7 +66,7 @@ export type TipoTapia = {
   tipo?: 'piedra' | 'encalada' | 'sillar' | 'tapial' | 'poyete' | 'verja' | 'barandilla' | 'jardin' | 'malla' | 'terraza' | 'cancela' | 'balaustrada';
   /** Seto visto en la foto: 1 si asoma por encima del murete con verja, 2 si baja recortado hasta el suelo. */
   seto?: number;
-  alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
+  alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number; muere?: number;
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'azul' | 'blanco' | 'arco' | 'amarillo'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
  reja_color?: string; reja_h?: number;
   /** Aparejo (el mismo número que en las fachadas) y remate, cuando se han visto en la calle. */

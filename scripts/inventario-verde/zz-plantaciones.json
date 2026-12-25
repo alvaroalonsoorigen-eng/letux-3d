@@ -1,0 +1,2012 @@
+{
+"pueblo": "Letux",
+"ambito": "Tres plantaciones del norte: naves, borde este y triángulo al norte de la carretera",
+"nota": "Casar por de (mover) o por x,z (cambiar). Manda sobre letux-vega.json en los árboles listados en sustituye.",
+"sustituye": [
+{
+"x": 406.1,
+"z": -265.4,
+"accion": "cambiar",
+"de": null
+},
+{
+"x": -195.4,
+"z": -283.9,
+"accion": "cambiar",
+"de": null
+}
+],
+"arboles": [
+{
+"x": 368.9,
+"z": -302.2,
+"copa_m": 3.6,
+"alto_m": 2.5,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+368.6,
+-303.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 175
+},
+{
+"x": 372.4,
+"z": -296.3,
+"copa_m": 3.6,
+"alto_m": 3.0,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+372.1,
+-297.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 80
+},
+{
+"x": 366.8,
+"z": -291.9,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 375.9,
+"z": -290.3,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 370.1,
+"z": -286.2,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 379.2,
+"z": -284.6,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 373.8,
+"z": -280.4,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 383.3,
+"z": -278.6,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 377.1,
+"z": -274.6,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 405.1,
+"z": -274.0,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 386.6,
+"z": -272.9,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 397.6,
+"z": -269.4,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 381.1,
+"z": -268.3,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 390.6,
+"z": -266.9,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 400.8,
+"z": -264.6,
+"copa_m": 3.6,
+"alto_m": 3.0,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+401.1,
+-265.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 164
+},
+{
+"x": 406.9,
+"z": -264.2,
+"copa_m": 3.6,
+"alto_m": 8.9,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+406.1,
+-265.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 1790
+},
+{
+"x": 411.9,
+"z": -263.3,
+"copa_m": 3.6,
+"alto_m": 2.9,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+411.6,
+-264.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 865
+},
+{
+"x": 384.2,
+"z": -262.8,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 394.0,
+"z": -260.9,
+"copa_m": 3.6,
+"alto_m": 3.1,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+393.6,
+-261.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 88
+},
+{
+"x": 409.9,
+"z": -257.8,
+"copa_m": 3.6,
+"alto_m": 3.3,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+409.6,
+-258.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 2778
+},
+{
+"x": 388.0,
+"z": -256.9,
+"copa_m": 3.6,
+"alto_m": 2.7,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+387.6,
+-257.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 410
+},
+{
+"x": 397.5,
+"z": -255.0,
+"copa_m": 3.6,
+"alto_m": 3.6,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+397.1,
+-255.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 39
+},
+{
+"x": 407.8,
+"z": -254.4,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+407.6,
+-255.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 642
+},
+{
+"x": 413.2,
+"z": -253.2,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+412.6,
+-254.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 785
+},
+{
+"x": 401.4,
+"z": -249.4,
+"copa_m": 3.6,
+"alto_m": 3.6,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+401.1,
+-250.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 33
+},
+{
+"x": 420.5,
+"z": -248.1,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+420.1,
+-249.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 1204
+},
+{
+"x": 418.8,
+"z": -243.4,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+418.1,
+-244.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 1630
+},
+{
+"x": 405.3,
+"z": -243.3,
+"copa_m": 3.6,
+"alto_m": 2.9,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+405.1,
+-244.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 71
+},
+{
+"x": 424.0,
+"z": -242.8,
+"copa_m": 3.6,
+"alto_m": 2.6,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+423.6,
+-243.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 215
+},
+{
+"x": 398.9,
+"z": -239.4,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 426.9,
+"z": -237.6,
+"copa_m": 3.6,
+"alto_m": 3.1,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+426.6,
+-238.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 381
+},
+{
+"x": 409.0,
+"z": -237.5,
+"copa_m": 3.6,
+"alto_m": 3.4,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+408.6,
+-238.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 313
+},
+{
+"x": 402.8,
+"z": -233.2,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 429.9,
+"z": -233.1,
+"copa_m": 3.6,
+"alto_m": 2.9,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+430.1,
+-233.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 308
+},
+{
+"x": 425.1,
+"z": -232.9,
+"copa_m": 3.6,
+"alto_m": 2.7,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+425.1,
+-233.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 331
+},
+{
+"x": 420.4,
+"z": -232.6,
+"copa_m": 3.6,
+"alto_m": 2.5,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+420.1,
+-233.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 272
+},
+{
+"x": 412.0,
+"z": -232.0,
+"copa_m": 3.6,
+"alto_m": 3.4,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+412.1,
+-232.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 384
+},
+{
+"x": 423.2,
+"z": -227.8,
+"copa_m": 3.6,
+"alto_m": 2.9,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+423.1,
+-228.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 540
+},
+{
+"x": 406.4,
+"z": -227.6,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 433.5,
+"z": -227.4,
+"copa_m": 3.6,
+"alto_m": 3.6,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+433.6,
+-228.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 202
+},
+{
+"x": 428.2,
+"z": -227.2,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+427.6,
+-228.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 862
+},
+{
+"x": 415.9,
+"z": -226.1,
+"copa_m": 3.6,
+"alto_m": 3.1,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+415.6,
+-227.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 383
+},
+{
+"x": 426.5,
+"z": -223.2,
+"copa_m": 3.6,
+"alto_m": 2.7,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+426.1,
+-224.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 330
+},
+{
+"x": 431.4,
+"z": -222.5,
+"copa_m": 3.6,
+"alto_m": 2.9,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+431.1,
+-223.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 489
+},
+{
+"x": 436.8,
+"z": -222.1,
+"copa_m": 3.6,
+"alto_m": 3.2,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+436.6,
+-223.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 201
+},
+{
+"x": 410.0,
+"z": -221.2,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 419.8,
+"z": -220.1,
+"copa_m": 3.6,
+"alto_m": 2.7,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+419.6,
+-220.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 490
+},
+{
+"x": 428.4,
+"z": -217.0,
+"copa_m": 3.6,
+"alto_m": 3.5,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+428.6,
+-218.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 253
+},
+{
+"x": 434.9,
+"z": -216.9,
+"copa_m": 3.6,
+"alto_m": 2.7,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+434.6,
+-217.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 174
+},
+{
+"x": 440.4,
+"z": -216.7,
+"copa_m": 3.6,
+"alto_m": 3.0,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+440.1,
+-217.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 58
+},
+{
+"x": 413.5,
+"z": -215.4,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 423.4,
+"z": -214.0,
+"copa_m": 3.6,
+"alto_m": 3.0,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+423.6,
+-214.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 682
+},
+{
+"x": 433.6,
+"z": -212.9,
+"copa_m": 3.6,
+"alto_m": 2.7,
+"tipo": "generico",
+"accion": "cambiar",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 407
+},
+{
+"x": 443.1,
+"z": -212.1,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 438.0,
+"z": -211.3,
+"copa_m": 3.6,
+"alto_m": 2.5,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+437.6,
+-212.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 488
+},
+{
+"x": 416.9,
+"z": -209.9,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 427.1,
+"z": -208.0,
+"copa_m": 3.6,
+"alto_m": 3.6,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+427.1,
+-208.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves",
+"i": 539
+},
+{
+"x": 391.3,
+"z": -251,
+"copa_m": 3.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 394.7,
+"z": -245.2,
+"copa_m": 3.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 363.5,
+"z": -298.6,
+"copa_m": 3.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación de las naves"
+},
+{
+"x": 655.1,
+"z": -73.1,
+"copa_m": 3.6,
+"alto_m": 3,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 649.4,
+"z": -72.2,
+"copa_m": 3.6,
+"alto_m": 3,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 643.4,
+"z": -70.5,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 637.4,
+"z": -69.4,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 660.7,
+"z": -68.2,
+"copa_m": 3.6,
+"alto_m": 4,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 656.6,
+"z": -66.2,
+"copa_m": 3.6,
+"alto_m": 3,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 651.1,
+"z": -65.4,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 644.8,
+"z": -64.1,
+"copa_m": 3.6,
+"alto_m": 3,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 638.6,
+"z": -63.2,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 663.6,
+"z": -60.6,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 657.7,
+"z": -59.6,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 652.1,
+"z": -58.5,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 645.6,
+"z": -57.9,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 639.8,
+"z": -57.1,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 652.9,
+"z": -52.1,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 647.0,
+"z": -51.4,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 641.4,
+"z": -50.7,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 648.1,
+"z": -44.8,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 642.4,
+"z": -43.7,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 637.2,
+"z": -37.9,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 643.7,
+"z": -37.4,
+"copa_m": 3.6,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 644.8,
+"z": -30.7,
+"copa_m": 3.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": 660.6,
+"z": -74.8,
+"copa_m": 4.5,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Plantación del borde este, parte clara"
+},
+{
+"x": -183.5,
+"z": -311.4,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -188.9,
+"z": -307.2,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -201.6,
+"z": -299.6,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -206.8,
+"z": -296.9,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -210.8,
+"z": -293.6,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -158.8,
+"z": -320.7,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -163.4,
+"z": -317.3,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -169.5,
+"z": -314.1,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -175.0,
+"z": -310.9,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -181.2,
+"z": -306.5,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -187.2,
+"z": -301.2,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -199.0,
+"z": -294.0,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -204.4,
+"z": -289.5,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -149.5,
+"z": -319.4,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -154.9,
+"z": -314.4,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -160.4,
+"z": -310.9,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -166.4,
+"z": -306.9,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -172.0,
+"z": -303.2,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -178.5,
+"z": -299.2,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -183.8,
+"z": -295.6,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -193.6,
+"z": -288.0,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -146.9,
+"z": -312.2,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -153.2,
+"z": -308.0,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -158.0,
+"z": -304.6,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -163.3,
+"z": -300.0,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -168.4,
+"z": -297.2,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -176.3,
+"z": -291.8,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -181.8,
+"z": -289.1,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -186.8,
+"z": -284.6,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -143.6,
+"z": -306.8,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -149.1,
+"z": -301.8,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -154.1,
+"z": -298.4,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -161.4,
+"z": -294.6,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -167.5,
+"z": -290.1,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -172.8,
+"z": -286.2,
+"copa_m": 3.2,
+"alto_m": 8.5,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+-174.9,
+-287.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera",
+"i": 8227
+},
+{
+"x": -153.0,
+"z": -291.5,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -158.4,
+"z": -286.5,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -164.1,
+"z": -284.3,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": 632.1,
+"z": -66.8,
+"copa_m": 2.4,
+"alto_m": 3.6,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+632.1,
+-67.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris",
+"i": 5776
+},
+{
+"x": 626.3,
+"z": -66.6,
+"copa_m": 2.4,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 621.8,
+"z": -64.6,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 631.4,
+"z": -61.4,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 628.5,
+"z": -61.3,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 623.4,
+"z": -60.1,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 617.8,
+"z": -59.4,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 633.8,
+"z": -57.1,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 629.7,
+"z": -56.6,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 624.7,
+"z": -55.7,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 620.4,
+"z": -50.0,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 630.9,
+"z": -46.7,
+"copa_m": 2.4,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 626.6,
+"z": -46.1,
+"copa_m": 2.4,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 622.1,
+"z": -45.8,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 632.4,
+"z": -40.9,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 627.6,
+"z": -41.2,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 623.4,
+"z": -40.8,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 629.1,
+"z": -36.1,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 623.8,
+"z": -36.9,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 634.2,
+"z": -31.8,
+"copa_m": 2.4,
+"alto_m": 2,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 628.8,
+"z": -32.2,
+"copa_m": 2.4,
+"alto_m": 3,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+629.1,
+-33.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris",
+"i": 5308
+},
+{
+"x": 624.7,
+"z": -31.1,
+"copa_m": 2.4,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Plantación del borde este, parte gris"
+},
+{
+"x": 368,
+"z": -313.2,
+"copa_m": 6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Suelto junto a la tapia, al norte de las naves"
+},
+{
+"x": -201,
+"z": -283.7,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+-202.9,
+-286.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera",
+"i": 7743
+},
+{
+"x": -192.9,
+"z": -281.9,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+-195.4,
+-283.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera",
+"i": 7741
+},
+{
+"x": -183.5,
+"z": -279.4,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+-186.4,
+-280.9
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera",
+"i": 6393
+},
+{
+"x": -170.4,
+"z": -280,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+-171.9,
+-283.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera",
+"i": 7973
+},
+{
+"x": -178.5,
+"z": -282.5,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "poner",
+"de": null,
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": true,
+"plantacion": "Triángulo al norte de la carretera"
+},
+{
+"x": -172.9,
+"z": -321.2,
+"copa_m": 3.2,
+"alto_m": null,
+"tipo": "generico",
+"accion": "mover",
+"de": [
+-174.4,
+-323.4
+],
+"fuente": "Aérea IGN actual, copa vista una a una",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera",
+"i": 6105
+},
+{
+"x": -179.4,
+"z": -296.4,
+"copa_m": 6.6,
+"alto_m": null,
+"tipo": "generico",
+"accion": "quitar",
+"de": null,
+"fuente": "Aérea IGN actual: círculo grande entre dos copas pequeñas que ya van en esta lista",
+"seguro": false,
+"plantacion": "Triángulo al norte de la carretera",
+"i": 8223
+}
+],
+"zonas": []
+}

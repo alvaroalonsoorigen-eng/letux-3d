@@ -1,0 +1,308 @@
+{
+ "notas": "Zonas verdes. Los árboles y las zonas salen de scripts/inventario-verde (lectura de la aérea del IGN de 2024 y 2021 y del láser de vegetación); solo se aplica lo marcado seguro. El nombre LETUX son cinco letras recortadas en seto bajo junto a la carretera: la altura es orientativa y el brazo corto de la E no se distingue en la foto.",
+ "setos": [
+  {
+   "p": [
+    33.3,
+    -214.6,
+    33.1,
+    -215.9,
+    35.9,
+    -215.9
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  },
+  {
+   "p": [
+    33.4,
+    -212.2,
+    33.3,
+    -213.5,
+    36.1,
+    -213.5,
+    36,
+    -212.5
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  },
+  {
+   "p": [
+    34.7,
+    -213.4,
+    34.7,
+    -212.6
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  },
+  {
+   "p": [
+    33.8,
+    -210.4,
+    35.9,
+    -210.4
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  },
+  {
+   "p": [
+    36,
+    -211.6,
+    36.2,
+    -209.4
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  },
+  {
+   "p": [
+    36.6,
+    -208.8,
+    34.1,
+    -208.8,
+    34.2,
+    -207.1,
+    36.8,
+    -207.1
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  },
+  {
+   "p": [
+    34.2,
+    -203.9,
+    36.6,
+    -206.3
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  },
+  {
+   "p": [
+    34.5,
+    -206.4,
+    36.9,
+    -204.5
+   ],
+   "alto": 0.45,
+   "ancho": 0.6
+  }
+ ],
+ "salta": [
+  [
+   90,
+   -184.1
+  ],
+  [
+   155.9,
+   22.9
+  ],
+  [
+   212.2,
+   -52.2
+  ],
+  [
+   131.4,
+   130.6
+  ]
+ ],
+ "quita": [
+  [
+   35.1,
+   -214.4
+  ],
+  [
+   35.1,
+   -209.4
+  ],
+  [
+   35.6,
+   -206.9
+  ],
+  [
+   -51.8,
+   218.8
+  ],
+  [
+   296.1,
+   -121.5
+  ],
+  [
+   -82.6,
+   -85.5
+  ],
+  [
+   137.8,
+   92.8
+  ],
+  [
+   -22.4,
+   183.6
+  ],
+  [
+   -26.6,
+   132.5
+  ],
+  [
+   68.6,
+   217.6
+  ],
+  [
+   3,
+   -17.5
+  ],
+  [
+   2.9,
+   -5
+  ],
+  [
+   31.6,
+   -228.4
+  ],
+  [
+   32.6,
+   -224.9
+  ],
+  [
+   32.6,
+   -219.4
+  ]
+ ],
+ "matas_zona": {
+  "Entrada norte, parterre junto a las letras": [
+   "seto",
+   1.3
+  ],
+  "Piscinas, hilera del camino": [
+   "matorral"
+  ],
+  "Paseo de la residencia hacia el sur": [
+   "matorral"
+  ],
+  "Seto alto del corral de 4294": [
+   "seto",
+   2.8
+  ],
+  "Parque de la ermita, linde oeste": [
+   "seto",
+   2.6
+  ],
+  "Parque de la ermita, linde sur": [
+   "seto",
+   1.6
+  ],
+  "Seto alto de la granja del este": [
+   "matorral"
+  ]
+ },
+ "sin_zona": [
+  "Entrada norte, explanada de las letras",
+  "Ermita, seto recortado de la entrada",
+  "Artal, jardín de la casa con piscina",
+  "Parque de la ermita, linde sur",
+  "Plantación joven y espesa del suroeste",
+  "Ribera de poniente",
+  "Carrizo o ribera del cauce, de z 440 a 530",
+  "Verde detrás de la nave del sureste"
+ ],
+ "zonas": [
+  {
+   "t": "matorral",
+   "p": [
+    62.5,
+    212,
+    65,
+    212.5,
+    68.5,
+    216,
+    71,
+    220.5,
+    72,
+    224.5,
+    70.5,
+    224,
+    67,
+    219,
+    63.5,
+    214.5
+   ],
+   "n": "isla de Artal, matojos secos"
+  }
+ ],
+ "pon": [
+  {
+   "a": [
+    -15,
+    -29.5,
+    3.2,
+    6,
+    4
+   ]
+  },
+  {
+   "a": [
+    -21,
+    -30.2,
+    2,
+    6,
+    3.4
+   ]
+  },
+  {
+   "a": [
+    4.2,
+    -17,
+    2.2,
+    6,
+    3.6
+   ]
+  },
+  {
+   "a": [
+    3.2,
+    -4.4,
+    2.3,
+    6,
+    3.6
+   ]
+  }
+ ],
+ "fuente_pon": "Plaza de España: Street View de enero de 2025 (dos árboles finos podados en la acera de los números 12 y siguientes, dos troncos viejos podados junto al Ayuntamiento) y aérea de 2024. El que estaba en (17.2, -4) caía sobre un tejado y no existe.",
+ "mueve": [
+  [
+   246.6,
+   308.7,
+   246.6,
+   304.5
+  ]
+ ],
+ "sustituidos": [
+  [
+   406.1,
+   -265.4
+  ],
+  [
+   -195.4,
+   -283.9
+  ]
+ ],
+ "sin_correr": [],
+ "acera": [
+  [
+   225.3,
+   294.8
+  ],
+  [
+   244.2,
+   296.3
+  ],
+  [
+   221,
+   127.2
+  ]
+ ]
+}

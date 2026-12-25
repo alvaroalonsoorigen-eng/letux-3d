@@ -66,6 +66,47 @@ for k in orden:
         o = max((j for j in orden if j != k and j[0] != 'adoquin'), key=lambda j: limpio[j].intersection(q.buffer(.2)).area)
         if limpio[o].intersection(q.buffer(.2)).area < .15 * q.length * .2: continue
         limpio[k] = limpio[k].difference(q.buffer(.001)); limpio[o] = unary_union([limpio[o], q.buffer(.002)])
+# 5. Remate al estilo de pie_firmes.py (Almazul): muescas y esquinas de campo redondeadas, e islas de tierra de menos de 6 m2 entre firme y pared, cerradas.
+redondo = lambda g, r: g.buffer(r, join_style=1, quad_segs=3).buffer(-r, join_style=1, quad_segs=3)
+VIAS = ('secondary', 'primary', 'tertiary', 'unclassified', 'residential', 'living_street', 'pedestrian', 'service')
+cintas = unary_union([LineString([(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)]).buffer((c.get('ancho') or 3) / 2, cap_style=2) for c in d['calles'] if len(c['p']) > 5 and c['tipo'] in VIAS and c.get('firme') != 'tierra'])
+ruta = unary_union([LineString([(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)]).buffer((c.get('ancho') or 3) / 2 + .3, cap_style=2) for c in d['calles'] if len(c['p']) > 5 and c['tipo'] in ('secondary', 'primary', 'tertiary')])
+veda = unary_union([pol(e['p']) for e in d['edificios'] if e['id'][:7] in ('4195831', '4195826', '4195825')]).convex_hull.buffer(6)  # Mínguez 7, 17 y 19 con sus corrales: ahí no se toca nada
+blando = unary_union([g for k, g in limpio.items() if k[0] == 'tierra']); solido = unary_union([casas, tap.buffer(.22, cap_style=2)])
+duro = unary_union([g for k, g in limpio.items() if k[0] != 'tierra'] + list(alta.values())); todo = unary_union([duro, cintas.intersection(casas.buffer(40))])
+recintos = unary_union([pol(p) for p in d.get('parcelas') or []] + [pol(h['p']) for h in d.get('huertos') or []] + [pol(z['p']) for z in d['zonas'] if z['tipo'] == 'plaza'])
+nuevo = redondo(todo, 2.2).difference(solido).difference(todo).difference(ruta)
+masa = unary_union([todo, nuevo, solido]).buffer(.03)
+nuevo = unary_union([nuevo] + [Polygon(h).buffer(.05) for q in trozos(masa) for h in q.interiors if Polygon(h).area < 6 and Polygon(h).distance(todo) < 1.3])
+nuevo = nuevo.difference(casas.buffer(-.1, join_style=2)).difference(todo).difference(unary_union([veda, blando]))
+rell = 0
+for q in trozos(nuevo):
+    if q.area < .03 or q.area > 12 or q.intersection(recintos).area > .5 * q.area: continue
+    k = max((k for k in limpio if k[0] in ('hormigon', 'asfalto')), key=lambda k: limpio[k].intersection(q.buffer(.05)).area)
+    if limpio[k].intersection(q.buffer(.05)).area < .005: continue
+    limpio[k] = unary_union([limpio[k], q.buffer(.015, join_style=2)]); rell += q.area
+# Goya con Labordeta: el asfalto acababa en una lengua y un diente; la junta va recta de fachada a fachada.
+for mat, g in (('asfalto', Polygon([(62, -91), (71.5, -91), (71.5, -88.3), (62, -88.3)])), ('hormigon', Polygon([(62, -88.3), (71.5, -88.3), (71.5, -83), (62, -83)]))):
+    otro = 'hormigon' if mat == 'asfalto' else 'asfalto'; k = max((k for k in limpio if k[0] == mat), key=lambda k: limpio[k].intersection(g.buffer(1)).area)
+    for j in [j for j in limpio if j[0] == otro]: limpio[k] = unary_union([limpio[k], limpio[j].intersection(g).buffer(.002)]); limpio[j] = limpio[j].difference(g)
+# Las letras de seto de LETUX están en la tierra: en la aérea el asfalto empieza unos 2 m más al este de lo que se había dibujado.
+fuera = Polygon([(20, -238), (34.6, -238), (36.4, -228), (37.1, -220), (38.1, -212), (39.2, -203), (39.4, -197), (20, -197)])
+# Ribera de matas junto a la calle del río: el firme se comía la franja plantada que se ve en la aérea. Y una isla de tierra con matojos.
+fuera = unary_union([fuera, Polygon([(-52.5, 85), (-47.5, 93.5), (-44, 99), (-41, 103), (-36, 111.5), (-31, 121), (-27.5, 128), (-31, 130), (-50, 118), (-60, 90)]),
+                     Polygon([(61, 209.5), (65, 211.5), (69, 214.5), (72, 219.5), (73.5, 226), (71, 225.5), (66, 219), (62.5, 213.5)]).buffer(.6).buffer(-.6)])
+for k in list(limpio): limpio[k] = limpio[k].difference(fuera)
+# Dientes entre asfalto y hormigón: el escalón de menos de 2 m que dibujaba la foto pasa al suelo de al lado.
+A = max((k for k in limpio if k[0] == 'asfalto'), key=lambda k: limpio[k].area); H = [k for k in limpio if k[0] == 'hormigon']
+for origen, destino in ((H, [A]), ([A], H)):
+    G = unary_union([limpio[k] for k in origen]); otro = unary_union([limpio[k] for k in destino]); base = unary_union([G, solido, veda])
+    for q in trozos(G.difference(abre(base, .9).buffer(.01)).difference(veda)):
+        if not .05 < q.area < 6 or otro.intersection(q.buffer(.05)).area < .03 * q.length * .5: continue
+        k = max(destino, key=lambda k: limpio[k].intersection(q.buffer(.05)).area); limpio[k] = unary_union([limpio[k], q.buffer(.01, join_style=2)])
+        for j in origen: limpio[j] = limpio[j].difference(q.buffer(.009, join_style=2))
+libre = unary_union([casas, tap, cintas, veda, recintos, blando] + list(alta.values())).buffer(.3); firme = unary_union(list(limpio.values()))
+pico = [q for q in trozos(firme.difference(firme.buffer(-1.2, join_style=1, quad_segs=3).buffer(1.2, join_style=1, quad_segs=3))) if .02 < q.area < .9 and not q.intersects(libre)]
+if pico: limpio = {k: g.difference(unary_union(pico).buffer(.02)) for k, g in limpio.items()}
+print(round(rell, 1), 'm2 de muescas e islas y', round(sum(q.area for q in pico), 1), 'm2 de esquinas')
 sal = []
 for k, g in list(limpio.items()) + list(alta.items()):
     for q in trozos(set_precision(g.buffer(.012, join_style=2).buffer(-.012, join_style=2), .01)):

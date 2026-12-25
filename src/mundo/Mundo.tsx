@@ -4,14 +4,16 @@ import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type Direction
 import { alturaSuelo, caja, dentro, type Datos } from '../datos';
 import { TACTIL, URL_, entrada, getUi } from '../entrada';
 import { Paredes } from './colision';
-import { Arboles } from './Arboles';
+import { Arboles } from './verde/Arboles';
+import { deLetux, matasLetux } from './verde/traduce';
 import { cargarFina, comunes, materialMuros, type Materiales } from './aparejo';
 import type { Segmento } from './edificios';
 import { cargarCelda, malla, type Pieza, type Pueblo } from './cocido';
 import { Jugador } from './Jugador';
-import { Matas } from './Matas';
+import { comunes as matasComunes, Matas } from './verde/Matas';
 import { Jardin } from './Jardin';
 
+const matas = matasLetux(matasComunes);
 const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos })));
 const FINO = 32;
 
@@ -158,6 +160,9 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
     return { fijas, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
   }, [datos, mats, pueblo]);
 
+  // Los de la plaza ya van en los datos (repaso30), en el sitio que enseña la foto.
+  const arboles = useMemo(() => deLetux(datos.arboles ?? [], []), [datos]);
+
   return (
     <>
       <fog attach="fog" args={[HORIZONTE, 180, 3600]} />
@@ -170,8 +175,8 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <primitive object={fijas} />
       <Detalles pueblo={pueblo} mat={fino} />
       <lineSegments geometry={cables}><lineBasicMaterial color="#2a2623" /></lineSegments>
-      <Arboles datos={datos} suelo={suelo} />
-      <Matas lista={pueblo.matas} />
+      <Arboles lista={arboles} suelo={suelo} />
+      <Matas lista={pueblo.matas} traduce={matas} />
       <Jardin suelo={suelo} />
       <AltaDefinicion datos={datos} />
       <Calidad />
