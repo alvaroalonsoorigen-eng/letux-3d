@@ -37,7 +37,7 @@ export function puestos(d: Datos): number[][] {
     }
     return false;
   });
-  const zonas = d.zonas.filter((z) => FUERA.has(z.tipo)).map((z) => ({ z, b: caja(z.p) }));
+  const zonas = d.zonas.filter((z) => FUERA.has(z.tipo)).concat((d.huertos ?? []).map((h) => ({ tipo: 'huerto', p: h.p }))).map((z) => ({ z, b: caja(z.p) }));
   const enZona = (x: number, z: number) => zonas.some(({ z: q, b }) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && dentro(x, z, q.p));
   const out: number[][] = [...(d.matas ?? [])];
   const paso = 2.5;

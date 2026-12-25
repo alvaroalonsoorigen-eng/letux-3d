@@ -3,6 +3,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import type { Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { poste, prisma, type Suelo } from './piezas';
+import { mallaHuertos, mallaJuntas } from './huertos';
 import { mallaTerrazas } from './terrazas';
 
 /** p: planta; h: altura libre en el lado bajo y en el alto; sube: hacia dónde sube la cubierta; muros: lados cerrados (0 = del primer punto al segundo). */
@@ -48,6 +49,6 @@ export function mallaCobertizos(d: Datos, suelo: Suelo) {
     const L = Math.hypot(bx - ax, bz - az), y = suelo((ax + bx) / 2, (az + bz) / 2) + h;
     m.con(MAT.madera, () => prisma(m, (ax + bx) / 2, (az + bz) / 2, (bx - ax) / L, (bz - az) / L, L, 0.16, y, y + 0.16, '#6d5a45'));
   }
-  mallaTerrazas(d, m, segmentos);
+  mallaTerrazas(d, m, segmentos); mallaHuertos(d, m, suelo); mallaJuntas(d, m, segmentos, suelo);
   return { malla: m, segmentos };
 }

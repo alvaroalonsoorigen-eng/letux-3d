@@ -72,6 +72,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   if (reja && tt.reja_h) reja.h = tt.reja_h;
   if (tt.teja === false && remate === 'teja') remate = 'losa';
   if (tt.marco) marco = tt.marco;
+  if (tt.grueso) grueso = tt.grueso;
   if (tt.remate) remate = tt.remate;
   if (remate === 'teja') matiz(TEJA, azar(id + 't'), 0.08, cRem);
   else if (remate === 'piedras') matiz('#8f8068', azar(id + 't'), 0.05, cRem);
@@ -118,7 +119,11 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     const P = (p: [number, number], s: number, y: number): V3 => { const n = p === p0 ? N0 : p === p1 ? N1 : [nx, nz]; return [p[0] + n[0] * s, y, p[1] + n[1] * s]; };
     if (alto > 0.05) {
       m.marco = marco ? { ox: ax - ux * (acum % 40), oz: az - uz * (acum % 40), ux, uz, tipo: marco, L } : null; // el aparejo sigue de un tramo a otro; el cocido no guarda más de 81 m seguidos
-      for (const s of [h, -h]) m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);
+      const bj = tt.bajo ?? -0.6, ba = Math.min(ya, g0 + bj), bb = Math.min(yb, g1 + bj), arriba = m.marco, abajo = tt.bajo && arriba ? { ...arriba, tipo: tt.bajo_m ?? 2 } : null, cBajo = tt.bajo_c ?? '#a08a68';
+      for (const s of [h, -h]) {
+        m.quad(P(p0, s, ba), P(p1, s, bb), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);
+        if (abajo) { m.marco = abajo; m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, bb), P(p0, s, ba), cBajo, [nx * s, 0, nz * s]); m.marco = arriba; }
+      }
       // Testeros con el mismo aparejo que el muro.
       m.marco = marco ? { ox: ax, oz: az, ux: nx, uz: nz, tipo: marco, L: grueso } : null;
       if (k === 0) m.quad(P(p0, h, g0 - 0.6), P(p0, -h, g0 - 0.6), P(p0, -h, ya), P(p0, h, ya), cMuro, [-ux, 0, -uz]);

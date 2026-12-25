@@ -89,11 +89,13 @@ export function artal52(k: Kit) {
   choca(P, [[0.75, 0], [0.75, 2 * W], [5.0, 2 * W], [5.0, W], [5.2, 1.3], [7.4, 1.3], [7.4, 0]]);
 }
 
-/** Artal 52, muro largo de ladrillo: seis ventanucos altos en su mitad más alejada de la casa y pilares de hormigón vistos (foto del Catastro). */
+/** Artal 52, nave de ladrillo de diez vanos entre pilares de hormigón: un hueco alto por vano, el octavo cegado con ladrillo, y la puerta de chapa junto al último (Street View, enero de 2025; medidas estimadas). */
 export function muroArtal52(k: Kit) {
-  const L = k.P.L, alto = k.c.ale - k.g;
-  for (const t of [0.461, 0.543, 0.628, 0.708, 0.78, 0.935]) { const u = L * (1 - t), y = pie(k, u, 0.6); k.ventana(u - 0.24, u + 0.24, y + 1.65, Math.min(alto - 0.2, y + 2.05), { carp: '#3a2f28', prof: 0.16 }); }
-  for (const t of [0.052, 0.152, 0.25, 0.42, 0.505, 0.592, 0.678, 0.747]) { const u = L * (1 - t); k.caja(u - 0.13, u + 0.13, -0.6, alto - 0.12, 0, 0.03, '#a9a498', MAT.hormigon, k.mm); }
+  const V = k.P.L / 10, alto = k.c.ale - k.g;
+  for (const [v, w] of [[1.5, 1.2], [2.47, 0.8], [3.45, 0.7], [4.42, 0.75], [5.48, 1.0], [6.54, 1.25], [7.5, 1.0], [9.55, 0.7]]) { const u = V * v, y = pie(k, u, 0.6); k.ventana(u - w / 2, u + w / 2, y + 2.4, Math.min(alto - 0.25, y + 3.0), { carp: '#3a2f28', prof: 0.16 }); }
+  { const u = V * 8.5, y = pie(k, u, 0.6); k.caja(u - 0.52, u + 0.52, y + 2.4, y + 3.0, 0, 0.012, '#a8623f', MAT.enfoscado, k.mm); }
+  { const u = V * 9.2, y = pie(k, u, 0.6); k.puerta(u - 0.42, u + 0.42, y + 1.95, 1, '#a9adad'); k.caja(u + 0.42, u + 0.75, y, y + 2.0, 0, 0.02, '#a79c88', MAT.enfoscado, k.mm); }
+  for (let i = 0; i <= 10; i++) { const u = Math.max(0.14, Math.min(k.P.L - 0.14, V * i)); k.caja(u - 0.14, u + 0.14, -0.6, alto - 0.12, 0, 0.03, '#a9a498', MAT.hormigon, k.mm); }
 }
 
 /** Artal 39: porche de dos alturas con escalera a la izquierda, losa blanca, pilar de ladrillo y tejado tendido hasta el de la casa. */
@@ -132,7 +134,7 @@ export function artal44(k: Kit) {
   baranda(m, P, [[a + 0.02, -0.08, g + Y], [6.0, -0.08, g + Y]], 0.95, '#e4e4de');
 }
 
-/** Artal 56: porche metido hacia dentro, con escalinata y balaustres blancos. La rampa del garaje del sótano no está: pide abrir el terreno. */
+/** Artal 56: porche metido hacia dentro, con escalinata y balaustres blancos. La rampa del garaje del sótano no se excava (pediría abrir el terreno): se ven sus dos barandillas y lo que asoma del portón. */
 export function artal56(k: Kit) {
   const { m, mm, P, g } = k, S = (u: number) => P.L - u, Y = 0.95, T = 3.25, a = 0.35, b = 3.3, F = 1.5, TERRA = '#a4562f', col = k.pared(1), c = '#' + col.getHexString();
   ventanas(k, [[2.1, 1.42, 4.2, 5.4], [5.62, 1.55, 4.35, 5.6]], { persiana: '#b9b7b0', baja: 0.45, carp: '#4a3328', alfeizar: '#5a3a2a' });
@@ -150,6 +152,9 @@ export function artal56(k: Kit) {
   for (const u of [l, r]) { baranda(m, P, [[u, 0.02, g + Y], [u, h * n, g + 0.16]], 0.78, BLANCO, 0.2, 0.04); for (const [d, y] of [[h * n + 0.08, 0]]) k.caja(u - 0.11, u + 0.11, -0.5, y + 1.02, d - 0.11, d + 0.11, BLANCO, MAT.piedra, mm); }
   baranda(m, P, [[r + 0.1, -0.06, g + Y], [b, -0.06, g + Y]], 0.82, BLANCO, 0.2, 0.04); baranda(m, P, [[a, -0.06, g + Y], [l, -0.06, g + Y]], 0.82, BLANCO, 0.2, 0.04);
   choca(P, [[l, 0], [l, h * n]]); choca(P, [[r, 0], [r, h * n]]);
+  // Garaje del semisótano: asoma la parte alta del portón, con su dintel, entre dos barandillas crema sobre murete.
+  { const g0 = 4.62, g1 = 7.1, fin = 4.6, CREMA = '#d8b56a'; k.caja(g0 + 0.12, g1 - 0.12, -0.3, 0.62, 0, 0.03, '#6b4a3a', MAT.madera, mm); k.caja(g0, g1, 0.62, 0.76, 0, 0.07, '#8a5a48', MAT.madera, mm);
+    for (const u of [g0, g1]) { const y = pie(k, u, fin); k.caja(u - 0.08, u + 0.08, Math.min(y, 0) - 0.5, Math.max(y, 0) + 0.14, 0.02, fin, '#a59c8b', MAT.hormigon, mm); baranda(m, P, [[u, 0.06, g + Math.max(y, 0) + 0.14], [u, fin - 0.04, g + Math.max(y, 0) + 0.14]], 0.85, CREMA, 0.14, 0.014); choca(P, [[u - 0.08, 0], [u - 0.08, fin], [u + 0.08, fin], [u + 0.08, 0]]); } }
   // Zócalo y cadenas de esquina de baldosa.
   k.caja(r + 0.12, P.L, -0.2, 0.45, 0, 0.025, TERRA, MAT.baldosa, mm);
   for (const [u, s] of [[0, 1], [P.L, -1]]) for (let i = 0; i * 0.42 + 0.45 < k.c.ale - g - 0.35; i++) { const w = i % 2 ? 0.2 : 0.36; k.caja(Math.min(u, u + s * w), Math.max(u, u + s * w), 0.45 + i * 0.42, 0.45 + (i + 1) * 0.42 - 0.01, 0, 0.02, i % 3 ? TERRA : '#93492a', MAT.baldosa, mm); }

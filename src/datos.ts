@@ -49,6 +49,10 @@ type Json = {
   sinContencion?: number[][];
   marquesinas?: number[][];
   cobertizos?: { id: string; p: number[]; h: [number, number]; sube: [number, number]; color: string; muros?: number[]; pared?: string; aparejo?: number; pilar?: string }[];
+  /** Huertos vistos en foto: contorno, dirección y separación de los surcos, y color de la tierra. */
+  huertos?: { id: string; p: number[]; dir: [number, number]; paso: number; color: string; alto?: number; tramo?: number }[];
+  /** Relleno macizo entre casas pegadas: planta, cota de arriba, caras que dan al aire, color y aparejo. */
+  juntas?: { p: number[]; y: number; caras: number[]; c: string; m: number }[];
   /** Rollizos entre dos medianeras: x, z, x, z y altura. */
   rollizos?: number[][];
   mobiliario?: { t: string; x: number; z: number; r?: number }[];
@@ -62,6 +66,8 @@ export type TipoTapia = {
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'azul' | 'blanco' | 'arco' | 'amarillo'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
  reja_color?: string; reja_h?: number;
   /** Aparejo (el mismo número que en las fachadas) y remate, cuando se han visto en la calle. */
+  /** Zócalo de otro material (alto, color y aparejo) y grueso propio, para tapias hechas de dos fábricas o puertas de chapa. */
+  bajo?: number; bajo_c?: string; bajo_m?: number; grueso?: number;
   marco?: number; remate?: 'teja' | 'losa' | 'piedras' | 'nada';
 };
 export type Datos = Json & { casco: Rejilla; entorno: Rejilla; colorCasco?: Uint8Array };
