@@ -225,8 +225,8 @@ function ruinaEsquina(d: Datos, m: Malla, segs: [number, number, number, number]
   for (let k = 0; k < col; k++) {
     const t = (k + 0.5) / col, h = Math.min(6.4, 3.2 + 3.4 * t ** 1.25 + (azar('rn' + Math.floor(k / 3)) - 0.5) * 0.3 + (azar('ro' + k) - 0.5) * 0.12), x = N0[0] + (N1[0] - N0[0]) * t, z = N0[1] + (N1[1] - N0[1]) * t, v = vanos.find((q) => t > q[0] && t < q[1]);
     const pano = (y0: number, y1: number, c: string, f = 0.42) => { if (y1 > y0) prisma(m, x, z, ux, uz, l / col + 0.01, f, g + y0, g + y1, c); }, tono = '#' + matiz('#b98f68', azar('rc' + Math.floor(k / 5)), 0.05).getHexString();
-    m.con(MAT.enfoscado, () => { pano(-0.4, 1.35 + azar('rz' + Math.floor(k / 4)) * 0.25, '#8f897c', 0.46); if (v) { pano(1.3, v[2], tono); pano(v[3], h, tono); } else pano(1.3, h, tono); });
-    if (v?.[4]) { pano(v[2], v[3], '#1c1815', 0.12); if (k % 2) m.con(MAT.metal, () => prisma(m, x - uz * -0.2, z + ux * -0.2, ux, uz, 0.02, 0.02, g + v[2], g + v[3], '#2a2624')); }
+    m.con(MAT.enfoscado, () => { pano(-0.4, 1.45, '#8f897c', 0.46); if (v) { pano(1.3, v[2], tono); pano(v[3], h, tono); } else pano(1.3, h, tono); });
+    if (v?.[4]) { pano(v[2], v[3], '#1c1815', 0.12); m.con(MAT.metal, () => prisma(m, x - uz * -0.2, z + ux * -0.2, ux, uz, 0.02, 0.02, g + v[2], g + v[3], '#2a2624')); }
   }
   segs.push([N0[0], N0[1], N1[0], N1[1]]);
   m.con(MAT.piedra, () => {

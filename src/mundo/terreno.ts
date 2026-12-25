@@ -1,5 +1,5 @@
 import { Color, SRGBColorSpace } from 'three';
-import { SALTO_ENTORNO, azar, caja, cota, dentro, type Datos, type Rejilla, type Zona } from '../datos';
+import { ANILLO, SALTO_ENTORNO, alturaEntorno, azar, caja, cota, dentro, type Datos, type Rejilla, type Zona } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
 const SUELO: Record<string, string> = {
@@ -89,48 +89,61 @@ export function mallaCasco(d: Datos): Malla {
       m.tri(b, e, c, color(b, e, c, [k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)]), ARRIBA);
     }
   }
-  const borde: V3[] = [];
-  for (let i = 0; i < r.nx; i++) borde.push(v(i, 0));
-  for (let j = 1; j < r.nz; j++) borde.push(v(r.nx - 1, j));
-  for (let i = r.nx - 2; i >= 0; i--) borde.push(v(i, r.nz - 1));
-  for (let j = r.nz - 2; j > 0; j--) borde.push(v(0, j));
-  const cx = r.x0 + ((r.nx - 1) * r.paso) / 2, cz = r.z0 + ((r.nz - 1) * r.paso) / 2;
-  for (let k = 0; k < borde.length; k++) {
-    const a = borde[k], b = borde[(k + 1) % borde.length];
-    const fuera: V3 = [(a[0] + b[0]) / 2 - cx, 0, (a[2] + b[2]) / 2 - cz];
-    m.quad(a, b, [b[0], b[1] - 12, b[2]], [a[0], a[1] - 12, a[2]], '#a08a68', fuera);
+  // Anillo de enlace con el terreno lejano: baja o sube poco a poco hasta él, sin corte en el borde.
+  const borde: { i: number; j: number; n: [number, number][] }[] = [];
+  for (let i = 0; i < r.nx - 1; i++) borde.push({ i, j: 0, n: i ? [[0, -1]] : [[-1, 0], [-1, -1], [0, -1]] });
+  for (let j = 0; j < r.nz - 1; j++) borde.push({ i: r.nx - 1, j, n: j ? [[1, 0]] : [[0, -1], [1, -1], [1, 0]] });
+  for (let i = r.nx - 1; i > 0; i--) borde.push({ i, j: r.nz - 1, n: i < r.nx - 1 ? [[0, 1]] : [[1, 0], [1, 1], [0, 1]] });
+  for (let j = r.nz - 1; j > 0; j--) borde.push({ i: 0, j, n: j < r.nz - 1 ? [[-1, 0]] : [[0, 1], [-1, 1], [-1, 0]] });
+  const radios = borde.flatMap(({ i, j, n }) => n.map((e) => ({ p: v(i, j), k: j * r.nx + i, e }))), campo = colorCampo(), aqui = new Color();
+  for (let q = 0; q < radios.length; q++) {
+    const A = radios[q], B = radios[(q + 1) % radios.length], en = (R: typeof A, o: number): V3 => { const x = R.p[0] + R.e[0] * o, z = R.p[2] + R.e[1] * o; return o ? [x, alturaEntorno(d, x, z) ?? R.p[1], z] : R.p; };
+    const col = (a: V3, b: V3, c: V3, f: number) => { aqui.copy(color(A.p, B.p, B.p, [A.k, B.k])); return aqui.lerp(campo(a, b, c), 1 - f); };
+    for (let o = 0; o + 1 < ANILLO.length; o++) {
+      const a = en(A, ANILLO[o][0]), b = en(B, ANILLO[o][0]), a1 = en(A, ANILLO[o + 1][0]), b1 = en(B, ANILLO[o + 1][0]), f = (ANILLO[o][1] + ANILLO[o + 1][1]) / 2;
+      if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 0.01) m.tri(a, b, b1, col(a, b, b1, f), ARRIBA);
+      m.tri(a, b1, a1, col(a, b1, a1, f), ARRIBA);
+    }
+    const a = en(A, ANILLO[ANILLO.length - 1][0]), b = en(B, ANILLO[ANILLO.length - 1][0]); // faldón fino: tapa la junta con la malla lejana, que es más basta
+    m.quad(a, b, [b[0], b[1] - 1, b[2]], [a[0], a[1] - 1, a[2]], campo(a, b, b), [A.e[0] + B.e[0], 0, A.e[1] + B.e[1]]);
   }
   return m;
 }
 
-export function mallaEntorno(d: Datos): Malla {
-  const r: Rejilla = d.entorno, c = d.casco, s = SALTO_ENTORNO, m = new Malla();
-  m.mat = MAT.tierra;
-  const cx0 = c.x0 + 2, cx1 = c.x0 + (c.nx - 1) * c.paso - 2, cz0 = c.z0 + 2, cz1 = c.z0 + (c.nz - 1) * c.paso - 2;
-  const enCasco = (p: V3) => p[0] > cx0 && p[0] < cx1 && p[2] > cz0 && p[2] < cz1;
-  const v = (i: number, j: number): V3 => {
-    const p: V3 = [r.x0 + i * r.paso, cota(r, i, j), r.z0 + j * r.paso];
-    if (enCasco(p)) p[1] -= 4;
-    return p;
-  };
-  const CAMPOS = ['#cfb47c', '#c4a873', '#d6bf8d', '#b9a070', '#c8b486', '#a99a6c'];
-  const MONTE = new Color('#7f7d56');
-  const color = (a: V3, b: V3, e: V3) => {
+/** Color de los campos de fuera del casco: por parcelas, y de monte en las cuestas. */
+function colorCampo() {
+  const CAMPOS = ['#cfb47c', '#c4a873', '#d6bf8d', '#b9a070', '#c8b486', '#a99a6c'], MONTE = new Color('#7f7d56'), sale = new Color();
+  return (a: V3, b: V3, e: V3) => {
     const x = (a[0] + b[0] + e[0]) / 3, z = (a[2] + b[2] + e[2]) / 3;
     const parcela = azar(Math.floor(x / 210) * 977 + Math.floor(z / 190));
-    const out = matiz(CAMPOS[Math.floor(parcela * CAMPOS.length)], azar(x * 3 + z), 0.04, tmp);
+    const out = matiz(CAMPOS[Math.floor(parcela * CAMPOS.length)], azar(x * 3 + z), 0.04, sale);
     const p = pendiente(a, b, e);
     if (p > 0.05) out.lerp(MONTE, Math.min(0.85, (p - 0.05) * 5));
     return out;
   };
-  const ni = Math.floor((r.nx - 1) / s), nj = Math.floor((r.nz - 1) / s);
-  for (let j = 0; j < nj; j++) {
-    for (let i = 0; i < ni; i++) {
-      const a = v(i * s, j * s), b = v((i + 1) * s, j * s), e = v(i * s, (j + 1) * s), f = v((i + 1) * s, (j + 1) * s);
-      if (enCasco(a) && enCasco(b) && enCasco(e) && enCasco(f)) continue;
-      m.tri(a, b, e, color(a, b, e), ARRIBA);
-      m.tri(b, f, e, color(b, f, e), ARRIBA);
+}
+
+export function mallaEntorno(d: Datos): Malla {
+  const r: Rejilla = d.entorno, c = d.casco, s = SALTO_ENTORNO, m = new Malla(), color = colorCampo(), F = ANILLO[ANILLO.length - 1][0];
+  m.mat = MAT.tierra;
+  const x0 = c.x0 - F, x1 = c.x0 + (c.nx - 1) * c.paso + F, z0 = c.z0 - F, z1 = c.z0 + (c.nz - 1) * c.paso + F;
+  const v = (i: number, j: number): V3 => [r.x0 + i * r.paso, cota(r, i, j), r.z0 + j * r.paso];
+  // Lo que cae dentro del casco o de su anillo ya lo pinta mallaCasco: los triángulos del borde se cortan justo en él.
+  const LADOS = [(p: V3) => p[0] - x0, (p: V3) => x1 - p[0], (p: V3) => p[2] - z0, (p: V3) => z1 - p[2]];
+  const pon = (t: V3[]) => {
+    if (LADOS.some((f) => t.every((p) => f(p) <= 0))) { m.tri(t[0], t[1], t[2], color(t[0], t[1], t[2]), ARRIBA); return; }
+    let resto = t; const col = color(t[0], t[1], t[2]).clone();
+    for (const f of LADOS) {
+      const den: V3[] = [], fuera: V3[] = [];
+      resto.forEach((a, i) => { const b = resto[(i + 1) % resto.length], fa = f(a), fb = f(b); (fa >= 0 ? den : fuera).push(a); if ((fa > 0 && fb < 0) || (fa < 0 && fb > 0)) { const k = fa / (fa - fb), q: V3 = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; den.push(q); fuera.push(q); } });
+      for (let k = 1; k + 1 < fuera.length; k++) m.tri(fuera[0], fuera[k], fuera[k + 1], col, ARRIBA);
+      if (den.length < 3) return; resto = den;
     }
+  };
+  const ni = Math.floor((r.nx - 1) / s), nj = Math.floor((r.nz - 1) / s);
+  for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
+    const a = v(i * s, j * s), b = v((i + 1) * s, j * s), e = v(i * s, (j + 1) * s), f = v((i + 1) * s, (j + 1) * s);
+    pon([a, b, e]); pon([b, f, e]);
   }
   return m;
 }

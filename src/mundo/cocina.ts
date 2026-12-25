@@ -11,6 +11,7 @@ import { mallaTapias } from './tapias';
 import { mallaCobertizos } from './cobertizos';
 import { mallaCasco, mallaEntorno } from './terreno';
 import { mallaUrbano } from './urbano';
+import { enRampa, recorta, registrarRampas } from './rampas';
 import { puestos } from './Matas';
 import type { Malla } from './malla';
 import { comprime, type Tramo } from './codec';
@@ -105,10 +106,11 @@ export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Fl
     }
   };
   const g = (m: Malla, suave = false) => m.geometria(suave);
-  echa(g(mallaCasco(d), true), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400);
-  echa(g(mallaCalles(d)), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte'); echa(g(cob.malla), 'muros', 'reparte');
+  echa(recorta(g(mallaCasco(d), true)), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400);
+  echa(recorta(g(mallaCalles(d))), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte'); echa(g(cob.malla), 'muros', 'reparte');
   echa(g(urb.malla), 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
   ed.detalles.forEach((q) => echa(g(q.malla), 'fino', 'fino'));
+  registrarRampas(d);
   const B = new Paquete(), mallas = [...sacos.values()].map((s) => envasar(s, B, s.capa === 'suelo' || s.capa === 'lejos'));
   // Los suelos especiales (plaza, aceras, vasos) se guardan como una rejilla de alturas de 12 cm.
   const suelos = suelosExtra(d).map((s) => {
@@ -116,7 +118,7 @@ export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Fl
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = s.x0 + i * paso, z = s.z0 + j * paso; v[j * nx + i] = s.dentro(x, z) ? Math.round(s.y(x, z) * 200) : -32768; }
     return { x0: s.x0, z0: s.z0, paso, nx, nz, v: B.lista(v, 1) };
   });
-  const matas = new Float32Array(puestos(d).filter(([x, z]) => azar(x * 3 + z) < 0.75).flatMap(([x, z, v]) => [x, suelo(x, z), z, v]));
+  const matas = new Float32Array(puestos(d).filter(([x, z]) => azar(x * 3 + z) < 0.75 && !enRampa(x, z)).flatMap(([x, z, v]) => [x, suelo(x, z), z, v]));
   const celdas: Record<string, { nombre: string; datos: Uint8Array }> = {};
   let tri = 0;
   for (const [k, s] of finos) { const P = new Paquete(), h = envasar(s, P, false); tri += s.p.length / 9; celdas[k] = { nombre: `c_${k.replace(',', '_')}.letux`, datos: P.cerrar({ mallas: [h] }) }; }

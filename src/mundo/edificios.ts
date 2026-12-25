@@ -8,6 +8,7 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { detallar } from './casas/detalle';
 import { CHOQUES } from './casas/fuera';
+import { RAMPAS } from './rampas';
 import { esMonumento, mallaMonumentos } from './monumentos';
 import { antena, pintarForja, elegirCochera, balconR, caja_, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
@@ -242,7 +243,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
   if (datos) registrarTerrazas(datos);
   const m = new Malla();
   const segmentos: Segmento[] = [];
-  CHOQUES.length = 0;
+  CHOQUES.length = RAMPAS.length = 0;
   // Donde no hay medida del láser y la foto enseña más de lo que cabe bajo el alero supuesto, el alero sube lo justo (1,3 m como mucho).
   for (const e of eds) {
     const f = e.fachada; if (!f?.frente || !f.h || e.at || f.at || esMonumento(e.id) || INTACTA.test(e.id) || DECORADA[e.id.split('_')[0]]) continue;
@@ -491,7 +492,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         // La cornisa va solo en el tramo sin casa delante: nunca se mete en la pared del vecino.
         if (anillo === ext && !ruina && al && !f.pl && (cu || Math.abs(ux * k.tx + uz * k.tz) < 0.4)) for (const { u, w, libre } of bordes[a].t) {
           const l = Math.hypot(w[0] - u[0], w[1] - u[1]);
-          if (libre && l > (L > 1.5 ? 0.4 : 1.5) && Math.abs(alto((u[0] + w[0]) / 2, (u[1] + w[1]) / 2) - ale) < 0.3) cornisa(dm, new Pared(u[0], u[1], ux, uz, l), ale, al, vuelo, sube / k.semi, rnd('c' + a), !fija);
+          if (libre && l > (L > 1.5 ? 0.4 : 1.5) && Math.abs(alto((u[0] + w[0]) / 2, (u[1] + w[1]) / 2) - ale) < 0.3) { const s0 = (u[0] - p[0]) * ux + (u[1] - p[1]) * uz; cornisa(dm, new Pared(u[0], u[1], ux, uz, l), ale, al, vuelo, sube / k.semi, rnd('c' + a), !fija, fija ? [] : ctx.cortes.map((h) => [h.a - s0, h.b - s0, h.y1])); }
         }
       }
     }
@@ -557,7 +558,8 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         } else for (let sv = 0.2; sv < lon; sv += 0.38) {
           const x = p[0] + vx * sv, z = p[1] + vz * sv, r = azar(e.id + a + sv), sube_ = alto(x + vx * 0.1, z + vz * 0.1) > alto(x, z) ? 1 : -1;
           const u: P2 = [x - vx * 0.22 * sube_ - nx * 0.06, z - vz * 0.22 * sube_ - nz * 0.06], w: P2 = [x + vx * 0.22 * sube_ - nx * 0.06, z + vz * 0.22 * sube_ - nz * 0.06];
-          teja(dm, [u[0], alto(u[0], u[1]) + 0.03, u[1]], [w[0], alto(w[0], w[1]) + 0.02, w[1]], 0.1, tj.copy(cTeja).multiplyScalar(0.8 + r * 0.45));
+          const lomo = fija ? 0 : Math.min(0.09, Math.abs(alto(x - nx * 0.1, z - nz * 0.1) - alto(x, z))); // en los bordes sesgados el paño sube de través y se comía media teja
+          teja(dm, [u[0], alto(u[0], u[1]) + 0.03 + lomo, u[1]], [w[0], alto(w[0], w[1]) + 0.02 + lomo, w[1]], 0.1, tj.copy(cTeja).multiplyScalar(0.8 + r * 0.45));
         }
       });
     }
@@ -651,7 +653,7 @@ function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number, fija = 
   h.peldano = true;
   m.con(MAT.hormigon, () => {
     if (!coche) { P.caja(m, Math.max(0, h.a - 0.08), Math.min(P.L, h.b + 0.08), h.y0 - cae - 0.25, h.y0 - Math.min(0.17, cae / 2), -0.02, D, '#a59d90'); return; }
-    const A = P.en(h.a, h.y0 - 0.005, 0.01), B = P.en(h.b, h.y0 - 0.005, 0.01), a = P.en(h.a, g(h.a) - 0.02, D), b = P.en(h.b, g(h.b) - 0.02, D), a0 = P.en(h.a, g(h.a) - 0.2, 0.01), b0 = P.en(h.b, g(h.b) - 0.2, 0.01);
+    const A = P.en(h.a, h.y0 - 0.005, 0.01), B = P.en(h.b, h.y0 - 0.005, 0.01), o = fija ? 0 : 0.3, v = fija ? 0.2 : 0.02, a = P.en(h.a - o, g(h.a) - 0.02, D), b = P.en(h.b + o, g(h.b) - 0.02, D), a0 = P.en(h.a - o, g(h.a) - v, 0.01), b0 = P.en(h.b + o, g(h.b) - v, 0.01); // costados tendidos: no asoma una astilla en sombra
     m.quad(A, B, b, a, '#a59d90', [P.nx * 0.4, 1, P.nz * 0.4]); m.tri(A, a, a0, '#978f82', [-P.ux, 0, -P.uz]); m.tri(B, b, b0, '#978f82', [P.ux, 0, P.uz]);
   });
 }
@@ -1203,7 +1205,7 @@ function mirador_(m: Malla, P: Pared, s: number, y: number, c: Ctx, ancho?: numb
   P.caja(m, s - w / 2 - 0.08, s + w / 2 + 0.08, y + h, y + h + 0.14, 0, d + 0.1, c.carp);
 }
 
-function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number, tapas = true) {
+function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number, tapas = true, huecos: number[][] = []) {
   const L = P.L;
   m.mat = tipo === 'madera' ? MAT.madera : MAT.enfoscado;
   if (tipo === 'madera') {
@@ -1211,7 +1213,10 @@ function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, p
     P.caja(m, 0, L, y - 0.035, y, 0, vuelo - 0.02, MADERA, true);
     // Testero de madera en los dos extremos: cierra el hueco entre la tabla y el faldón.
     if (tapas) for (const [v, k] of [[0.01, -1], [L - 0.01, 1]]) m.tri(P.en(v, y, 0), P.en(v, y, vuelo - 0.02), P.en(v, ale - 0.04, 0), MADERA, [P.ux * k, 0, P.uz * k]);
-    for (let x = 0.3; x < L - 0.1; x += 0.55) P.caja(m, x - 0.055, x + 0.055, y - 0.2, y - 0.035, 0, vuelo - 0.08, MADERA, true);
+    for (let x0 = 0.3; x0 < L - 0.1; x0 += 0.55) { // el canecillo que pisaría una ventana pegada al alero se corre a su costado
+      const h = huecos.find((q) => q[2] > y - 0.19 && x0 > q[0] - 0.07 && x0 < q[1] + 0.07), x = !h ? x0 : x0 - h[0] < h[1] - x0 ? h[0] - 0.08 : h[1] + 0.08;
+      if (!h || (x > 0.06 && x < L - 0.06)) P.caja(m, x - 0.055, x + 0.055, y - 0.2, y - 0.035, 0, vuelo - 0.08, MADERA, true);
+    }
   } else if (tipo === 'ladrillo') {
     const col = t < 0.45 ? ENCALADO : ['#b78a62', '#a9775a', '#c2a27c'][Math.floor(t * 97) % 3];
     for (let i = 0; i < 3; i++) P.caja(m, 0, L, ale - 0.42 + i * 0.13, ale - 0.3 + i * 0.13, 0, 0.06 * (i + 1), col, true);

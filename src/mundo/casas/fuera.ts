@@ -5,6 +5,7 @@ import { portonR, puertaR, type Hueco } from '../carpinteria';
 import { type Malla, MAT, type V3 } from '../malla';
 import type { Pared } from '../pared';
 import type { Kit } from './detalle';
+import { RAMPAS } from '../rampas';
 
 type P2 = [number, number];
 type Q3 = [number, number, number];
@@ -134,7 +135,7 @@ export function artal44(k: Kit) {
   baranda(m, P, [[a + 0.02, -0.08, g + Y], [6.0, -0.08, g + Y]], 0.95, '#e4e4de');
 }
 
-/** Artal 56: porche metido hacia dentro, con escalinata y balaustres blancos. La rampa del garaje del sótano no se excava (pediría abrir el terreno): se ven sus dos barandillas y lo que asoma del portón. */
+/** Artal 56: porche metido hacia dentro, con escalinata y balaustres blancos. La rampa del garaje del sótano está excavada de verdad (rampas.ts). */
 export function artal56(k: Kit) {
   const { m, mm, P, g } = k, S = (u: number) => P.L - u, Y = 0.95, T = 3.25, a = 0.35, b = 3.3, F = 1.5, TERRA = '#a4562f', col = k.pared(1), c = '#' + col.getHexString();
   ventanas(k, [[2.1, 1.42, 4.2, 5.4], [5.62, 1.55, 4.35, 5.6]], { persiana: '#b9b7b0', baja: 0.45, carp: '#4a3328', alfeizar: '#5a3a2a' });
@@ -152,11 +153,17 @@ export function artal56(k: Kit) {
   for (const u of [l, r]) { baranda(m, P, [[u, 0.02, g + Y], [u, h * n, g + 0.16]], 0.78, BLANCO, 0.2, 0.04); for (const [d, y] of [[h * n + 0.08, 0]]) k.caja(u - 0.11, u + 0.11, -0.5, y + 1.02, d - 0.11, d + 0.11, BLANCO, MAT.piedra, mm); }
   baranda(m, P, [[r + 0.1, -0.06, g + Y], [b, -0.06, g + Y]], 0.82, BLANCO, 0.2, 0.04); baranda(m, P, [[a, -0.06, g + Y], [l, -0.06, g + Y]], 0.82, BLANCO, 0.2, 0.04);
   choca(P, [[l, 0], [l, h * n]]); choca(P, [[r, 0], [r, h * n]]);
-  // Garaje del semisótano: asoma la parte alta del portón, con su dintel, entre dos barandillas crema sobre murete.
-  { const g0 = 4.62, g1 = 7.1, fin = 4.6, CREMA = '#d8b56a'; k.caja(g0 + 0.12, g1 - 0.12, -0.3, 0.62, 0, 0.03, '#6b4a3a', MAT.madera, mm); k.caja(g0, g1, 0.62, 0.76, 0, 0.07, '#8a5a48', MAT.madera, mm);
-    for (const u of [g0, g1]) { const y = pie(k, u, fin); k.caja(u - 0.08, u + 0.08, Math.min(y, 0) - 0.5, Math.max(y, 0) + 0.14, 0.02, fin, '#a59c8b', MAT.hormigon, mm); baranda(m, P, [[u, 0.06, g + Math.max(y, 0) + 0.14], [u, fin - 0.04, g + Math.max(y, 0) + 0.14]], 0.85, CREMA, 0.14, 0.014); choca(P, [[u - 0.08, 0], [u - 0.08, fin], [u + 0.08, fin], [u + 0.08, 0]]); } }
+  // Garaje del semisótano: rampa de hormigón entre dos muros con barandilla crema, rejilla de desagüe arriba y portón de chapa bajo su dintel, al fondo.
+  const g0 = 4.62, g1 = 7.1, fin = 4.6;
+  { const CREMA = '#d8b56a', HORM = '#a59c8b', w = 0.08, llano = 0.45, FONDO = -1.35, FIRME = 0.19, pi = pie(k, g0, fin), pd = pie(k, g1, fin), y = (u: number, d: number) => { const alto = pi + ((pd - pi) * (u - g0)) / (g1 - g0) + FIRME, t = Math.max(0, Math.min(1, (d - llano) / (fin - llano))); return FONDO + (alto - FONDO) * t; };
+    const p = (u: number, d: number): V3 => P.en(S(u), g + y(u, d), d);
+    mm.con(MAT.hormigon, () => { const N = 8, D = [-0.1, llano, ...Array.from({ length: N }, (_, i) => llano + ((fin - llano) * (i + 1)) / N)]; for (let i = 0; i + 1 < D.length; i++) mm.quad(p(g0, D[i]), p(g1, D[i]), p(g1, D[i + 1]), p(g0, D[i + 1]), '#b0a898', [0, 1, 0]); });
+    k.caja(g0 + w, g1 - w, FONDO - 0.05, 0.62, 0, 0.03, '#6b4a3a', MAT.metal, mm); k.caja(g0 - w, g1 + w, 0.62, 0.76, 0, 0.07, '#8a5a48', MAT.madera, mm);
+    const canto = Math.max(pi, pd) + FIRME; k.caja(g0 + w, g1 - w, canto - 0.12, canto + 0.012, fin - 0.1, fin + 0.03, '#3a3836', MAT.metal, mm);
+    for (const u of [g0, g1]) { const alto = Math.max(u === g0 ? pi : pd, 0) + FIRME + 0.12; k.caja(u - w, u + w, FONDO - 0.3, alto, 0.02, fin, HORM, MAT.hormigon, mm); baranda(m, P, [[u, 0.06, g + alto], [u, fin - 0.04, g + alto]], 0.85, CREMA, 0.14, 0.014); choca(P, [[u - w, 0], [u - w, fin], [u + w, fin], [u + w, 0]]); }
+    const o = P.en(S(g0), 0, 0), q = P.en(S(g1), 0, 0), L = g1 - g0; RAMPAS.push({ x: o[0], z: o[2], ux: (q[0] - o[0]) / L, uz: (q[2] - o[2]) / L, nx: P.nx, nz: P.nz, ancho: L, fondo: fin, y: (u, d) => g + y(g0 + u, d) - FIRME }); }
   // Zócalo y cadenas de esquina de baldosa.
-  k.caja(r + 0.12, P.L, -0.2, 0.45, 0, 0.025, TERRA, MAT.baldosa, mm);
+  for (const [u0, u1] of [[r + 0.12, g0 - 0.08], [g1 + 0.08, P.L]]) k.caja(u0, u1, -0.2, 0.45, 0, 0.025, TERRA, MAT.baldosa, mm);
   for (const [u, s] of [[0, 1], [P.L, -1]]) for (let i = 0; i * 0.42 + 0.45 < k.c.ale - g - 0.35; i++) { const w = i % 2 ? 0.2 : 0.36; k.caja(Math.min(u, u + s * w), Math.max(u, u + s * w), 0.45 + i * 0.42, 0.45 + (i + 1) * 0.42 - 0.01, 0, 0.02, i % 3 ? TERRA : '#93492a', MAT.baldosa, mm); }
   void c;
 }

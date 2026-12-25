@@ -105,8 +105,19 @@ export function alturaRejilla(r: Rejilla, x: number, z: number, salto = 1): numb
 
 export const SALTO_ENTORNO = 2;
 
+/** Anillo de enlace alrededor del casco: distancias a su borde y parte del desnivel que queda en cada una (en medio, recta). */
+export const ANILLO: [number, number][] = [[0, 1], [8, 0.94], [22, 0.74], [45, 0.42], [80, 0.12], [125, 0]];
+/** Terreno de fuera del casco: el modelo de 25 m, corregido cerca del borde para que empalme con el de 5 m sin escalón. */
+export function alturaEntorno(d: Datos, x: number, z: number): number | null {
+  const h = alturaRejilla(d.entorno, x, z, SALTO_ENTORNO), c = d.casco; if (h === null) return null;
+  const x1 = c.x0 + (c.nx - 1) * c.paso, z1 = c.z0 + (c.nz - 1) * c.paso, bx = Math.max(c.x0, Math.min(x1, x)), bz = Math.max(c.z0, Math.min(z1, z)), q = Math.max(Math.abs(x - bx), Math.abs(z - bz));
+  const k = ANILLO.findIndex((a) => a[0] >= q); if (k < 0) return h;
+  const [q1, f1] = ANILLO[k], [q0, f0] = ANILLO[Math.max(0, k - 1)], f = q1 > q0 ? f0 + ((f1 - f0) * (q - q0)) / (q1 - q0) : f1;
+  return h + f * ((alturaRejilla(c, bx, bz) ?? h) - (alturaRejilla(d.entorno, bx, bz, SALTO_ENTORNO) ?? h));
+}
+
 export function alturaTerreno(d: Datos, x: number, z: number): number {
-  return alturaRejilla(d.casco, x, z) ?? alturaRejilla(d.entorno, x, z, SALTO_ENTORNO) ?? 0;
+  return alturaRejilla(d.casco, x, z) ?? alturaEntorno(d, x, z) ?? 0;
 }
 
 export type SueloExtra = { x0: number; z0: number; x1: number; z1: number; dentro: (x: number, z: number) => boolean; y: (x: number, z: number) => number };
