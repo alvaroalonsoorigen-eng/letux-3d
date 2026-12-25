@@ -2,11 +2,10 @@
  *  u es la distancia a la esquina izquierda vista desde la calle; las medidas salen de la perspectiva: error de un palmo. */
 import { Color } from 'three';
 import { portonR, teja } from '../carpinteria';
-import { azar } from '../../datos';
 import { MAT, type V3 } from '../malla';
 import type { Kit } from './detalle';
-import { choca, pano } from './fuera';
-import { comido } from './fotos';
+import { choca, metida, pano } from './fuera';
+import { hondo, saltado } from './artal';
 
 type P2 = [number, number];
 const NEGRO = '#232326';
@@ -17,9 +16,6 @@ const moldura = (k: Kit, l: number, r: number, y: number, c: string) => {
   k.caja(l - 0.16, r + 0.16, y + 0.03, y + 0.2, 0, 0.05, c, MAT.piedra); k.caja(l - 0.2, r + 0.2, y + 0.2, y + 0.25, 0, 0.08, c, MAT.piedra);
   for (const [a, b] of [[l - 0.16, l - 0.02], [r + 0.02, r + 0.16]]) k.caja(a, b, y - 0.32, y + 0.03, 0, 0.045, c, MAT.piedra);
 };
-
-/** Restos de enlucido claro sobre piedra o ladrillo. */
-const yeso = (k: Kit, v: [number, number, number, number][], c = '#cfc3a8') => v.forEach(([x, y, rx, ry], n) => k.mancha(Array.from({ length: 26 }, (_, i): P2 => { const t = (i * Math.PI * 2) / 26, r = 0.8 + 0.16 * Math.sin(t * 3 + n * 2.3) + 0.1 * Math.sin(t * 7 + n) + 0.1 * (azar(n * 31 + i) - 0.5); return [x + Math.cos(t) * rx * r, y + Math.sin(t) * ry * r]; }), 0.012 + n * 0.001, c, MAT.enfoscado));
 
 /** Fueros 4: ocre con despiece, molduras claras y zócalo de sillares. */
 export function fueros4(k: Kit) {
@@ -46,7 +42,7 @@ export function carniceria(k: Kit) {
   k.caja(3.35, 3.8, 1.25, 1.85, 0, 0.06, '#8d979b', MAT.metal); k.caja(1.62, 1.86, 1.35, 1.6, 0, 0.1, '#ecebe6', MAT.plastico);
   k.ventana(1.75, 2.75, 2.98, 5.1, { persiana: '#eceae4', baja: 0.55, carp: '#e4e3de', jamba: B }); k.baranda(1.35, 3.15, 2.98, 0.6, { losa: '#c9c5ba', c: NEGRO });
   k.ventana(2.0, 2.65, A - 1.5, A - 0.75, { carp: '#8d8b84', persiana: '#8d8b84', baja: 0.35 });
-  comido(k, [[3.9, 0.95, 0.42, 0.26], [0.7, 1.05, 0.5, 0.2], [3.7, 2.35, 0.22, 0.3]]);
+  saltado(k, [[3.95, 1.0, 0.8, 0.75, 0.75], [0.7, 1.05, 1.0, 0.4, 0.7], [3.8, 2.4, 0.6, 0.7, 0.55], [2.3, 5.6, 1.9, 0.7, 0.3]], '#b2a792');
   k.cable([[0.02, 2.86], [1.3, 2.84], [3.3, 2.88], [3.75, 3.1], [3.78, 5.2], [4.3, 5.35]]);
 }
 
@@ -58,7 +54,7 @@ export function muela34(k: Kit) {
     const a = Math.PI * (1 - (i + 0.5) / n), w = (Math.PI * 0.62) / n / 2 - 0.006, f = (r: number, o: number): V3 => P.en(k.s(c + Math.cos(a + o) * r), k.g + Y - 0.1 + Math.sin(a + o) * r * 0.86, 0.02);
     m.quad(f(0.62, w), f(0.62, -w), f(1.0, -w), f(1.0, w), i % 2 ? '#b5794c' : '#a56a40', [P.nx, 0, P.nz]); } });
   k.ventana(1.15, 1.65, y, y + 0.72, { carp: '#8a5a38', persiana: '#9a6a44', baja: 0.99, prof: 0.14 }); k.ventana(2.0, 2.6, y + 0.05, y + 0.78, { carp: '#4a3a2e', jamba: '#cfc6b2', prof: 0.3 });
-  yeso(k, [[0.6, 0.55, 0.55, 0.6], [2.95, 0.4, 0.4, 0.4]]); k.caja(0.12, 0.38, 2.75, 3.1, 0, 0.12, '#d8d6ce', MAT.plastico); k.mazo(0.05, P.L - 0.05, 2.72, 3);
+  saltado(k, [[0.6, 0.55, 0.99, 1.08, 0.75], [2.95, 0.4, 0.72, 0.72, 0.75]], '#cfc3a8'); k.caja(0.12, 0.38, 2.75, 3.1, 0, 0.12, '#d8d6ce', MAT.plastico); k.mazo(0.05, P.L - 0.05, 2.72, 3);
 }
 
 /** La Muela 8: alero de cuatro filas de teja pintada, puerta con recerco rojo y desconchados. */
@@ -71,7 +67,7 @@ export function muela8(k: Kit) {
     const s = (P.L * (i + 0.5 + (f % 2) * 0.5)) / n; if (s > P.L - 0.04) continue;
     const y = k.c.ale - 0.1 - f * 0.11, d = 0.5 - f * 0.12; teja(mm, P.en(s, y, 0), P.en(s, y - 0.03, d), 0.095, f % 2 ? '#8f3428' : R, 3); } });
   k.caja(2.2, 2.44, 1.35, 1.7, 0, 0.02, '#c9a94a', MAT.plastico);
-  comido(k, [[0.75, 1.05, 0.34, 0.16], [1.5, 1.3, 0.12, 0.15], [1.95, 1.45, 0.2, 0.12]]);
+  saltado(k, [[0.8, 1.05, 0.7, 0.4, 0.7], [1.75, 1.35, 0.6, 0.35, 0.55]], '#a18f74');
 }
 
 /** Fueros 9: puerta con cortina de rayas, reja, balcón de carpintería azul y el enlucido bajo saltado. */
@@ -80,7 +76,7 @@ export function fueros9(k: Kit) {
   k.puerta(0.3, 1.15, 2.15, 1, '#8b8f90', '#d7a3a8|#efe9e4'); k.ventana(1.9, 2.75, 0.95, 2.2, { reja: '#3a2c28', carp: '#d9d8d2', persiana: '#d9d8d2', baja: 0.3 });
   k.ventana(1.05, 2.0, 2.95, 4.95, { carp: AZ, metal: true }); k.baranda(0.8, 2.35, 2.95, 0.55, { losa: '#e6e3da', c: NEGRO, ornada: true });
   k.ventana(1.2, 1.75, A - 1.45, A - 0.75, { persiana: '#b98a54', baja: 0.99, carp: '#a07a4c' });
-  comido(k, [[0.12, 0.8, 0.1, 0.16], [1.45, 0.75, 0.16, 0.12], [2.95, 0.6, 0.34, 0.2]]); k.caja(0.06, 0.26, 2.4, 2.75, 0, 0.1, '#dedcd4', MAT.plastico);
+  saltado(k, [[0.15, 0.8, 0.3, 0.45, 0.7], [1.5, 0.7, 0.4, 0.35, 0.6], [2.95, 0.6, 0.7, 0.45, 0.7]], '#a18f74'); k.caja(0.06, 0.26, 2.4, 2.75, 0, 0.1, '#dedcd4', MAT.plastico);
 }
 
 /** 4197103, frente: medio de ladrillo con portón gris y medio pintado de negro con portón verde. */
@@ -94,7 +90,7 @@ export function cobertizoOeste(k: Kit) {
   const u = 2.75, a = u - 0.5, b = u + 0.5, n = 5, F = 0.3, g0 = pie(k, u, n * F), Y = Math.max(g0 + n * 0.18, pie(k, u, 0.1) + 0.05);
   k.puerta(a, b, Y + 1.9, 1, '#26262a', undefined, undefined, Y);
   for (let i = 0; i < n; i++) k.caja(a - 0.15 + (i % 2) * 0.05, b + 0.15 - ((i + 1) % 2) * 0.05, g0 - 0.6, g0 + ((Y - g0) * (i + 1)) / n, 0, F * (n - i), i % 2 ? '#a99a7f' : '#b5a68a', MAT.piedra, k.mm);
-  yeso(k, [[1.0, Y + 0.9, 0.8, 0.7], [4.7, Y + 1.0, 1.0, 0.65], [6.0, Y + 0.3, 0.5, 0.5], [3.9, Y + 2.0, 0.7, 0.3], [1.5, Y + 2.2, 0.8, 0.3]], '#b9a688');
+  saltado(k, [[1.0, Y + 0.9, 1.44, 1.26, 0.75], [4.7, Y + 1.0, 1.8, 1.17, 0.75], [6.0, Y + 0.3, 0.9, 0.9, 0.75], [3.9, Y + 2.0, 1.26, 0.54, 0.75], [1.5, Y + 2.2, 1.44, 0.54, 0.75]], '#b9a688');
 }
 
 /** Fueros 15: a la derecha del garaje, murete de piedra y ladrillo con pilares, verja de puntas, cancela negra y porche de teja. */
@@ -144,10 +140,19 @@ export function hastialLadrillo(k: Kit) {
   for (let i = 0; i < n; i++) { const a = 0.25 + ((P.L - 0.5) * i) / n, b = 0.25 + ((P.L - 0.5) * (i + 1)) / n; pano(mm, P, [a, 0.015], [b, 0.015], Math.max(y, g + 1.5), t(a), t(b), 8, '#c4814f', [0, 1]); }
 }
 
+/** 4294821: portón morado hundido en su hueco, con la franja de abajo pelada y un paño oscuro encima (Street View, enero de 2025; el fondo, estimado). */
+export function portonMorado(k: Kit) {
+  const F = 0.7, l = 1.2, r = 4.1, p: [number, number, number, number] = [l, r, 0.02, 2.85], hoja: [number, number, number, number] = [l, r, 0.02, 2.45];
+  const { Q, h } = hondo(k, p, F, { c: '#b9a98f', tipo: 3, techo: '#a59678', suelo: '#9b968c', fondo: [hoja] }); portonR(k.mm, k.m, Q, h(hoja), new Color('#63475a'), true, new Color('#b9a98f'), 5);
+  k.caja(l, r, 2.45, 2.85, -F, -F + 0.03, '#2a2523', MAT.plastico); choca(k.P, [[l, -F], [r, -F]]);
+  saltado(Object.create(k, { P: { value: metida(k.P, -F + 0.05) }, c: { value: { ...k.c, cortes: [] } } }) as Kit, [[1.9, 0.12, 1.0, 0.42, 1], [2.9, 0.1, 1.0, 0.4, 1], [3.7, 0.12, 0.7, 0.42, 1]], '#cfc8c6', 0, 0.03);
+  k.ventana(2.4, 3.05, k.c.ale - k.g - 1.25, k.c.ale - k.g - 0.45, { carp: '#4a3a2e' }); k.caja(0.62, 0.88, 2.7, 3.05, 0, 0.1, '#dedcd4', MAT.plastico);
+}
+
 /** 4197105, cara de la Travesía: portón blanco de chapa y ventana ancha de marco marrón encima. */
 export function travesia(k: Kit) {
   const A = k.c.ale - k.g, y = pie(k, 1.9, 0.4) + 0.05; porton(k, 0.75, 3.15, y + 2.35, '#e4e3dd', y);
-  k.ventana(1.0, 2.9, Math.min(y + 3.0, A - 1.1), Math.min(y + 3.9, A - 0.25), { carp: '#6a4430' }); comido(k, [[0.4, y + 0.7, 0.3, 0.35], [3.7, y + 1.2, 0.5, 0.5]]);
+  k.ventana(1.0, 2.9, Math.min(y + 3.0, A - 1.1), Math.min(y + 3.9, A - 0.25), { carp: '#6a4430' }); saltado(k, [[0.45, y + 0.7, 0.6, 0.8, 0.7], [3.7, y + 1.2, 1.0, 1.0, 0.65]], '#a18f74');
 }
 
 /** 4294818: parra seca pegada a la mampostería. */

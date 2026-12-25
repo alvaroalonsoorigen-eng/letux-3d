@@ -10,16 +10,23 @@ export async function insiste<T>(f: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Descarga un archivo entero; si se corta a medias, también cuenta como fallo. */
+/** Milisegundos sin recibir nada a partir de los que una descarga se da por muerta: sin cobertura, muchos móviles ni avisan. */
+const MUDA = 20000;
+
+/** Descarga un archivo entero; si se corta o se queda muda a medias, también cuenta como fallo. */
 export const baja = (url: string, avisa?: (parte: number) => void, luego = false): Promise<ArrayBuffer> => insiste(async () => {
-  const r = await (luego ? fetch(url, { priority: 'low' }) : fetch(url));
-  if (!r.ok) throw new Error(`No se ha podido descargar ${url} (${r.status})`);
-  const total = avisa && r.body ? Number(r.headers.get('content-length')) : 0;
-  if (!total) return r.arrayBuffer();
-  const lector = r.body!.getReader(), partes: Uint8Array[] = []; let n = 0;
-  for (;;) { const { done, value } = await lector.read(); if (done) break; partes.push(value); n += value.length; avisa!(Math.min(1, n / total)); }
-  const todo = new Uint8Array(n); let o = 0; for (const p of partes) { todo.set(p, o); o += p.length; }
-  return todo.buffer;
+  const corte = new AbortController(); let reloj = 0;
+  const late = () => { clearTimeout(reloj); reloj = setTimeout(() => corte.abort(), luego ? MUDA * 3 : MUDA) as unknown as number; };
+  late();
+  try {
+    const r = await fetch(url, luego ? { priority: 'low', signal: corte.signal } : { signal: corte.signal });
+    if (!r.ok) throw new Error(`No se ha podido descargar ${url} (${r.status})`);
+    if (!r.body) return await r.arrayBuffer();
+    const total = avisa ? Number(r.headers.get('content-length')) : 0, lector = r.body.getReader(), partes: Uint8Array[] = []; let n = 0;
+    for (;;) { late(); const { done, value } = await lector.read(); if (done) break; partes.push(value); n += value.length; if (total) avisa!(Math.min(1, n / total)); }
+    const todo = new Uint8Array(n); let o = 0; for (const p of partes) { todo.set(p, o); o += p.length; }
+    return todo.buffer;
+  } finally { clearTimeout(reloj); }
 });
 
 /** Cuánto lleva bajado el pueblo, de 0 a 100: lo enseña el botón de la portada. */

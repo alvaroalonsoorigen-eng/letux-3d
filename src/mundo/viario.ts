@@ -9,6 +9,7 @@ import LETRAS from './letras.json';
 import { Pared } from './pared';
 import { losa, poste, prisma } from './piezas';
 import type { Segmento } from './edificios';
+import { mallaVistas } from './vistas';
 
 type P2 = [number, number];
 type Suelo = (x: number, z: number) => number;
@@ -131,4 +132,5 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
     const x = 265.9, z = 313.15, g = suelo(x, z) + 0.13 + 0.12, u: P2 = [0.92, 0.39]; m.con(MAT.tierra, () => losa(m, () => g, x, z, ...u, 0.9, 0.9, 0.012, () => '#5b4a3a', 1)); m.con(MAT.hormigon, () => { for (const [a, b, l, f] of [[0, 0.48, 1.04, 0.08], [0, -0.48, 1.04, 0.08], [0.48, 0, 0.08, 0.88], [-0.48, 0, 0.08, 0.88]]) prisma(m, x + u[0] * a - u[1] * b, z + u[1] * a + u[0] * b, ...u, l, f, g - 0.05, g + 0.03, '#8b8478'); }); }
   // Cables que cruzan de casa a casa.
   cruce([222, 118], [199, 110], 5.6, 0.35, true); cruce([222, 119], [204, 138], 5.6, 0.35); cruce([167.5, 92.3], [171.7, 85.7], 5.2, 0.15); cruce([231.4, -133], [225.7, -137.5], 5.4, 0.18); cruce([209, 224], [215.6, 227], 5.2, 0.15);
+  mallaVistas(suelo, m, segs);
 }

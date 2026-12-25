@@ -141,3 +141,6 @@ a.como { display: inline-block; }
 .ampliada .rotulo { max-width: calc(100vw / var(--f) - 134px); padding: 5px 10px 5px 8px; font-size: 13px; }
 .ampliada .creditos { right: auto; left: var(--izq); align-items: flex-start; max-width: calc(100vw / var(--f) - 24px); } .ampliada .creditos:not(.abierto) > button { font-size: 8px; padding: 2px 5px; }
 /* fin de la medida */
+
+/* Salto a un sitio que aún está bajando. */
+.llegando { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: #c3d0dc; color: #2a2623; font-size: 1.15rem; font-weight: 600; pointer-events: none; transition: opacity .25s; }

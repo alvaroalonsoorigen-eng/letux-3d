@@ -1,21 +1,21 @@
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, Group, type Material, Mesh as MeshCls, type Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture } from 'three';
+import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, Group, type Material, Mesh as MeshCls, type Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture, Vector3 } from 'three';
 import { alturaSuelo, caja, dentro, type Datos } from '../datos';
-import { TACTIL, URL_, entrada, getUi } from '../entrada';
+import { LUGARES, TACTIL, URL_, entrada, getUi } from '../entrada';
 import { Paredes } from './colision';
 import { Arboles } from './verde/Arboles';
 import { deLetux, matasLetux } from './verde/traduce';
-import { cargarFina, comunes, materialMuros, type Materiales } from './aparejo';
+import { cargarFina, cargarNitidas, comunes, materialMuros, type Materiales } from './aparejo';
 import type { Segmento } from './edificios';
-import { cargarCelda, malla, type Pieza, type Pueblo } from './cocido';
+import { cargarCelda, cargarZona, malla, type Lejania, type Pieza, type Pueblo } from './cocido';
 import { Jugador } from './Jugador';
 import { comunes as matasComunes, Matas } from './verde/Matas';
 import { Jardin } from './Jardin';
 
 const matas = matasLetux(matasComunes);
 const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos })));
-const FINO = 32;
+const FINO = 32, LADO = 96;
 
 export const HORIZONTE = '#c3d0dc';
 
@@ -58,6 +58,9 @@ function Cielo({ mats }: { mats: Materiales }) {
 /** Distancias en metros: hasta dónde se cargan los detalles y desde dónde basta con las piezas medianas y las grandes. */
 const CERCA = TACTIL ? 60 : 100, MEDIO = TACTIL ? 14 : 26, POCO = TACTIL ? 32 : 58, SOMBRA = TACTIL ? 18 : 34, ALCANCE = TACTIL ? 34 : 56;
 
+/** Hay un aviso «Llegando…» en pantalla: la línea entera, para las casas que faltan. */
+let llegando = false;
+
 /** Ventanas, rejas, tejas sueltas...: se bajan al acercarse y se sueltan al alejarse. */
 function Detalles({ pueblo, mat }: { pueblo: Pueblo; mat: Material }) {
   const grupo = useRef<Group>(null);
@@ -72,10 +75,10 @@ function Detalles({ pueblo, mat }: { pueblo: Pueblo; mat: Material }) {
     if (q.t < 0.2) return;
     q.t = 0;
     const { x, y, z } = camera.position, d = (k: string) => { const [i, j] = k.split(',').map(Number); return Math.hypot(Math.max(0, Math.abs(x - (i + 0.5) * FINO) - FINO / 2), Math.max(0, Math.abs(z - (j + 0.5) * FINO) - FINO / 2)); };
-    if (y < 120) {
+    if (y < 120 && !llegando) {
       const faltan: [number, string][] = [], R = Math.ceil(CERCA / FINO), ci = Math.floor(x / FINO), cj = Math.floor(z / FINO);
       let bajando = 0; for (const v of q.puestas.values()) if (!v) bajando++;
-      for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) { const k = i + ',' + j; if (pueblo.celdas.has(k) && !q.puestas.has(k) && d(k) < CERCA) faltan.push([d(k), k]); }
+      for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) { const k = i + ',' + j; for (let n = 0, p = k; pueblo.celdas.has(p); p = `${k},${++n}`) if (!q.puestas.has(p) && d(p) < CERCA) faltan.push([d(p), p]); }
       faltan.sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, 5 - bajando)).forEach(([, k]) => {
         q.puestas.set(k, null);
         cargarCelda(k).then((p) => { q.listas.push([k, p]); invalidate(); }, () => setTimeout(() => q.puestas.delete(k), 3000));
@@ -137,9 +140,9 @@ function AltaDefinicion({ datos }: { datos: Datos }) {
 }
 
 export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales; pueblo: Pueblo }) {
-  const { invalidate } = useThree();
+  const { invalidate, camera, gl } = useThree();
   const sol = useRef<DirectionalLight>(null);
-  const { fijas, calle, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
+  const { fijas, M, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
     const t0 = performance.now();
     const M: Record<string, Material> = { base: materialMuros(mats), calle: materialMuros(mats, 2), urbano: materialMuros(mats, 3) };
     const rio = materialMuros(mats, 1);
@@ -158,15 +161,44 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       return [x, z];
     };
     const cables = new BufferGeometry(); cables.setAttribute('position', new Float32BufferAttribute(pueblo.cables, 3));
-    return { fijas, calle: M.calle, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
+    return { fijas, M, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
   }, [datos, mats, pueblo]);
-  // Lo alejado, cuando ya está todo lo de cerca: unas pocas piezas cada vez, para que no se note el tirón. Si falla la red, se vuelve a pedir.
+  // El resto del pueblo, por cercanía: primero lo que rodea a quien pasea, después los sitios del menú y al final lo demás. Mientras llega un cuadro se ve su silueta.
   useEffect(() => {
-    let fin = false, reloj = 0; const cola: (() => Pieza)[] = [];
-    const pon = () => { if (fin) return; const t = performance.now(); while (cola.length && performance.now() - t < 3) fijas.add(malla(cola.shift()!(), calle, false)); invalidate(); if (cola.length) reloj = window.setTimeout(pon, 40); };
-    const pide = () => { pueblo.lejana().then((q) => { cola.push(...q); pon(); }, () => { if (!fin) reloj = window.setTimeout(pide, 15000); }); };
-    pide(); return () => { fin = true; clearTimeout(reloj); };
-  }, [fijas, calle, pueblo, invalidate]);
+    let fin = false, nitidas = false, turno: Promise<unknown> = Promise.resolve(); const cola = [...pueblo.zonas], bajo = new Map<Lejania, Mesh[]>();
+    const pinta = (p: Pieza) => malla(p, M[p.capa] ?? M.base, p.capa === 'muros' || p.capa === 'urbano');
+    for (const z of cola) { const s = z.silueta.map(pinta); s.forEach((m) => fijas.add(m)); bajo.set(z, s); }
+    const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms)), cuadro = () => Promise.race([new Promise(requestAnimationFrame), espera(250)]);
+    const lejos = (z: Lejania, x: number, y: number) => Math.min(...z.r.map(([i, j]) => Math.hypot(Math.max(0, Math.abs(x - (i + 0.5) * LADO) - LADO / 2), Math.max(0, Math.abs(y - (j + 0.5) * LADO) - LADO / 2))));
+    const mira = new Vector3(), prisa = (z: Lejania) => {
+      const { x, z: y } = camera.position, d = lejos(z, x, y); camera.getWorldDirection(mira);
+      const [i, j] = z.r[0], a = ((i + 0.5) * LADO - x) * mira.x + ((j + 0.5) * LADO - y) * mira.z;
+      return Math.min(d * (d > 25 && a < 0 ? 1.6 : 1), ...LUGARES.map((l, k) => (lejos(z, l.x, l.z) < 40 ? 130 + k : 1e9)));
+    };
+    const quieto = () => performance.now() - entrada.movido > 250;
+    // Al saltar a un sitio que aún no ha bajado, un aviso tapa la vista hasta que llega lo que lo rodea (como mucho 8 s). Si ya está, no sale.
+    const faltan = new Set(cola), aviso = document.createElement('div'); aviso.className = 'llegando'; aviso.setAttribute('role', 'status'); let ax = camera.position.x, az = camera.position.z, desde = 0;
+    const vigila = setInterval(() => {
+      const { x, z: y } = camera.position, salto = Math.hypot(x - ax, y - az) > 25; ax = x; az = y;
+      const falta = getUi().dentro && !entrada.aereo && [...faltan].some((z) => lejos(z, x, y) < 30);
+      if (salto && falta) { llegando = true; desde = performance.now(); aviso.textContent = 'Llegando…'; if (!aviso.isConnected) document.body.append(aviso); aviso.style.opacity = '1'; }
+      else if (desde && (!falta || performance.now() - desde > 8000)) { llegando = false; desde = 0; aviso.style.opacity = '0'; setTimeout(() => { if (!desde) aviso.remove(); }, 300); }
+    }, 60);
+    const tira = async () => {
+      while (!fin && cola.length) {
+        let k = 0, mejor = 1e12; cola.forEach((z, i) => { const v = prisa(z); if (v < mejor) { mejor = v; k = i; } });
+        if (mejor > 100 && !nitidas && !llegando) { nitidas = true; await cargarNitidas(gl, quieto, invalidate); continue; }
+        const [z] = cola.splice(k, 1);
+        try {
+          const piezas = await cargarZona(z);
+          await (turno = turno.then(cuadro)); if (fin) return;
+          piezas.forEach((p) => fijas.add(pinta(p))); faltan.delete(z); bajo.get(z)!.forEach((m) => { fijas.remove(m); m.geometry.dispose(); }); gl.shadowMap.needsUpdate = true; invalidate();
+        } catch { cola.push(z); await espera(8000); }
+      }
+      if (!fin && !nitidas) { nitidas = true; await cargarNitidas(gl, quieto, invalidate); }
+    };
+    tira(); tira(); return () => { fin = true; clearInterval(vigila); llegando = false; aviso.remove(); };
+  }, [fijas, M, pueblo, invalidate, camera, gl]);
 
   // Los de la plaza ya van en los datos (repaso30), en el sitio que enseña la foto.
   const arboles = useMemo(() => deLetux(datos.arboles ?? [], []), [datos]);

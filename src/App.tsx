@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { cargarDatos, type Datos } from './datos';
+import type { Datos } from './datos';
 import { avance } from './baja';
 import { LUGARES, type Lugar, SENS_RATON, TACTIL, URL_, abrirAyuda, abrirMenu, arrastrar, capturarRaton, entrada, getUi, girar, invertirGiro, irA, setUi, useUi, ventanaAbierta } from './entrada';
 import { cargarPueblo, type Pueblo } from './mundo/cocido';
@@ -20,8 +20,7 @@ export default function App() {
   const dentro = useUi((u) => u.dentro), error = useUi((u) => u.error), [intento, setIntento] = useState(0);
   const reintentar = () => { setUi({ error: null }); setIntento((n) => n + 1); };
   useEffect(() => {
-    const datosYa = cargarDatos();
-    Promise.all([datosYa, cargarPueblo(datosYa), cargarMateriales(TACTIL)]).then(([d, p, mt]) => { setMats(mt); setPueblo(p); setDatos(d); setUi({ cargado: true }); }, (e) => setUi({ error: String(e) }));
+    Promise.all([cargarPueblo(), cargarMateriales(TACTIL)]).then(([p, mt]) => { setMats(mt); setPueblo(p); setDatos(p.datos); setUi({ cargado: true }); }, (e) => setUi({ error: String(e) }));
   }, [intento]);
   return (
     <>

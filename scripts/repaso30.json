@@ -585,7 +585,8 @@
    "m": "m",
    "c": "#c0a57c",
    "h": "_",
-   "po": "hojas"
+   "po": "hojas",
+   "zn": 1
   },
   "4096602XL8649E_part1": {
    "c": "#94674a",
@@ -619,8 +620,9 @@
    "rc": "#e3cfa6"
   },
   "4294821XL8649C_part2": {
-   "c": "#b0966c",
-   "kg": "#6b4a78"
+   "c": "#a08a68",
+   "h": "_",
+   "kg": null
   },
   "4294818XL8649C_part1": {
    "c": "#c87c50",
@@ -714,6 +716,32 @@
   },
   "4197105XL8649E_part1": {
    "po": "hojas"
+  },
+  "4097702XL8649E_part3": {
+   "otras": [
+    {
+     "frente": [
+      0.3,
+      -152.3,
+      -3.1,
+      -151.5
+     ],
+     "h": "_",
+     "c": "#9d9b95",
+     "z": 0
+    },
+    {
+     "frente": [
+      -3.1,
+      -151.5,
+      -7.3,
+      -151.4
+     ],
+     "h": "_",
+     "c": "#9d9b95",
+     "z": 0
+    }
+   ]
   }
  },
  "tapias": {
@@ -767,6 +795,22 @@
    "teja": false,
    "remate": "nada",
    "porton": "no"
+  },
+  "15": {
+   "alto": 0.05
+  },
+  "16": {
+   "alto": 0.05,
+   "grueso": 0.2
+  },
+  "67": {
+   "tipo": "encalada",
+   "alto": 0.05,
+   "grueso": 0.25,
+   "remate": "nada"
+  },
+  "302": {
+   "alto": 0.05
   }
  },
  "calles": {
@@ -810,7 +854,8 @@
  "edificios": {
   "fuente": "Fotos de fachada del Catastro y aérea del IGN de 2024. La casa amarilla es una sola, a cuatro aguas; la de dos plantas de Artal 44 son dos cuerpos con su hastial.",
   "quita": [
-   "001000700XL86G_part1"
+   "001000700XL86G_part1",
+   "4097702XL8649E_part1"
   ],
   "cambia": {
    "001000700XL86G_part2": {
@@ -1003,6 +1048,32 @@
     6,
     4.0
    ]
+  ]
+ },
+ "trazos": {
+  "15": [
+   -10.6,
+   -151.4,
+   -11.02,
+   -159.1
+  ],
+  "16": [
+   -6.72,
+   -161.9,
+   -6.7,
+   -159.5,
+   -6.68,
+   -157.1,
+   -6.75,
+   -155.2
+  ],
+  "304": [
+   92.05,
+   255.4,
+   78.45,
+   223.25,
+   82.95,
+   218.85
   ]
  }
 }

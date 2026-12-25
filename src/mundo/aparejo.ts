@@ -1,4 +1,4 @@
-import { insiste } from '../baja';
+import { baja } from '../baja';
 import { DataArrayTexture, DoubleSide, LinearMipmapLinearFilter, MeshStandardMaterial, RGBAFormat, RepeatWrapping, SRGBColorSpace, Texture, UnsignedByteType, Vector4, type WebGLRenderer } from 'three';
 
 import ORTO from './orto.json';
@@ -414,11 +414,11 @@ export function materialMuros(mats: Materiales, capa = 0) {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comunes); s.uniforms.uCapa = { value: capa * 0.0012 };
-    s.uniforms.tGrano = { value: mats.grano };
-    s.uniforms.tRelieve = { value: mats.relieve };
-    s.uniforms.tOrto = { value: mats.orto };
+    s.uniforms.tGrano = foto('tGrano', mats.grano);
+    s.uniforms.tRelieve = foto('tRelieve', mats.relieve);
+    s.uniforms.tOrto = foto('tOrto', mats.orto);
     s.uniforms.uOrto = { value: new Vector4(...(ORTO.casco as [number, number, number, number])) };
-    s.uniforms.tLejos = { value: mats.lejos };
+    s.uniforms.tLejos = foto('tLejos', mats.lejos);
     s.uniforms.uLejos = { value: new Vector4(...(ORTO.lejos as [number, number, number, number])) };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float uCapa;\n' + GLSL_V)
@@ -443,10 +443,26 @@ const incrustado = (id: string): string | undefined => { const e = document.getE
 const ruta = (n: string) => incrustado('mat-' + n.replace(/\W/g, '-')) || `${import.meta.env.BASE_URL}mat/${n}${import.meta.env.MARCA}`;
 
 async function imagen(n: string): Promise<HTMLImageElement> {
-  return insiste(async () => { const i = new Image(); i.src = ruta(n); await i.decode(); return i; });
+  const i = new Image(), u = URL.createObjectURL(new Blob([await baja(ruta(n))], { type: 'image/webp' }));
+  try { i.src = u; await i.decode(); return i; } finally { URL.revokeObjectURL(u); }
 }
 
 /** Descomprime y apila las fotos en otro hilo, para que la página no se quede parada. */
+function apilada(data: Uint8Array<ArrayBuffer>, talla: number, capas: number, anis: number) {
+  const t = new DataArrayTexture(data, talla, talla, capas);
+  t.format = RGBAFormat; t.type = UnsignedByteType; t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.magFilter = 1006;
+  t.generateMipmaps = true; t.anisotropy = anis; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null as unknown as Uint8Array<ArrayBuffer>; t.onUpdate = null; };
+  return t;
+}
+/** Todas las fotos de materiales en pequeño, en una sola hoja. */
+function hoja(anis: number): Promise<[DataArrayTexture, DataArrayTexture]> {
+  const T = 256, n = T * T * 4 * CAPAS;
+  return new Promise((ok, mal) => {
+    const w = new Apila(); w.onerror = (e) => { w.terminate(); mal(new Error(e.message)); };
+    w.onmessage = ({ data }: MessageEvent<ArrayBuffer | string>) => { w.terminate(); if (typeof data === 'string') mal(new Error(data)); else ok([apilada(new Uint8Array(data, 0, n), T, CAPAS, anis), apilada(new Uint8Array(data, n, n), T, CAPAS, anis)]); };
+    w.postMessage({ talla: T, urls: [new URL(ruta('ini/hoja.webp'), location.href).href], hoja: CAPAS * 2 });
+  });
+}
 function pila(talla: number, letra: string, anis: number, capas = Array.from({ length: CAPAS }, (_, i) => i)): Promise<DataArrayTexture> {
   return new Promise((ok, mal) => {
     const w = new Apila();
@@ -466,6 +482,20 @@ function pila(talla: number, letra: string, anis: number, capas = Array.from({ l
   });
 }
 
+/** Fotos que comparten todos los materiales: se entra con las ligeras y las nítidas ocupan su sitio al llegar. */
+const FOTOS: Record<string, { value: Texture }> = {};
+const foto = (k: string, t: Texture) => { if (FOTOS[k]) FOTOS[k].value = t; else FOTOS[k] = { value: t }; return FOTOS[k]; };
+/** Subir fotos a la tarjeta gráfica cuesta un tirón: se hace de una en una y mientras la persona está parada (como mucho 20 s de espera). */
+const parada = (quieto: () => boolean) => new Promise<void>((ok) => { const t0 = performance.now(); let n = 0; const mira = () => { n = quieto() ? n + 1 : 0; if (n >= 4 || performance.now() - t0 > 20000) ok(); else setTimeout(mira, 100); }; mira(); });
+export async function cargarNitidas(gl: WebGLRenderer, quieto: () => boolean, pinta: () => void) {
+  if (document.getElementById('datos-pueblo')) return;
+  for (;;) try {
+    const m = await plenas(TACTIL, gl);
+    for (const [k, t] of [['tGrano', m.grano], ['tRelieve', m.relieve], ['tOrto', m.orto], ['tLejos', m.lejos]] as const) { await parada(quieto); gl.initTexture(t); const vieja = FOTOS[k]?.value; foto(k, t); vieja?.dispose(); pinta(); }
+    m.cielo.dispose(); return;
+  } catch { await new Promise((ok) => setTimeout(ok, 15000)); }
+}
+
 let fina: Promise<void> | null = null;
 /** Santiago Mínguez y la plaza: revoco, piedra, hormigón y enfoscado a 2048 píxeles (1024 en el móvil). */
 export function cargarFina(gl: WebGLRenderer, quieto: () => boolean) {
@@ -480,7 +510,15 @@ export function cargarFina(gl: WebGLRenderer, quieto: () => boolean) {
   })().catch(() => { /* sin alta definición se sigue con la normal */ });
 }
 
-export async function cargarMateriales(ligero: boolean, gl?: WebGLRenderer): Promise<Materiales> {
+/** Lo justo para entrar: la hoja de materiales y el terreno en pequeño. En el archivo de doble clic van ya las de siempre. */
+export async function cargarMateriales(ligero: boolean): Promise<Materiales> {
+  if (document.getElementById('datos-pueblo')) return plenas(ligero);
+  const una = async (n: string, flip: boolean) => { const t = new Texture(await imagen(n)); t.colorSpace = SRGBColorSpace; t.flipY = flip; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  const [[grano, relieve], cielo, orto, lejos] = await Promise.all([hoja(4), una('512/cielo.webp', true), una('ini/orto.webp', false), una('ini/lejos.webp', false)]);
+  return { grano, relieve, cielo, orto, lejos };
+}
+
+async function plenas(ligero: boolean, gl?: WebGLRenderer): Promise<Materiales> {
   const talla = ligero || document.getElementById('datos-pueblo') ? 512 : 1024, anis = ligero ? 4 : Math.min(8, gl?.capabilities.getMaxAnisotropy() ?? 8);
   const foto = async (n: string, flip: boolean) => {
     const t = new Texture(await imagen(`${talla}/${n}.webp`));

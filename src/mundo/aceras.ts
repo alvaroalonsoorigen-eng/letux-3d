@@ -15,6 +15,8 @@ const CREMA = { x0: 184, x1: 236, z0: -149, z1: -74.5 };
 /** Contornos corregidos con las fotos de fachada del Catastro, por el primer punto de la pieza: la de la casa amarilla dobla la esquina y las del Camino del Cementerio siguen hasta el final de la tapia. */
 /** Dos retales junto a la casa del zócalo gris: la aérea enseña el mismo hormigón de la calle, no adoquín. */
 const SIN_ADOQUIN = ['-33.31,93.23', '-34.28,93.17'];
+/** Calle La Muela: no tiene aceras; es hormigón de pared a pared con hilos de adoquín a ras (Street View, enero de 2025; los hilos, en vistas.ts). */
+const MUELA = ['-12.91,-112.96', '-20.47,-87.94', '-23.05,-90.43', '-49.76,-21.99', '-37.85,-29.73', '-29.74,-55.68', '-28.04,-72.23', '-29.57,-64.78', '-37.07,-46.15', '-43.45,-29.74'];
 const RETOCA: Record<string, number[]> = {
   '223.9,297.1': [223.9, 297.1, 231.9, 298.9, 232.4, 297.1, 224.1, 293.1, 221.2, 291.6, 218.9, 290.2, 216.6, 289.1, 211.5, 286.4, 206.2, 284.75, 204.3, 285, 203.4, 286.5, 200.9, 295.9, 201.85, 296.2, 204.75, 287.45, 208.4, 288.88, 209.9, 289.4, 210.83, 289.81, 215.04, 291.43, 214.97, 291.64, 217.1, 293.04, 219.1, 293.9, 220.75, 295.41, 222.61, 296.57],
   '138.71,109.95': [138.62, 111.05, 139.62, 111.24, 140.89, 104.42, 139.78, 104.11, 138.74, 109.8],
@@ -55,6 +57,7 @@ export function remataAceras(firmes: PiezaFirme[]): PiezaFirme[] {
   for (const f of lista) {
     const q = RETOCA[f.p[0] + ',' + f.p[1]]; if (q) f.p = q;
     if (SIN_ADOQUIN.includes(f.p[0] + ',' + f.p[1])) { f.mat = 'hormigon'; f.color = '#b5aca1'; }
+    if (MUELA.includes(f.p[0] + ',' + f.p[1])) { f.mat = 'hormigon'; f.color = '#b3a792'; }
     if (f.mat === 'adoquin' && f.alto && pares(f.p).every(([x, z]) => x > CREMA.x0 && x < CREMA.x1 && z > CREMA.z0 && z < CREMA.z1)) { f.mat = 'baldosa'; f.color = '#cbb794'; }
   }
   for (const [px, pz, ux, uz] of PUNTAS) for (const f of lista) {

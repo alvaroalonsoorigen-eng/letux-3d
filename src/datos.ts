@@ -21,6 +21,8 @@ export type Fachada = {
   vp?: number; bj?: string;
   /** pl: 1 si la cubierta es plana. sp: 1 si la foto enseña las ventanas sin persiana. */
   pl?: number; sp?: number;
+  /** zn: 1 si la cubierta es de chapa aunque no sea una nave. */
+  zn?: number;
   /** pr: color del pretil de celosía de una cubierta plana. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */
   pr?: string; ya?: number;
   /** pm: forma de ese pretil; sin él, celosía. */

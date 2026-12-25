@@ -77,11 +77,18 @@ E[:] = [e for e in E if e['id'] not in q['quita'] and e['id'] not in nuevos]
 def cambia(e, c): e['fachada'].update(c.get('fachada', {})); e.update({k: v for k, v in c.items() if k not in ('fachada', 'de')})
 for e in E: cambia(e, q['cambia'].get(e['id'], {})) if e['id'] in q['cambia'] else None
 for p in q['pon']: n = json.loads(json.dumps(next(e for e in E if e['id'] == p['de']))); cambia(n, p); E.append(n)
+# Fachadas y árboles de Artal, en su propia lista.
+q31 = json.load(open(R + '/scripts/repaso31-artal.json'))
+for e in E: e.get('fachada', {}).update(q31['fichas'].get(e['id'], {}))
+assert not set(q31['fichas']) - {e['id'] for e in E}
+for x, z in q31['quita']: assert quita(x, z), (x, z)
+for a in q31['pon']: A.append(list(a['a']))
 for h in d['huertos']: h['p'] = r['huertos'].get(h['id'], h['p'])  # los surcos paran en la linde, no en el camino
 # Tapias de otro trazado y tapias que faltaban: las nuevas van al final y llevan marca, para que repetir el paso no las acumule.
 while d['tapiaTipos'][-1].get('r30'): d['tapiaTipos'].pop(); d['tapias'].pop()
 for i, p in r['tapias_linea'].items(): d['tapias'][int(i)] = p
 for i, t in r['tapias'].items(): d['tapiaTipos'][int(i)].update(t)
+for i, t in r.get('trazos', {}).items(): d['tapias'][int(i)] = t  # tapias que la aérea de 2024 enseña por otro sitio o más cortas
 for q in r['tapias_pon']: d['tapias'].append(q['p']); d['tapiaTipos'].append({**q['t'], 'r30': 1})
 d['mobiliario'] = r['mobiliario']
 for c in list(d['calles']):

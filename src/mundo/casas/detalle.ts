@@ -1,12 +1,13 @@
 /** Fachadas rehechas hueco a hueco con medidas tomadas de Street View (enero de 2025).
  *  Todo va en metros desde el extremo izquierdo visto desde la calle, y sobre la acera. */
+import { DETALLES_ARTAL } from './artal';
 import { Color } from 'three';
 import { barra, caja_, lamas, placa, puertaR, reja, ventanaR, type Hueco } from '../carpinteria';
 import { MAT, type Malla } from '../malla';
 import type { Pared } from '../pared';
 import { artal39, artal44, artal47, artal52, artal56, muroArtal52, estructura22, naveCurva, naveUnAgua } from './fuera';
 import { amarilla, amarillaLado, artal44alta } from './fotos';
-import { carniceria, cobertizoFrente, cobertizoOeste, fueros15, fueros4, fueros9, hastialLadrillo, muela34, muela8, nave24, parra, travesia } from './fueros';
+import { carniceria, cobertizoFrente, cobertizoOeste, fueros15, fueros4, fueros9, hastialLadrillo, muela34, muela8, nave24, parra, travesia, portonMorado } from './fueros';
 
 type P2 = [number, number];
 type Ctx = { mm: Malla; cortes: Hueco[]; ale: number; pared: Color; paredAlta: Color; yAlta: number; pisa?: (P: Pared, h: Hueco) => void };
@@ -417,6 +418,7 @@ function medianeraFronton(k: Kit) {
 type Lado = { v: number[]; off: number; f: (k: Kit) => void };
 /** `v`: arista en planta, de izquierda a derecha vista desde la calle. */
 export const DETALLES: Record<string, Lado[]> = {
+  ...DETALLES_ARTAL,
   '4096811XL8649E_part3': [{ v: [-26.7, 58.1, -28.3, 56.1], off: 0, f: fronton24 }],
   '4096702XL8649E_part1': [{ v: [29.8, -10.2, 34.9, -9], off: 0, f: solarFronton }],
   '4096705XL8649E_part2': [{ v: [36.9, 0.2, 26, -2.1], off: 0, f: medianeraFronton }],
@@ -445,6 +447,7 @@ export const DETALLES: Record<string, Lado[]> = {
   '4096602XL8649E_part1': [{ v: [72.3, -29.8, 68.9, -32.7], off: 0, f: fueros15 }],
   '4097709XL8649E_part2': [{ v: [-13, -113.1, -13.8, -109.4], off: 0, f: muela34 }],
   '4097720XL8649E_part1': [{ v: [-27.9, -63.3, -29.3, -59.1], off: 0, f: muela8 }],
+  '4294821XL8649C_part2': [{ v: [126.3, 237, 129.8, 239.9], off: 0, f: portonMorado }],
   '4197103XL8649E_part1': [{ v: [56, -142.9, 54.7, -150.8], off: 0, f: cobertizoFrente }, { v: [39.9, -148.9, 41.2, -142.2], off: 0, f: cobertizoOeste }],
   '4197105XL8649E_part1': [{ v: [42.3, -137.8, 43.7, -133.4], off: 0, f: travesia }],
   '4294824XL8649C_part1': [{ v: [103.4, 220.6, 121.3, 230.3], off: 0, f: nave24 }],

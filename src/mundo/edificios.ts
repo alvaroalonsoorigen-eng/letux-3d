@@ -10,6 +10,7 @@ import { detallar } from './casas/detalle';
 import { CHOQUES } from './casas/fuera';
 import { RAMPAS } from './rampas';
 import { esMonumento, mallaMonumentos } from './monumentos';
+import { piezasArtal } from './casas/artal';
 import { antena, pintarForja, elegirCochera, balconR, caja_, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
 /** Casas hechas a mano: levantan ellas mismas su fachada principal. */
@@ -283,7 +284,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     pintarForja(f.fj); elegirCochera(f.po);
     const t = azar(e.id);
     const rnd = (k: string) => azar(e.id + k);
-    const nave = esNave(e);
+    const nave = esNave(e), chapa = nave || !!f.zn;
     const ruina = (e.estado === 'ruina' && f.e !== '') || f.e === 'ruina', fija = INTACTA.test(e.id), ref = fija ? e.id : e.id.split('_')[0]; // e: '' en la ficha = la foto la muestra entera
     const [cx, cz] = centro(ext);
     const dm = detalle(cx, cz);
@@ -325,9 +326,9 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const alto = (x: number, z: number) => ale + sube * (cu ? Math.min(1 - Math.abs(dist(x, z)) / k.semi, testero(x, z)) : 1 - Math.abs(dist(x, z)) / k.semi);
 
 
-    tejado(e.color, t, nave, cTeja);
+    tejado(e.color, t, chapa, cTeja);
     // La textura de teja tira a naranja: el paño lo compensa; bocas y caballetes no la llevan.
-    cPano.copy(cTeja); if (!nave) cPano.setRGB(cTeja.r * 0.84, cTeja.g * 0.98, cTeja.b * 1.62);
+    cPano.copy(cTeja); if (!chapa) cPano.setRGB(cTeja.r * 0.84, cTeja.g * 0.98, cTeja.b * 1.62);
     matiz(f.c, azar(ref + 'f'), 0.03, cFach); // todas las partes de una parcela, del mismo tono y con el zócalo a la misma altura
     if (ruina) cFach.lerp(new Color('#7a6a56'), 0.35);
     else if (f.e === 'mal') cFach.multiplyScalar(0.95);
@@ -522,7 +523,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const medio = cortar(tri, (v) => lado * dist(v.x, v.y));
         const trozo = (poli: Vector2[]) => { for (let n = 1; n + 1 < poli.length; n++) {
           const [a, b, c] = [poli[0], poli[n], poli[n + 1]].map((v): V3 => [v.x, alto(v.x, v.y), v.y]);
-          m.con(nave ? MAT.metal : f.pl ? MAT.hormigon : MAT.teja, () => m.tri(a, b, c, f.pl ? '#a59c8c' : cPano, [0, 1, 0]));
+          m.con(chapa ? MAT.metal : f.pl ? MAT.hormigon : MAT.teja, () => m.tri(a, b, c, f.pl ? '#a59c8c' : cPano, [0, 1, 0]));
         } };
         if (!cu) { trozo(medio); continue; }
         const largo = (v: Vector2) => -v.x * k.tz + v.y * k.tx, agua = (v: Vector2) => 1 - (lado * dist(v.x, v.y)) / k.semi;
@@ -550,7 +551,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         // Bajo del alero.
         if (!nave && clase[a] !== 2 && !(medida && ladoDe[a] === principal)) m.quad([u[0], hu - CANTO, u[1]], [w[0], hw - CANTO, w[1]], ...(([x, z]) => [[x[0], alto(x[0], x[1]) - CANTO, x[1]], [z[0], alto(z[0], z[1]) - CANTO, z[1]]] as [V3, V3])([w === q ? i1 : cima, u === p ? i0 : cima] as [P2, P2]), f.bj ?? '#8a7a66', [0, -1, 0]);
       }
-      if (nave || f.pl) continue;
+      if (chapa || f.pl) continue;
       const lon = Math.hypot(q[0] - p[0], q[1] - p[1]);
       if (lon < 0.6 || clase[a] !== 1 || (medida && ladoDe[a] === principal)) continue;
       const vx = (q[0] - p[0]) / lon, vz = (q[1] - p[1]) / lon, nx = vz, nz = -vx, cae = cu || Math.abs(vx * k.tx + vz * k.tz) < 0.45;
@@ -569,7 +570,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         }
       });
     }
-    if (!nave && !f.pl) {
+    if (!chapa && !f.pl) {
       // Caballete: una fila de tejas a lo largo de la cumbre.
       const rx = -k.tz, rz = k.tx, px = cx - k.tx * dist(cx, cz), pz = cz - k.tz * dist(cx, cz), anc = ancho.flat(), tj = new Color();
       dm.con(MAT.barro, () => { for (let sv = -16; sv < 16; sv += 0.38) {
@@ -584,6 +585,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
   // Lo grande de los monumentos va en la malla general, para verse desde lejos; lo menudo, en la de detalle.
   const menudo = new Malla();
   segmentos.push(...CHOQUES, ...mallaMonumentos(m, menudo, suelo));
+  piezasArtal(menudo, suelo);
   return { malla: m, segmentos, detalles: [...trozos.values(), { malla: menudo }] };
 }
 
