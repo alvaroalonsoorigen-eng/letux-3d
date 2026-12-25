@@ -89,6 +89,49 @@ export function artal52(k: Kit) {
   choca(P, [[0.75, 0], [0.75, 2 * W], [5.0, 2 * W], [5.0, W], [5.2, 1.3], [7.4, 1.3], [7.4, 0]]);
 }
 
+/** Artal 52, muro largo de ladrillo: seis ventanucos altos en su mitad más alejada de la casa y pilares de hormigón vistos (foto del Catastro). */
+export function muroArtal52(k: Kit) {
+  const L = k.P.L, alto = k.c.ale - k.g;
+  for (const t of [0.461, 0.543, 0.628, 0.708, 0.78, 0.935]) { const u = L * (1 - t), y = pie(k, u, 0.6); k.ventana(u - 0.24, u + 0.24, y + 1.65, Math.min(alto - 0.2, y + 2.05), { carp: '#3a2f28', prof: 0.16 }); }
+  for (const t of [0.052, 0.152, 0.25, 0.42, 0.505, 0.592, 0.678, 0.747]) { const u = L * (1 - t); k.caja(u - 0.13, u + 0.13, -0.6, alto - 0.12, 0, 0.03, '#a9a498', MAT.hormigon, k.mm); }
+}
+
+/** Artal 39: porche de dos alturas con escalera a la izquierda, losa blanca, pilar de ladrillo y tejado tendido hasta el de la casa. */
+export function artal39(k: Kit) {
+  const { m, mm, P, g } = k, Y = 2.95, D = 2.6, B = '#efece4', L = P.L, w = 1.0;
+  ventanas(k, [[2.27, 1.15, 0.9, 2.0]], { persiana: '#2f4a3c', carp: '#2f4a3c', alfeizar: '#a5623c' }); k.puerta(3.8, 4.7, 2.1, 1, '#d9d7d0', '#e9e6df');
+  ventanas(k, [[2.2, 1.25, 3.8, 4.8]], { persiana: '#6b4227', carp: '#6b4227', alfeizar: '#a5623c' }); k.puerta(3.75, 4.6, 5.0, 1, '#4d382a', undefined, undefined, Y + 0.02);
+  // Losa: corrida delante de las puertas y solo junto a la pared encima de la escalera.
+  k.caja(w, L, Y - 0.2, Y, 0, D, B, MAT.enfoscado, mm); k.caja(0, w, Y - 0.2, Y, 0, 1.2, B, MAT.enfoscado, mm); k.caja(w, L, Y - 0.38, Y + 0.08, D - 0.14, D + 0.02, B, MAT.enfoscado, mm);
+  // Escalera: dieciséis peldaños que arrancan junto a la verja.
+  const n = 16, h = 0.235, d0 = 1.2 + n * h, y0 = Math.max(pie(k, 0.5, d0), pie(k, 0.5, d0 - 0.3)) + 0.02;
+  for (let i = 0; i < n; i++) k.caja(0.03, w, pie(k, 0.5, d0) - 0.4, y0 + ((Y - y0) * (i + 1)) / n, d0 - h * (i + 1), d0 - h * i, i % 2 ? '#bdb7aa' : '#b3ad9f', MAT.hormigon, mm);
+  k.caja(w, w + 0.14, -0.4, Y + 0.3, 1.2, D + 0.02, B, MAT.enfoscado, mm);
+  m.con(MAT.madera, () => barra(m, P, [w + 0.05, d0 - 0.1, g + y0 + 0.75], [w + 0.05, D, g + Y + 0.32], 0.045, '#b0673a')); m.con(MAT.metal, () => { for (const t of [0.04, 0.5]) { const d = d0 - 0.1 + (D - d0 + 0.1) * t, y = y0 + 0.75 + (Y + 0.32 - y0 - 0.75) * t; barra(m, P, [w + 0.05, d, g + y0 + (Y - y0) * ((d0 - d) / (n * h))], [w + 0.05, d, g + y], 0.018, NEGRO); } });
+  // Pilar de ladrillo y tejado: sale del faldón de la casa con menos pendiente.
+  const yF = 4.95, yT = (d: number) => yF + (D + 0.3 - d) * 0.13, a: P2 = [w + 0.02, w + 0.37]; k.caja(a[0], a[1], Y, yT(D) - 0.1, D - 0.35, D, '#a9583c', MAT.enfoscado, mm);
+  for (const [p, q, s] of [[[a[0], D + 0.003], [a[1], D + 0.003], [0, 1]], [[a[1] + 0.003, D], [a[1] + 0.003, D - 0.35], [1, 0]], [[a[0] - 0.003, D], [a[0] - 0.003, D - 0.35], [-1, 0]]] as [P2, P2, P2][]) pano(mm, P, p, q, g + Y, g + yT(D) - 0.1, g + yT(D) - 0.1, 4, '#a9583c', s);
+  const e = (u: number, d: number, o: number) => P.en(L - u, g + yT(d) + o, d), F = D + 0.3, T = -1.9;
+  mm.con(MAT.teja, () => mm.quad(e(0, F, 0.02), e(L, F, 0.02), e(L, T, 0.02), e(0, T, 0.02), '#b0705a', [0, 1, 0]));
+  mm.con(MAT.enfoscado, () => { mm.quad(e(0, F, -0.12), e(L, F, -0.12), e(L, 0, -0.12), e(0, 0, -0.12), B, [0, -1, 0]); mm.quad(e(0, F, -0.12), e(L, F, -0.12), e(L, F, 0.02), e(0, F, 0.02), '#6d4038', [P.nx, 0, P.nz]); mm.quad(e(0, F, -0.12), e(0, F, 0.02), e(0, 0, 0.02), e(0, 0, -0.12), B, [P.ux, 0, P.uz]); });
+  k.caja(0, L, yT(D) - 0.42, yT(D) - 0.11, D - 0.2, D, B, MAT.enfoscado, mm);
+  choca(P, [[0, d0], [w + 0.14, d0], [w + 0.14, 1.2], [0, 1.2]]);
+}
+
+/** Artal 44, cara a la plazuela: ventana, ventanuco y porche metido hacia dentro con dos puertas y un paño de sillar. */
+export function artal44(k: Kit) {
+  const { m, mm, P, g } = k, S = (u: number) => P.L - u, Y = 0.14, T = 2.6, a = 4.55, b = P.L - 0.12, F = 1.1, B = '#' + k.pared(1).getHexString();
+  ventanas(k, [[1.5, 1.15, 1.05, 2.35]], { persiana: '#c9c7c0', baja: 0.99, carp: '#a9aeb0', alfeizar: '#a9a294' }); ventanas(k, [[3.6, 0.5, 1.8, 2.4]], { carp: '#8f9496', alfeizar: '#a9a294' });
+  k.c.cortes.push({ a: S(b), b: S(a), y0: g + Y, y1: g + T });
+  pano(mm, P, [a, 0], [a, -F], g + Y, g + T, g + T, 3, B, [1, 0]); pano(mm, P, [b, 0], [b, -F], g + Y, g + T, g + T, 3, B, [-1, 0]);
+  const e = (u: number, y: number, d: number) => P.en(S(u), g + y, d);
+  mm.con(MAT.enfoscado, () => mm.quad(e(a, T, 0), e(b, T, 0), e(b, T, -F), e(a, T, -F), B, [0, -1, 0])); mm.con(MAT.baldosa, () => mm.quad(e(a, Y, 0), e(b, Y, 0), e(b, Y, -F), e(a, Y, -F), '#a39c8f', [0, 1, 0]));
+  const pu: P2[] = [[5.1, 5.95], [7.05, b - 0.03]];
+  for (const [l, r] of pu) { puertaR(mm, m, metida(P, -F), { a: S(r), b: S(l), y0: g + Y + 0.02, y1: g + 2.3 }, 1, new Color('#3a2a22'), new Color(B), l * 5); pano(mm, P, [l, -F], [r, -F], g + 2.3, g + T, g + T, 3, B, [0, 1]); }
+  pano(mm, P, [a, -F], [5.1, -F], g + Y, g + T, g + T, 3, B, [0, 1]); pano(mm, P, [5.95, -F], [7.05, -F], g + Y, g + T, g + T, 1, '#b89b66', [0, 1]);
+  baranda(m, P, [[a + 0.02, -0.08, g + Y], [6.0, -0.08, g + Y]], 0.95, '#e4e4de');
+}
+
 /** Artal 56: porche metido hacia dentro, con escalinata y balaustres blancos. La rampa del garaje del sótano no está: pide abrir el terreno. */
 export function artal56(k: Kit) {
   const { m, mm, P, g } = k, S = (u: number) => P.L - u, Y = 0.95, T = 3.25, a = 0.35, b = 3.3, F = 1.5, TERRA = '#a4562f', col = k.pared(1), c = '#' + col.getHexString();

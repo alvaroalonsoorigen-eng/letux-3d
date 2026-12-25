@@ -234,6 +234,57 @@ function ruinaEsquina(d: Datos, m: Malla, segs: [number, number, number, number]
   });
 }
 
+/** Placita de Artal 44, junto al frontón: baldosa crema con franjas rojas, seto curvo, fuente, monolito, farola y jardinera.
+ *  Contorno sacado de la foto aérea y piezas situadas cruzando dos vistas de Street View (enero de 2025). */
+const PLACITA: P2[] = [[212.3, -99.4], [223.9, -92.4], [221.2, -90], [216.8, -86], [214.6, -83.9], [212.8, -82.9], [210.4, -82.8], [208.2, -83.7], [206.5, -85.3], [205.9, -87.1], [206.2, -88.9], [208, -92.6], [211.3, -98.9]];
+function placita(d: Datos, m: Malla, segs: [number, number, number, number][]) {
+  const y: Suelo = (x, z) => alturaTerreno(d, x, z) + ALTO, U: P2 = [0.868, 0.496], N: P2 = [-0.496, 0.868];
+  const en = (u: number, v: number): P2 => [212.5 + U[0] * u + N[0] * v, -99.5 + U[1] * u + N[1] * v], punto = (x: number, z: number, r = 0.12) => segs.push([x - r, z, x + r, z], [x, z - r, x, z + r]);
+  m.giro = 0.519;
+  m.con(MAT.baldosa, () => {
+    pavimento(m, PLACITA, y, '#cdb48c');
+    const franja = (u0: number, u1: number, v: number) => {
+      for (let u = u0; u < u1; u += 1) {
+        const f = Math.min(u + 1, u1), q = recorta([en(u, v), en(f, v), en(f, v + 0.4), en(u, v + 0.4)], PLACITA).map(([a, b]): V3 => [a, y(a, b) + 0.006, b]);
+        for (let k = 1; k + 1 < q.length; k++) m.tri(q[0], q[k], q[k + 1], matiz('#a0675a', azar(Math.round(u * 3) + v * 17), 0.07), ARRIBA);
+      }
+    };
+    // Enteras cerca de la casa; hacia la fuente se parten en piezas cada vez más sueltas.
+    for (let k = 0; k < 7; k++) franja(0.6 + 0.1 * k, 8.4 - 0.15 * k, 2.6 + k * 0.8);
+    for (let k = 7; k < 14; k++) for (let j = 0; j < 4; j++) { const u = 2.4 + j * 1.75 + (k % 2) * 0.5; if (u < 8.2 - (k - 7) * 0.5) franja(u, u + (k < 10 ? 1.2 : 0.8), 2.6 + k * 0.8); }
+    // Paso de adoquín rosado entre la jardinera y la casa.
+    const r = [en(-0.3, 0.1), en(10.6, 0.1), en(10.6, 1.4), en(-0.3, 1.4)];
+    const q = recorta(r, PLACITA); pavimento(m, q, (a, b) => y(a, b) + 0.005, '#a98878');
+  });
+  bordillo(m, [...PLACITA.slice(1), PLACITA[0]], y, 0.2, -1, 0.15);
+  // Jardinera baja de ladrillo, por tramos para seguir la pendiente.
+  { const n = 10, u0 = -0.3, L = 7.5 / n;
+    for (let k = 0; k < n; k++) { const [x, z] = en(u0 + (k + 0.5) * L, 1.6), g = y(x, z); m.con(MAT.barro, () => prisma(m, x, z, ...U, L, 0.36, g - 0.1, g + 0.36, '#a5533a')); m.con(MAT.barro, () => prisma(m, x, z, ...U, L, 0.4, g + 0.36, g + 0.41, '#b05c42')); }
+    const a = en(u0, 1.6), b = en(u0 + 7.5, 1.6); segs.push([a[0], a[1], b[0], b[1]]); }
+  // Seto curvo, bajo y pardo.
+  { const L: P2[] = [[207.4, -86.9], [207.3, -88.4], [207.9, -90.1], [209.2, -91.7]], T = (t: number): { p: P2; u: P2 } => { const k = Math.min(L.length - 2, Math.floor(t * (L.length - 1))), f = t * (L.length - 1) - k, a = L[k], b = L[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; };
+    m.con(MAT.tierra, () => { for (let k = 0; k < 9; k++) { const { p: c, u } = T((k + 0.5) / 9); prisma(m, c[0], c[1], u[0], u[1], 0.62, 0.42, y(...c) - 0.05, y(...c) + 0.26, '#4a3b2c'); } });
+    m.con(MAT.hoja, () => hojas(m, 2600, 4397, 0.05, ['#5d4a35', '#6a5638', '#50502e', '#735a40', '#474a2c'], (a, b) => { const { p: c, u } = T(Math.min(0.999, a)), t = (b - 0.5) * Math.PI, w = Math.sin(t) * 0.36, h = Math.cos(t); return { p: [c[0] - u[1] * w, y(...c) + 0.04 + 0.4 * h * (0.85 + 0.15 * Math.sin(a * 40)), c[1] + u[0] * w], n: [-u[1] * Math.sin(t), h + 0.1, u[0] * Math.sin(t)] }; }));
+    L.slice(1).forEach((b, k) => segs.push([L[k][0], L[k][1], b[0], b[1]])); }
+  // Fuente de fundición gris con su pileta.
+  { const x = 211.4, z = -85.6, g = y(x, z), H = '#66727a';
+    m.con(MAT.metal, () => { torno(m, x, z, g, [[0, 0.2], [0.05, 0.2], [0.08, 0.15], [0.16, 0.14], [0.2, 0.115], [0.82, 0.105], [0.85, 0.135], [0.9, 0.135], [0.93, 0.115], [1, 0.12], [1.06, 0.15], [1.1, 0.13], [1.17, 0.08], [1.21, 0.035], [1.26, 0.04], [1.3, 0.004]], H, 18);
+      torno(m, x + 0.08, z + 0.3, g, [[0, 0.2], [0.09, 0.22], [0.1, 0.2], [0.05, 0.17], [0.045, 0.001]], H, 16); varilla(m, [x + 0.02, g + 0.72, z + 0.09], [x + 0.045, g + 0.72, z + 0.2], 0.016, '#8f9598'); });
+    punto(x, z, 0.2); }
+  // Monolito de piedra blanca con su placa oscura hacia la calle.
+  { const x = 213.3, z = -90, g = y(x, z), A: [number, number, number][] = [[-0.05, 0.44, 0.27], [0.35, 0.42, 0.26], [0.8, 0.38, 0.24], [1.1, 0.35, 0.21], [1.22, 0.24, 0.15]], n = 9;
+    const q = (i: number, k: number): V3 => { const [h, a, b] = A[i], t = (k / n) * 6.283, e = 0.93 + 0.14 * azar('mo' + (k % n) + i), u = Math.cos(t) * a * e, v = Math.sin(t) * b * e; return [x + U[0] * u + N[0] * v, g + h, z + U[1] * u + N[1] * v]; };
+    m.con(MAT.piedra, () => { for (let k = 0; k < n; k++) { const t = ((k + 0.5) / n) * 6.283, f: V3 = [U[0] * Math.cos(t) + N[0] * Math.sin(t), 0.1, U[1] * Math.cos(t) + N[1] * Math.sin(t)]; for (let i = 0; i + 1 < A.length; i++) m.quad(q(i, k), q(i, k + 1), q(i + 1, k + 1), q(i + 1, k), matiz('#cfc8b8', azar('mc' + k + i), 0.06), f); m.tri(q(4, k), q(4, k + 1), [x, g + 1.25, z], '#d3ccbc', ARRIBA); } });
+    m.con(MAT.metal, () => prisma(m, x + N[0] * 0.27, z + N[1] * 0.27, ...U, 0.36, 0.03, g + 0.72, g + 0.98, '#2f2c2a')); punto(x, z, 0.4); }
+  farola(m, 216.9, -90.2, y(216.9, -90.2)); punto(216.9, -90.2);
+  // Banco de hierro mirando a la placita.
+  { const x = 209.9, z = -93, g = y(x, z), a: P2 = [0.5, -0.866], b: P2 = [0.866, 0.5], P = (s: number, t: number, h: number): V3 => [x + a[0] * s + b[0] * t, g + h, z + a[1] * s + b[1] * t];
+    m.con(MAT.metal, () => { for (const s of [-0.6, 0.6]) { varilla(m, P(s, 0.22, 0), P(s, 0.2, 0.43), 0.025, FORJA); varilla(m, P(s, -0.25, 0), P(s, -0.18, 0.43), 0.025, FORJA); varilla(m, P(s, -0.18, 0.4), P(s, -0.3, 0.84), 0.025, FORJA); varilla(m, P(s, 0.22, 0.42), P(s, -0.2, 0.42), 0.025, FORJA); } });
+    m.con(MAT.madera, () => { for (const t of [-0.12, 0.02, 0.16]) { const [cx, , cz] = P(0, t, 0); prisma(m, cx, cz, ...a, 1.5, 0.11, g + 0.435, g + 0.465, '#4d3a2b'); } for (const h of [0.58, 0.74]) { const [cx, , cz] = P(0, -0.2 - (h - 0.4) * 0.27, 0); prisma(m, cx, cz, ...a, 1.5, 0.03, g + h - 0.05, g + h + 0.05, '#4d3a2b'); } });
+    segs.push([x - a[0] * 0.75, z - a[1] * 0.75, x + a[0] * 0.75, z + a[1] * 0.75]); }
+  arqueta(m, 213.2, -83.95, y(213.2, -83.95) + 0.004, 0.4, 0.9, true, 0.3); arqueta(m, 211.7, -83.6, y(211.7, -83.6) + 0.004, 0.32, 0.5, true, 0.26); arqueta(m, 208.9, -84.6, y(208.9, -84.6) + 0.004, 0.3, 0.5, true, 0.18);
+}
+
 export function mallaPlaza(d: Datos, _suelo: Suelo, m: Malla, segs: [number, number, number, number][]) {
   if (d.origen.lat !== 41.2551) return;
   const plana = ISLETA.flat(), y: Suelo = (x, z) => alturaTerreno(d, x, z) + ALTO;
@@ -255,6 +306,7 @@ export function mallaPlaza(d: Datos, _suelo: Suelo, m: Malla, segs: [number, num
     for (let k = 1; k + 1 < v.length; k++) m.tri(v[0], v[k], v[k + 1], CEMENTO, ARRIBA);
   } });
   aceraIglesia(d, m);
+  placita(d, m, segs);
   acera(d, m, segs);
   // El resto de la plaza es hormigón gastado, a la misma altura que la calzada.
   const zonas = d.zonas.filter((q) => q.tipo === 'plaza' && q.p.some((v, k) => k % 2 === 0 && Math.hypot(v + 10, q.p[k + 1] + 10) < 25));

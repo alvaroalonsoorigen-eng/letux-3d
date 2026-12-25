@@ -22,6 +22,17 @@ export function mallaTapias(d: Datos, suelo: (x: number, z: number) => number) {
 
 type Seg = [number, number, number, number];
 
+/** Larguero entre dos puntos con cotas distintas: sigue la cuesta, igual que los barrotes. h0 y h1 se cuentan desde cada cota. */
+function larguero(m: Malla, a: [number, number], b: [number, number], ya: number, yb: number, ancho: number, h0: number, h1: number, c: Color | string) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, w = ancho / 2;
+  const A = (s: number, h: number): V3 => [a[0] - uz * s, ya + h, a[1] + ux * s], B = (s: number, h: number): V3 => [b[0] - uz * s, yb + h, b[1] + ux * s];
+  for (const s of [w, -w]) m.quad(A(s, h0), B(s, h0), B(s, h1), A(s, h1), c, [-uz * Math.sign(s), 0, ux * Math.sign(s)]);
+  m.quad(A(w, h1), A(-w, h1), B(-w, h1), B(w, h1), c, [0, 1, 0]);
+  m.quad(A(w, h0), A(-w, h0), B(-w, h0), B(w, h0), c, [0, -1, 0]);
+  m.quad(A(w, h0), A(-w, h0), A(-w, h1), A(w, h1), c, [-ux, 0, -uz]);
+  m.quad(B(w, h0), B(-w, h0), B(-w, h1), B(w, h1), c, [ux, 0, uz]);
+}
+
 function simplificar(pts: [number, number][], tol: number): [number, number][] {
   if (pts.length < 3) return pts;
   const [a, b] = [pts[0], pts[pts.length - 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -146,11 +157,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         prisma(m, x, z, ux, uz, reja.tablas ? 0.09 : 0.05, reja.tablas ? 0.09 : 0.05, y - (reja.malla ? 0.2 : 0), y + H + (reja.malla ? 0.2 : 0), reja.color);
       }
       // Los largueros siguen la pendiente del murete, no quedan horizontales en el aire.
-      const largo = (dy: number, g: number, alt: number, c: string) => {
-        const w = g / 2, q = (f: number, s: number, y: number): V3 => [ax + ux * L * f + nx * s, (f ? base1 : base0) + dy + y, az + uz * L * f + nz * s];
-        for (const s of [w, -w]) m.quad(q(0, s, 0), q(1, s, 0), q(1, s, alt), q(0, s, alt), c, [nx * Math.sign(s), 0, nz * Math.sign(s)]);
-        m.quad(q(0, w, alt), q(1, w, alt), q(1, -w, alt), q(0, -w, alt), c, [0, 1, 0]);
-      };
+      const largo = (dy: number, g: number, alt: number, c: string) => larguero(m, [ax, az], [bx, bz], base0, base1, g, dy, dy + alt, c);
       if (reja.tablas) {
         for (const hh of [0.12, 0.42, 0.72]) largo(hh, 0.03, 0.2, reja.color);
       } else if (reja.malla) {

@@ -121,8 +121,8 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   });
 
   // Farol de forja sobre brazo de pared, como los de las calles de Letux.
-  const pintaFarola = (m: Malla, P: Pared, s: number, g: number) => {
-    const y = g + 3.9, D = 0.72;
+  const pintaFarola = (m: Malla, P: Pared, s: number, g: number, alto = 3.9) => {
+    const y = g + alto, D = 0.72;
     m.con(MAT.metal, () => {
       P.caja(m, s - 0.05, s + 0.05, y - 0.42, y + 0.1, 0, 0.02, FORJA);
       P.caja(m, s - 0.014, s + 0.014, y - 0.014, y + 0.014, 0, D, FORJA);
@@ -140,7 +140,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     tr(y + 0.35, 0.18, y + 0.39, 0.18, FORJA, MAT.metal); tr(y + 0.39, 0.18, y + 0.52, 0.05, FORJA, MAT.metal); tr(y + 0.52, 0.05, y + 0.6, 0.012, FORJA, MAT.metal);
   };
   FAROLAS_PARED.length = 0;
-  const farola = (P: Pared, s: number, g: number) => { FAROLAS_PARED.push({ P, s, pinta: (q, sv) => pintaFarola(q, P, sv, g), y: g + 3.9 }); };
+  const farola = (P: Pared, s: number, g: number, alto = 3.9) => { FAROLAS_PARED.push({ P, s, pinta: (q, sv) => pintaFarola(q, P, sv, g, alto), y: g + alto }); };
   const puestos: [number, number][] = (d.mobiliario ?? []).filter((p) => FAROLAS.has(p.t)).map((p) => [p.x, p.z]);
   puestos.push([103.6, -0.8], [30.6, 99.1]); // las dos fernandinas de casas/detalle.ts
   const libreDe = (x: number, z: number, r: number) => puestos.every(([px, pz]) => Math.hypot(px - x, pz - z) > r);
@@ -154,7 +154,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     }
     return o;
   };
-  mallaViario(d, suelo, m, segmentos, pegada, (P, s, g) => { const [fx, , fz] = P.en(s, 0, 0); farola(P, s, g); puestos.push([fx, fz]); });
+  mallaViario(d, suelo, m, segmentos, pegada, (P, s, g, alto) => { const [fx, , fz] = P.en(s, 0, 0); farola(P, s, g, alto); puestos.push([fx, fz]); });
   for (const c of delCasco) {
     const pts = pares(c.p.filter((_, k) => k % 3 !== 1));
     let acc = azar(c.id) * 20, lado = azar(c.id + 1) < 0.5 ? 1 : -1;

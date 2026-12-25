@@ -4,7 +4,7 @@ import { Color } from 'three';
 import { barra, caja_, lamas, placa, puertaR, reja, ventanaR, type Hueco } from '../carpinteria';
 import { MAT, type Malla } from '../malla';
 import type { Pared } from '../pared';
-import { artal47, artal52, artal56, estructura22, naveCurva, naveUnAgua } from './fuera';
+import { artal39, artal44, artal47, artal52, artal56, muroArtal52, estructura22, naveCurva, naveUnAgua } from './fuera';
 
 type P2 = [number, number];
 type Ctx = { mm: Malla; cortes: Hueco[]; ale: number; pared: Color; paredAlta: Color; yAlta: number; pisa?: (P: Pared, h: Hueco) => void };
@@ -431,6 +431,9 @@ export const DETALLES: Record<string, Lado[]> = {
   '4195405XL8649E_part3': [{ v: [94.2, -0.7, 92.4, -3.7], off: 0, f: fueros7 }, { v: [80, 1.3, 94.2, -0.7], off: 0, f: fueros7lado }],
   '002500700XL86F_part4': [{ v: [275.3, -211.7, 282.3, -224.2], off: 0, f: artal47 }],
   '4498201XL8649G_part2': [{ v: [283.7, -193.9, 294.1, -190.9], off: 0, f: artal52 }],
+  '4498201XL8649G_part1': [{ v: [322.6, -254.8, 294.3, -215.8], off: 0, f: muroArtal52 }],
+  '4397303XL8649G_part3': [{ v: [241.6, -168.4, 244.9, -172.6], off: 0, f: artal39 }],
+  '4397204XL8649E_part1': [{ v: [212.5, -99.5, 219.5, -95.5], off: 0, f: artal44 }],
   '4498203XL8649G_part3': [{ v: [349, -278.8, 342.2, -275], off: 0, f: artal56 }],
   '4294815XL8649C_part4': [{ v: [204.2, 244.9, 205.2, 240.4], off: 0, f: estructura22 }],
   '50140A00800037_part1': [{ v: [498.2, -396.8, 509.6, -406.6], off: 0, f: naveCurva }],

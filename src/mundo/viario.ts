@@ -27,7 +27,7 @@ function glifo(ch: string): P2[][] {
   return (TRIS[ch] = o);
 }
 
-export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], pegada: Pegada, colgar: (P: Pared, s: number, g: number) => void) {
+export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], pegada: Pegada, colgar: (P: Pared, s: number, g: number, alto?: number) => void) {
   const hacia = (x: number, z: number, h: P2) => { const l = Math.hypot(h[0] - x, h[1] - z), nx = (h[0] - x) / l, nz = (h[1] - z) / l, p = new Pared(x, z, nz, -nx, 1); p.nx = nx; p.nz = nz; return p; };
   const reves = (P: Pared) => { const q = new Pared(P.x, P.z, P.ux, P.uz, 1); q.nx = -P.nx; q.nz = -P.nz; return q; };
   /** `g` invierte el avance cuando la pared crece hacia la izquierda del que mira. */
@@ -96,6 +96,8 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   // ==== Lo visto ====
   // Faroles de pared.
   for (const [x, z] of [[232.9, -145], [190.9, -76.8], [200.4, -68.4], [201.1, -91.7], [150.6, -0.5], [155.6, -12.9], [123.8, 29.2], [178.3, 94], [213, 122.2], [203, 113.8], [206.4, 131.3], [211.3, 155.8], [227.5, 60.1], [212.6, -113.5], [-9.4, -121.5], [-23.4, -78.4], [-6.7, -150], [142.4, 139.8], [154.4, 260.4], [-26.1, 19.9], [-24.4, 31.5]] as P2[]) { const q = pegada(x, z, 4.6); if (q) colgar(q.P, q.s, q.g); }
+  // Diseminados 24: en la esquina derecha y más alta que las demás (foto del Catastro).
+  { const q = pegada(238.2, 301.5, 5.6); if (q) colgar(q.P, q.s, q.g, 4.8); }
   // Cruce de la avenida de Aragón con la carretera: paso de peatones, bancos y señales.
   cebra(214.5, 147, 4); { const n = alBorde(210, 143.6), s = alBorde(220, 148.4); peatones(n[0], n[1], [n[0] + 0.6, n[1] - 9]); peatones(s[0], s[1], [s[0] - 0.6, s[1] + 9]); }
   { const p = alBorde(220.3, 168.1); resalto40(p[0], p[1], [p[0] - 1.6, p[1] + 9]); } { const p = libre([207.3, 113.4], [207, 125]); galones(p[0], p[1], [207, 125]); }
@@ -104,14 +106,6 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   { const P = hacia(-26.2, 12.3, [-20, 11.4]), g = suelo(-26.2, 12.3); m.con(MAT.metal, () => { for (const o of [-0.62, 0.62]) P.caja(m, o - 0.03, o + 0.03, g - 0.3, g + 2, -0.03, 0.03, '#e8e8e4'); P.caja(m, -0.6, 0.6, g + 0.95, g + 1.85, -0.015, 0.015, '#d9dcdc'); }); m.con(MAT.plastico, () => { P.plano(m, -0.57, 0.57, g + 0.98, g + 1.82, 0.02, '#2c5f96'); P.plano(m, -0.5, 0.5, g + 1.62, g + 1.74, 0.024, '#dfe6ea'); }); segs.push([-26.2 - 0.09, 12.3 - 0.61, -26.2 + 0.09, 12.3 + 0.61]); }
   reductor(123.4, 31.2, true); reductor(232.5, -141.8, false); reductor(43.9, -59.8, true, d.calles.filter((c) => /Fueros de Arag/.test(c.nombre ?? '')));
   placa(120.3, 31.1, 'AVENIDA', 'DE ARAGÓN'); placa(156.7, -11, 'AVENIDA D. GREGORIO', 'ARTAL MOLINOS'); placa(118.8, 21.1, 'CALLE', 'FUEROS DE ARAGÓN');
-  // Plazuela de Artal: fuente de pilar y farola negra con globo. Posición vista; medidas y molduras, estimadas.
-  { const [x, z] = alBorde(216.2, -85.1, 0.8), e = eje(x, z), P = hacia(x, z, e.p), g = suelo(x, z), C = '#b9ac93';
-    m.con(MAT.piedra, () => { P.caja(m, -0.42, 0.42, g - 0.3, g + 0.18, -0.36, 0.36, C); P.caja(m, -0.27, 0.27, g + 0.18, g + 1.25, -0.24, 0.24, C); P.caja(m, -0.34, 0.34, g + 1.25, g + 1.36, -0.31, 0.31, C);
-      P.caja(m, -0.4, 0.4, g - 0.2, g + 0.42, 0.36, 0.44, C); P.caja(m, -0.4, 0.4, g - 0.2, g + 0.42, 0.86, 0.94, C); P.caja(m, -0.4, -0.32, g - 0.2, g + 0.42, 0.44, 0.86, C); P.caja(m, 0.32, 0.4, g - 0.2, g + 0.42, 0.44, 0.86, C); P.caja(m, -0.32, 0.32, g + 0.1, g + 0.2, 0.44, 0.86, '#8f8674'); });
-    m.con(MAT.metal, () => { P.caja(m, -0.02, 0.02, g + 0.84, g + 0.88, 0.24, 0.42, '#8d8f90'); P.caja(m, -0.035, 0.035, g + 0.88, g + 0.93, 0.27, 0.32, '#8d8f90'); P.caja(m, -0.02, 0.02, g + 0.78, g + 0.84, 0.38, 0.42, '#8d8f90'); });
-    const [a, , b] = P.en(-0.42, 0, 0), [c, , f] = P.en(0.42, 0, 0), [h, , i] = P.en(0, 0, 0.9); segs.push([a, b, c, f], [a, b, h, i], [c, f, h, i]); }
-  { const [x, z] = alBorde(225.9, -90.3, 0.6), g = suelo(x, z), R = 0.19, cy = g + 3.32; palo(x, z, 3.1, 0.09, NEGRO); m.con(MAT.metal, () => { poste(m, x, z, g - 0.1, g + 0.7, 0.16, NEGRO); poste(m, x, z, g + 3.08, g + 3.15, 0.2, NEGRO); });
-    m.con(MAT.plastico, () => { const v = (i: number, j: number): V3 => { const a = (i / 12) * Math.PI * 2, b = (j / 8) * Math.PI - Math.PI / 2; return [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; }, q = (n: V3): V3 => [x + n[0] * R, cy + n[1] * R, z + n[2] * R]; for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) { const n = v(i + 0.5, j + 0.5); m.quad(q(v(i, j)), q(v(i + 1, j)), q(v(i + 1, j + 1)), q(v(i, j + 1)), '#eeeadd', n); } }); }
   // Fueros norte: contenedores al final del muro de piedra (sitio aproximado).
   m.con(MAT.plastico, () => { for (const [x, z, c, t] of [[4.7, -175.6, '#c9a227', '#a98618'], [5.3, -173.6, '#2f6a3c', '#27572f'], [5.9, -171.6, '#2a5d9a', '#244f84']] as [number, number, string, string][]) { const P = hacia(x, z, [x - 9.6, z + 2.6]), g = suelo(x, z);
     P.caja(m, -0.66, 0.66, g + 0.12, g + 1.2, -0.5, 0.5, c); P.caja(m, -0.7, 0.7, g + 1.2, g + 1.32, -0.54, 0.54, t); for (const q of [-0.5, 0.5]) P.caja(m, q - 0.07, q + 0.07, g, g + 0.14, 0.2, 0.36, NEGRO); const [a, , b] = P.en(-0.66, 0, 0), [e, , f] = P.en(0.66, 0, 0); segs.push([a, b, e, f]); } });

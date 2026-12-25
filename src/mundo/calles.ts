@@ -1,6 +1,6 @@
 import { Color, ShapeUtils, SRGBColorSpace, Vector2 } from 'three';
 import FIRMES from '../../scripts/firmes.json';
-import { alturaSuelo, azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
+import { alturaSuelo, alturaTerreno, azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { faldon, faldonCerrado } from './bordes';
 import { enPuente } from './puentes';
 import { sinTerrazas } from './terrazas';
@@ -41,6 +41,8 @@ function corta(q: P2[], a: number, b: number, c: number): P2[] {
   q.forEach((p, k) => { const n = q[(k + 1) % q.length], fp = f(p), fn = f(n); if (fp >= 0) o.push(p); if (fp * fn < 0) { const t = fp / (fp - fn); o.push([p[0] + (n[0] - p[0]) * t, p[1] + (n[1] - p[1]) * t]); } });
   return o;
 }
+/** Junto a la acera del lado este de la plaza el firme pasa por debajo de su baldosa: con la cota de la acera asomaba en cuñas por encima. */
+const cotaFirme = (d: Datos, x: number, z: number) => (x > -5 && x < 7 && z > -24.3 && z < 5.7 ? Math.min(alturaSuelo(d, x, z), alturaTerreno(d, x, z)) : alturaSuelo(d, x, z));
 /** Cubre un contorno con triángulos cortados por los mismos planos que el terreno: apoya entero, sin hundirse ni flotar. */
 function manto(m: Malla, d: Datos, f: PiezaFirme, sobre: number, giro: (x: number, z: number) => number) {
   const { x0, z0, paso } = d.casco, r = pares(f.p), hs = f.h.map(pares), todos = [...r, ...hs.flat()], V = (q: P2[]) => q.map((v) => new Vector2(...v));
@@ -49,7 +51,7 @@ function manto(m: Malla, d: Datos, f: PiezaFirme, sobre: number, giro: (x: numbe
     for (let i = Math.floor((b.x0 - x0) / paso); x0 + i * paso < b.x1; i++) for (let j = Math.floor((b.z0 - z0) / paso); z0 + j * paso < b.z1; j++) {
       const X = x0 + i * paso, Z = z0 + j * paso, D = X + Z + paso, c = corta(corta(corta(corta(T, -1, 0, -X), 1, 0, X + paso), 0, -1, -Z), 0, 1, Z + paso);
       if (c.length > 2) for (const g of [1, -1]) {
-        const v = corta(c, g, g, g * D).map(([x, z]): V3 => [x, alturaSuelo(d, x, z) + sobre, z]); if (v.length < 3) continue;
+        const v = corta(c, g, g, g * D).map(([x, z]): V3 => [x, cotaFirme(d, x, z) + sobre, z]); if (v.length < 3) continue;
         m.giro = giro(v.reduce((a, q) => a + q[0], 0) / v.length, v.reduce((a, q) => a + q[2], 0) / v.length);
         for (let k = 1; k + 1 < v.length; k++) m.tri(v[0], v[k], v[k + 1], f.color, [0, 1, 0]);
       }
@@ -59,7 +61,7 @@ function manto(m: Malla, d: Datos, f: PiezaFirme, sobre: number, giro: (x: numbe
 
 function mallaFirmes(d: Datos, m: Malla) {
   const casas = d.edificios.map((e) => ({ p: e.p, b: caja(e.p) })), enCasa = (x: number, z: number) => casas.some(({ p, b }) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && dentro(x, z, p));
-  const y = (x: number, z: number) => alturaSuelo(d, x, z), antes = m.giro;
+  const y = (x: number, z: number) => cotaFirme(d, x, z), antes = m.giro;
   const plazas = d.zonas.filter((q) => q.tipo === 'plaza'), enPlaza = (x: number, z: number) => plazas.some((q) => dentro(x, z, q.p));
   // El dibujo del adoquín sigue el tramo de calle más próximo.
   const ejes = d.calles.flatMap((c) => c.p.length < 6 ? [] : Array.from({ length: c.p.length / 3 - 1 }, (_, k) => [c.p[k * 3], c.p[k * 3 + 2], c.p[k * 3 + 3], c.p[k * 3 + 5]]));
@@ -152,7 +154,7 @@ function trazaCalles(d: Datos): Malla {
       return ancho.map((f): V3 => {
         const x = p[0] + nx * semi * f, z = p[1] + nz * semi * f;
         // Donde se cruzan dos firmes manda el mejor (asfalto, hormigón, tierra): el otro pasa por debajo y no asoma en picos.
-        return [x, alturaSuelo(d, x, z) + sobre - (firmeEn(x, z) ? sobre - 0.04 : enOtra(c, x, z, (o) => RANGO.get(o)! > RANGO.get(c)!) ? 0.14 : enOtra(c, x, z, (o) => RANGO.get(o) === RANGO.get(c) && o.id < c.id) ? 0.05 : 0), z];
+        return [x, alturaSuelo(d, x, z) + sobre - (firmeEn(x, z) ? (Math.abs(z - 300) < 3 ? sobre - COTA_FIRME + 0.012 : sobre - 0.04) : enOtra(c, x, z, (o) => RANGO.get(o)! > RANGO.get(c)!) ? 0.14 : enOtra(c, x, z, (o) => RANGO.get(o) === RANGO.get(c) && o.id < c.id) ? 0.05 : 0), z];
       });
     });
     // Dentro de la plaza manda el pavimento de la plaza: la calle no la cruza como una alfombra.

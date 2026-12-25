@@ -374,6 +374,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const medianera = anillo === ext && esMedianera(idx, p, q) && (!leida || (esMedianera(idx, p, en(0.3), ale - 1.5) && esMedianera(idx, en(0.7), q, ale - 1.5)));
         ctx.hueco = null; ctx.arco = undefined; ctx.cortes = []; ctx.cont = [];
         const lado = f.otras?.find((o) => o.c && ((Math.hypot(p[0] - o.frente[0], p[1] - o.frente[1]) < 0.3 && Math.hypot(q[0] - o.frente[2], q[1] - o.frente[3]) < 0.3) || (Math.hypot(q[0] - o.frente[0], q[1] - o.frente[1]) < 0.3 && Math.hypot(p[0] - o.frente[2], p[1] - o.frente[3]) < 0.3)));
+        const hl = lado?.z ?? hz, cZ = lado?.zc ? new Color(lado.zc) : cZoc, zp = !lado?.zc && f.zc === 'piedra';
         const cF = lado ? new Color(lado.c) : cFach, cA = lado ? cF : cAlta; ctx.pared = cF; ctx.paredAlta = cA;
         const aMedida = anillo === ext && a === principal ? medida : undefined;
         const conFachada = anillo === ext && (!ruina || !!f.h) && !medianera;
@@ -431,7 +432,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
           trozos = corte(corte(trozos, hq.s0), hq.s1);
         }
         const fuera: V3 = [uz, 0, -ux];
-        const qq = anillo === ext && esquinas ? (esq(anillo, a) ? 10 : 0) + (esq(anillo, (a + 1) % anillo.length) ? 20 : 0) : 0;
+        const qq = anillo === ext && esquinas && lado?.q !== 0 ? (esq(anillo, a) ? 10 : 0) + (esq(anillo, (a + 1) % anillo.length) ? 20 : 0) : 0;
         // Cota de la calle en cada extremo: la suciedad del pie sigue la cuesta y no deja una franja oscura suelta.
         const gPie = suelo(p[0] + ux * 0.2 + uz * 0.6, p[1] + uz * 0.2 - ux * 0.6) + 0.1, gPie1 = suelo(q[0] - ux * 0.2 + uz * 0.6, q[1] - uz * 0.2 - ux * 0.6) + 0.1;
         const banda = (u: P2, w: P2, yu0: number, yw0: number, yu1: number, yw1: number, c: Color, tp: number) => {
@@ -464,12 +465,12 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
             banda(u, w, hq.y, hq.y, au, aw, cF, tipo === 1 || tipo === 4 || tipo === 5 ? tipo : tipo);
             continue;
           }
-          if (hz && !(fija && medianera)) { // también en la pared pegada solo en parte a otra: antes el zócalo se cortaba en la esquina
-            const zu = Math.min(gz(u[0], u[1]) + hz, au - 0.3), zw = Math.min(gz(w[0], w[1]) + hz, aw - 0.3);
-            banda(u, w, lu, lw, zu, zw, cZoc, f.zc === 'piedra' ? 6 : 3);
+          if (hl && !(fija && medianera)) { // también en la pared pegada solo en parte a otra: antes el zócalo se cortaba en la esquina
+            const zu = Math.min(gz(u[0], u[1]) + hl, au - 0.3), zw = Math.min(gz(w[0], w[1]) + hl, aw - 0.3);
+            banda(u, w, lu, lw, zu, zw, cZ, zp ? 6 : 3);
             lu = zu; lw = zw;
           }
-          if (f.m === 'x') {
+          if (f.m === 'x' && !lado?.m) {
             const pu = Math.min(Math.max(yPiso, lu), au), pw = Math.min(Math.max(yPiso, lw), aw);
             if (f.pb === 2) {
               banda(u, w, lu, lw, pu, pw, cF, (f.pj ? 6 : 3) + qq);
@@ -478,7 +479,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
               banda(u, w, lu, lw, pu, pw, cPied, tipoPiedra);
               banda(u, w, pu, pw, au, aw, cF, 3 + qq);
             }
-          } else if (f.c2 || f.m2) {
+          } else if ((f.c2 || f.m2) && !lado?.m) {
             const pu = Math.min(Math.max(yPiso, lu), au), pw = Math.min(Math.max(yPiso, lw), aw);
             banda(u, w, lu, lw, pu, pw, cF, tipo);
             banda(u, w, pu, pw, au, aw, cA, tipo2);
@@ -497,7 +498,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
 
     if (abierta) interior(m, ext, abierta, e, suelo, undefined, datos, segmentos);
 
-    if (f.pl && f.pr) ext.forEach((p, a) => { const q = ext[(a + 1) % ext.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > 0.6 && !esMedianera(idx, p, q)) celosia(dm, new Pared(p[0], p[1], (q[0] - p[0]) / l, (q[1] - p[1]) / l, l), ale + 0.02, f.pr!); });
+    if (f.pl && f.pr) ext.forEach((p, a) => { const q = ext[(a + 1) % ext.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > 0.6 && !esMedianera(idx, p, q)) celosia(dm, new Pared(p[0], p[1], (q[0] - p[0]) / l, (q[1] - p[1]) / l, l), ale + 0.02, f.pr!, f.pm); });
     if (!nave && !ruina && f.ch && (e.plantas ?? 0) >= 1) {
       const rx = -k.tz, rz = k.tx, sh = (rnd('chs') - 0.5) * 3;
       const px = cx - k.tx * dist(cx, cz) + rx * sh, pz = cz - k.tz * dist(cx, cz) + rz * sh;
@@ -662,7 +663,12 @@ function anota(m: Malla, P: Pared, c: Ctx, g: (s: number) => number) {
 }
 
 /** Pretil de azotea: machones, albardilla y celosía de piezas en aspa. */
-function celosia(m: Malla, P: Pared, y: number, c: string) {
+function celosia(m: Malla, P: Pared, y: number, c: string, forma?: Fachada['pm']) {
+  if (forma === 'macizo') { m.con(MAT.enfoscado, () => { P.caja(m, 0, P.L, y - 0.12, y + 0.95, -0.14, 0.012, c); P.caja(m, 0, P.L, y + 0.95, y + 1, -0.17, 0.04, c); }); return; }
+  if (forma === 'balaustre') { m.con(MAT.piedra, () => {
+    P.caja(m, 0, P.L, y - 0.05, y + 0.1, -0.2, 0.05, c); P.caja(m, 0, P.L, y + 0.78, y + 0.88, -0.19, 0.04, c); for (const s of [0.11, P.L - 0.11]) P.caja(m, s - 0.11, s + 0.11, y, y + 1.02, -0.19, 0.04, c);
+    const n = Math.max(2, Math.round((P.L - 0.3) / 0.2)); for (let k = 0; k < n; k++) { const s = 0.15 + ((k + 0.5) * (P.L - 0.3)) / n; for (const [a, b, r] of [[0.1, 0.18, 0.05], [0.18, 0.44, 0.065], [0.44, 0.66, 0.035], [0.66, 0.78, 0.05]]) P.caja(m, s - r, s + r, y + a, y + b, -0.075 - r, -0.075 + r, c); }
+  }); return; }
   const n = Math.max(1, Math.round(P.L / 2.6)), w = P.L / n, H = 0.62, A = -0.14, B = -0.02;
   m.con(MAT.hormigon, () => {
     P.caja(m, 0, P.L, y - 0.05, y + 0.08, A - 0.02, B + 0.02, c); P.caja(m, 0, P.L, y + H, y + H + 0.08, A - 0.03, B + 0.03, c);
@@ -681,11 +687,14 @@ const BALCONES: { x: number; z: number; nx: number; nz: number; y: number; w: nu
 /** Cada farola va en el paño libre más cercano: nunca encima de una ventana ni de un balcón. */
 function cuelgaFarolas(m: Malla) {
   for (const { P, s, y, pinta } of FAROLAS_PARED) {
-    const hs = HUECOS.flatMap((h) => { const vx = h.x - P.x, vz = h.z - P.z; return Math.abs(vx * P.nx + vz * P.nz) < 0.5 && h.nx * P.nx + h.nz * P.nz > 0.9 && h.y0 < y + 1.2 && h.y1 > y - 0.55 ? [{ s: vx * P.ux + vz * P.uz, w: h.w / 2 + (!h.puerta && h.y1 - h.y0 > 1.75 ? 0.75 : 0.32) }] : []; });
-    for (const b of BALCONES) { const vx = b.x - P.x, vz = b.z - P.z; if (Math.abs(vx * P.nx + vz * P.nz) < 0.5 && b.nx * P.nx + b.nz * P.nz > 0.9 && b.y < y + 1.2 && b.y + 1.05 > y - 0.55) hs.push({ s: vx * P.ux + vz * P.uz, w: b.w / 2 + 0.3 }); }
+    const hs = HUECOS.flatMap((h) => { const vx = h.x - P.x, vz = h.z - P.z; return Math.abs(vx * P.nx + vz * P.nz) < 0.5 && h.nx * P.nx + h.nz * P.nz > 0.9 && h.y0 < y + 1.2 && h.y1 > y - 0.55 ? [{ s: vx * P.ux + vz * P.uz, bal: 0, w: h.w / 2 + (!h.puerta && h.y1 - h.y0 > 1.75 ? 0.75 : 0.32) }] : []; });
+    for (const b of BALCONES) { const vx = b.x - P.x, vz = b.z - P.z; if (Math.abs(vx * P.nx + vz * P.nz) < 0.5 && b.nx * P.nx + b.nz * P.nz > 0.9 && b.y < y + 1.2 && b.y + 1.05 > y - 0.55) hs.push({ s: vx * P.ux + vz * P.uz, w: b.w / 2 + 0.6, bal: 1 }); }
     const holgura = (v: number) => Math.min(9, ...hs.map((h) => Math.abs(h.s - v) - h.w));
+    // Primero con 60 cm hasta la barandilla; si la pared no da para tanto, con los 30 de siempre.
     let mejor = s;
-    for (let k = 0; k <= 60 && holgura(mejor) < 0; k++) for (const v of [s + k * 0.1, s - k * 0.1]) if (v > 0.25 && v < P.L - 0.25 && holgura(v) > holgura(mejor)) mejor = v;
+    const busca = () => { mejor = s; for (let k = 0; k <= 60 && holgura(mejor) < 0; k++) for (const v of [s + k * 0.1, s - k * 0.1]) if (v > 0.25 && v < P.L - 0.25 && holgura(v) > holgura(mejor)) mejor = v; };
+    busca();
+    if (holgura(mejor) < 0) { for (const h of hs) if (h.bal) h.w -= 0.3; busca(); }
     if (holgura(mejor) > -0.2) pinta(m, mejor); // sin sitio entre huecos no se cuelga
   }
 }
@@ -716,8 +725,8 @@ function bandas(m: Malla, P: Pared, c: Ctx, h1: number, principal: boolean) {
 }
 
 /** Hueco colocado con las medidas tomadas de la foto. */
-function exacta(m: Malla, P: Pared, c: Ctx, t: string, [cx, w, vuelo, a0, a1]: number[], g: (s: number) => number) {
-  const s = P.L - cx, gs = g(P.L / 2), h: Hueco = { a: Math.max(0.06, s - w / 2), b: Math.min(P.L - 0.06, s + w / 2), y0: gs + a0, y1: Math.min(gs + a1, c.ale - 0.12) };
+function exacta(m: Malla, P: Pared, c: Ctx, t: string, [cx, w, vuelo, a0, a1, alli]: number[], g: (s: number) => number) {
+  const s = P.L - cx, gs = g(alli ? s : P.L / 2), h: Hueco = { a: Math.max(0.06, s - w / 2), b: Math.min(P.L - 0.06, s + w / 2), y0: gs + a0, y1: Math.min(gs + a1, c.ale - 0.12) };
   const f = c.f, rc = f.rc ? (f.rc === 'piedra' ? SILLAR_CLARO : f.rc) : '', pared = rc ? new Color(rc) : col(c, h.y0), sem = P.x * 3 + P.z * 5 + s * 7 + a0;
   if (t === 'G' || a0 < 0.45) pisar(P, h, g, c.ale - 0.12);
   if (t === 'G' && !INTACTA.test(c.e.id)) rebaja(P, h, g);

@@ -14,13 +14,15 @@ export type Fachada = {
   c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
   cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
- ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string; m?: string }[];
+ ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string; m?: string; z?: number; zc?: string; q?: number }[]; // z: alto del zócalo de esa cara (0, sin él); zc: su color; q: 0 sin cadenas de esquina
   /** cu: 1 si el tejado es a cuatro aguas; ej: 1 si la nave respeta el caballete de «eje»; kg: color del portón si no es el de las ventanas. */
   cu?: number; ej?: number; kg?: string;
   /** pl: 1 si la cubierta es plana. sp: 1 si la foto enseña las ventanas sin persiana. */
   pl?: number; sp?: number;
   /** pr: color del pretil de celosía de una cubierta plana. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */
   pr?: string; ya?: number;
+  /** pm: forma de ese pretil; sin él, celosía. */
+  pm?: 'macizo' | 'balaustre';
   /** bd: franjas de color en esquinas y entre pisos: color, cotas sobre h1 y ancho; az: 1 si remata en azotea con cornisa ajedrezada. */
   bd?: { c: string; y: number[]; w?: number; az?: number };
   /** un: tejado de una sola agua; 1 o -1, el lado del caballete donde queda la cumbre. */
