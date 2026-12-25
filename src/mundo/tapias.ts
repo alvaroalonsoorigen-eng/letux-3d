@@ -4,7 +4,7 @@ import { prisma } from './piezas';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
 const PIEDRAS = ['#b49a72', '#a89070', '#b8a07a', '#a8957a', '#b09670'];
-const ENCALADO = '#ebe6dc', TEJA = '#9a5c46', MADERA = '#6a4a32';
+const ENCALADO = '#ebe6dc', TEJA = '#967969', MADERA = '#6a4a32';
 const GRUESO = 0.5;
 
 export function mallaTapias(d: Datos, suelo: (x: number, z: number) => number) {
@@ -65,6 +65,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   if (remate === 'teja') matiz(TEJA, azar(id + 't'), 0.08, cRem);
   else if (remate === 'piedras') matiz('#8f8068', azar(id + 't'), 0.05, cRem);
   else cRem.copy(cMuro).offsetHSL(0, -0.03, 0.06);
+  // Como en los tejados: la textura de teja tira a naranja y el paño lo compensa.
+  const cPano = new Color(cRem.r * 0.84, cRem.g * 0.98, cRem.b * 1.62);
   let porton = -1;
   const pc = tt.porton && tt.porton !== 'no' ? PORTONES[tt.porton] : MADERA;
   if (tt.porton && tt.porton !== 'no' && total > Math.min(2.2, (tt.porton_w ?? 2.3) + 0.3)) {
@@ -113,7 +115,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       m.marco = null;
       if (remate === 'teja') {
         const v = h + 0.1, c = 0.22;
-        m.con(MAT.teja, () => { for (const s of [1, -1]) m.quad(P(p0, s * v, ya - 0.06), P(p1, s * v, yb - 0.06), P(p1, 0, yb + c), P(p0, 0, ya + c), cRem, [nx * s, 1, nz * s]); });
+        m.con(MAT.teja, () => { for (const s of [1, -1]) m.quad(P(p0, s * v, ya - 0.06), P(p1, s * v, yb - 0.06), P(p1, 0, yb + c), P(p0, 0, ya + c), cPano, [nx * s, 1, nz * s]); });
         for (const [q, y, e] of [[p0, ya, -1], [p1, yb, 1]] as const) if (e < 0 ? k === 0 : k === pts.length - 2) m.tri(P(q, v, y - 0.06), P(q, -v, y - 0.06), P(q, 0, y + c), cRem, [ux * e, 0, uz * e]);
       } else if (remate === 'losa') {
         const v = h + 0.05;

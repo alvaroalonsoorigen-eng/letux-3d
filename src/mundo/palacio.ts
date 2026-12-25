@@ -7,7 +7,7 @@ import { kit } from './kit';
 import { al, APLANTILLADO, cuadro, esfera, LABRADA, LADRILLO, obra, type P2, Plano, TABLON, tono, torno, tubo, vano } from './obra';
 import { corre, farolCorona, lados, MAMPUESTO, rebajado } from './cantera';
 
-const OCRE = '#a27a4d', OCRE2 = '#ab8357', ROJO = '#94654f', YESO = '#c9b08c', PIEDRA = '#ab9375', CORN = '#b39065', TEJA = '#94806a', TEJAS = ['#8d7a63', '#9a836a', '#7f6f5c', '#a08468'], ANIL = '#4a7fd0', HUECO = '#231d19', VIEJA = '#8a7560';
+const OCRE = '#a27a4d', OCRE2 = '#ab8357', ROJO = '#94654f', YESO = '#c9b08c', PIEDRA = '#ab9375', CORN = '#b39065', TEJA = '#8c7b81', TEJAS = ['#8d7a63', '#9a836a', '#7f6f5c', '#a08468'], ANIL = '#4a7fd0', HUECO = '#231d19', VIEJA = '#8a7560';
 
 export function palacio(m: Malla, d: Malla, suelo: (x: number, z: number) => number, segs: Segmento[]) {
   const K = kit(m, d, segs), O = obra(m, d);

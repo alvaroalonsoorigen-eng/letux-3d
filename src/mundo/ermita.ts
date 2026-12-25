@@ -7,7 +7,7 @@ import { al, APLANTILLADO, arco, cuadro, LABRADA, LADRILLO, obra, type P2, Plano
 import { teja } from './carpinteria';
 import { ancho, corre, esquina, lados, MAMPUESTO } from './cantera';
 
-const PIEDRA = '#b9a183', SILLAR = ['#b8a384', '#ad9878', '#c0ac8e'], LAD = '#b48f69', LAD2 = '#bf9c76', CORN = '#b99d76', ARENISCA = '#94805f', CLARA = '#c0ab84', TEJA = '#a88a68', TEJAS = ['#a88a68', '#b39675', '#97795a', '#a07c5a'], PUERTA = ['#4a2a20', '#54301f', '#43261d'];
+const PIEDRA = '#b9a183', SILLAR = ['#b8a384', '#ad9878', '#c0ac8e'], LAD = '#b48f69', LAD2 = '#bf9c76', CORN = '#b99d76', ARENISCA = '#94805f', CLARA = '#c0ab84', TEJA = '#978993', TEJAS = ['#a88a68', '#b39675', '#97795a', '#a07c5a'], PUERTA = ['#4a2a20', '#54301f', '#43261d'];
 
 export function ermita(m: Malla, d: Malla, suelo: (x: number, z: number) => number, segs: Segmento[]) {
   const K = kit(m, d, segs), O = obra(m, d), c: P2 = [143.4, 534], y = suelo(162.6, 534.6) + 0.06, pie = y - 0.1;

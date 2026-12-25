@@ -7,7 +7,7 @@ import { kit } from './kit';
 import { al, APLANTILLADO, arco, cuadro, esfera, LABRADA, LADRILLO, obra, type P2, Plano, tono, torno, tubo, vano } from './obra';
 import { ancho, corre, esquina, farolCorona, lados, MAMPUESTO, rebajado } from './cantera';
 
-const PIEDRA = '#b9a085', SILLAR = ['#bca688', '#b19b7d', '#c4b093'], LABRA = '#bfa57d', LAD = '#a87a5a', LAD2 = '#b58a68', CORN = '#ad8c65', TEJAS = ['#8d7a63', '#9a836a', '#7f6f5c', '#a08468'], TEJA = '#94806a';
+const PIEDRA = '#b9a085', SILLAR = ['#bca688', '#b19b7d', '#c4b093'], LABRA = '#bfa57d', LAD = '#a87a5a', LAD2 = '#b58a68', CORN = '#ad8c65', TEJAS = ['#8d7a63', '#9a836a', '#7f6f5c', '#a08468'], TEJA = '#8a7c85';
 const AZUL = '#66798f', AZUL2 = '#426189', NEGRO = '#1c1d1f', PIZARRA = '#474c53', SOMBRA = '#241e19';
 
 export function iglesia(m: Malla, d: Malla, suelo: (x: number, z: number) => number, segs: Segmento[]) {
