@@ -42,6 +42,8 @@ type Json = {
   terreno: { casco: MetaRejilla; entorno: MetaRejilla; colorCasco?: number };
   edificios: Edificio[]; calles: Calle[]; cauces: Calle[]; zonas: Zona[]; pois: Poi[];
   arboles?: number[][];
+  /** Matas leídas en la foto en solares y huertos: x, z y talla (de 1 a 3, zarza). */
+  matas?: number[][];
   parcelas?: number[][]; tapias?: number[][];
   tapiaTipos?: TipoTapia[];
   sinContencion?: number[][];

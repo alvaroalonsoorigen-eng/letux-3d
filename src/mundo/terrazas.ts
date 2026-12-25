@@ -16,6 +16,9 @@ const TERRAZAS: Terraza[] = [
   { y: 2.88, p: [[217.05, 235.68], [214.1, 235.3], [212.9, 240.2], [216.1, 241.2]], casa: [[216.7, 238.7], [216.3, 238.4]], lados: ['muro', 'hierro', 'hierro'], tipo: 6, color: '#a9aaa2', losa: '#a9a196', peto: 0.1 },
   { y: 2.1, p: [[212.8, 255.2], [207.9, 252.5], [206.2, 262.3], [210.6, 264]], lados: ['hierro', 'barra', 'nada'], tipo: 3, color: '#a69f90', losa: '#a8a298', peto: 0.28, esc: { l: 1, s: 6.2, w: 1.1 } },
   { y: 2.1, p: [[210.6, 264], [206.2, 262.3], [204.2, 272.5], [207.4, 277.2]], lados: ['nada', 'hierro', 'hierro'], tipo: 3, color: '#dcd9d2', losa: '#a8a298', peto: 0.28, pie: true, esc: { l: 1, s: 2.6, w: 1 } },
+  // Traseras de La Muela hacia la Ronda: terraza con balaustres de La Muela 35 y 37, y plataforma sobre el muro de piedra de La Muela 19 a 23 (panorámica de Wikimedia Commons, abril de 2026).
+  { y: -2.4, p: [[-37.4, -87.3], [-43.3, -87.3], [-45.1, -83.3], [-46.8, -80], [-41.6, -78.3]], casa: [[-39.2, -82.4]], lados: ['muro', 'balaustre', 'balaustre', 'muro'], tipo: 3, color: '#a79d8a', losa: '#a9a196', peto: 0.15 },
+  { y: 0.3, p: [[-53.1, -65.7], [-54.6, -66.5], [-59.3, -57], [-60.2, -54.6], [-58.8, -54]], casa: [[-57.8, -56.3], [-56.4, -59.6]], lados: ['muro', 'muro', 'muro', 'muro'], tipo: 2, color: '#9b917f', losa: '#a9a196', peto: 0 },
 ];
 const NEGRO = '#26262a', BLANCO = '#ebe8e0', HUELLA = 0.28;
 
