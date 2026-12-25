@@ -45,7 +45,9 @@ export function puestos(d: Datos): number[][] {
     if (v.t !== 'ribera' || (v.talla ?? 0) < 6 || m[2] < 3) return [m];
     // Cañaveral: alto en el corazón de cada mancha y roto en los bordes, con zarza donde baja.
     const q = manchas(m[0], m[1], 6) * 0.75 + manchas(m[0] + 40, m[1], 2.2) * 0.4, h = 3 + (m[2] - 3) * (0.35 + 0.8 * q);
-    return q < 0.3 ? [[m[0], m[1], 1.3 + q]] : [[m[0], m[1], h], ...(q > 0.62 ? [[m[0] + 0.7, m[1] - 0.5, 3 + (h - 3) * 0.8]] : [])];
+    // Junto al camino no se dejan cañas altas: la mata mide más de un metro y se metía en el firme.
+    const roza = [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]].some(([a, b]) => !libre(m[0] + a, m[1] + b));
+    return q < 0.3 || roza ? [[m[0], m[1], 1.3 + Math.min(q, 0.4)]] : [[m[0], m[1], h], ...(q > 0.62 ? [[m[0] + 0.7, m[1] - 0.5, 3 + (h - 3) * 0.8]] : [])];
   }));
   // Setos recortados: la hoja, tupida, siguiendo el trazo. Los de letras nacen del suelo; los de las tapias, del murete (cuarto valor: metros sobre el suelo).
   const hileras: [number[], number, number][] = (d.setos ?? []).filter((s) => s.alto <= 0.7).map((s) => [s.p, 0.25, 0]);

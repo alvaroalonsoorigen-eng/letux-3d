@@ -8,9 +8,9 @@ type Fila = number[]; type Regla = [Porte, number?, ([number, number, number])?]
 const SETO: Record<string, [number, number]> = { 0.25: [0.37, 0.4], 0.26: [0.4, 0.74], 0.27: [0.46, 0.98] };
 export const matasLetux = (comunes: Traductor): Traductor => (v, t, t2) => {
   const s = v > 0.2 && v < 0.3 && SETO[v.toFixed(2)];
-  if (s) return { forma: 'zarza', r: s[0] + t * 0.06, h: s[1] + t2 * 0.09, seca: false, tono: '#7d8c52' };
+  if (s) return { forma: 'zarza', r: s[0] + t * 0.06, h: s[1] + t2 * 0.09, seca: false, tono: '#7d8c52', fijo: true };
   const m = comunes(v, t, t2);
-  return m.forma === 'cesped' ? { ...m, r: 0.26 + t * 0.14, h: 0.26 + t2 * 0.16 } : m.forma === 'carrizo' && m.h > 1.8 ? { forma: 'cana', r: 1 + m.h * (0.16 + t * 0.16), h: m.h * (0.86 + t2 * 0.24), seca: t2 < 0.12, luz: 1.1 + t * 0.24 } : m;
+  return m.forma === 'cesped' ? { ...m, r: 0.26 + t * 0.14, h: 0.26 + t2 * 0.16 } : m.forma === 'carrizo' ? { forma: 'cana', r: 1 + m.h * (0.16 + t * 0.16), h: m.h * (0.86 + t2 * 0.24), seca: t2 < 0.12, luz: 1.1 + t * 0.24 } : m;
 };
 const nada: [number, number, number] = [1, 1, 1];
 const ROJIZO: [number, number, number] = [1.35, 0.7, 0.72], AZUL: [number, number, number] = [0.92, 1.08, 1.3];

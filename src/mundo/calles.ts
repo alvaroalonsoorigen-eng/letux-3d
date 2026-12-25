@@ -1,9 +1,12 @@
 import { Color, ShapeUtils, SRGBColorSpace, Vector2 } from 'three';
 import FIRMES from '../../scripts/firmes.json';
+import { remataAceras, type PiezaFirme } from './aceras';
+export type { PiezaFirme };
 import RELLENOS from './rellenos.json';
 import { alturaSuelo, alturaTerreno, azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
 import { faldon, faldonCerrado } from './bordes';
 import { enPuente } from './puentes';
+import { enRejilla, Lamina, limpia, plano } from './lamina';
 import { sinTerrazas } from './terrazas';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
@@ -23,7 +26,7 @@ function firme(c: Calle): { color: string; sobre: number; mat: number } {
 }
 
 /** Suelo de las calles del casco: piezas que encajan sin solaparse, de pared a pared según el Catastro (scripts/firmes_dibujo.py). */
-export type PiezaFirme = { mat: string; color: string; alto?: number; p: number[]; h: number[][] };
+const PIEZAS = remataAceras(FIRMES.firmes as PiezaFirme[]);
 export const COTA_FIRME = 0.13;
 type P2 = [number, number];
 const C_FIRME = 16;
@@ -32,7 +35,7 @@ let INDICE: Map<string, PiezaFirme[]> | null = null;
 export function firmeEn(x: number, z: number): PiezaFirme | null {
   if (!INDICE) {
     INDICE = new Map();
-    for (const f of FIRMES.firmes as PiezaFirme[]) { const b = caja(f.p); for (let i = Math.floor(b.x0 / C_FIRME); i <= Math.floor(b.x1 / C_FIRME); i++) for (let j = Math.floor(b.z0 / C_FIRME); j <= Math.floor(b.z1 / C_FIRME); j++) { const k = i + ',' + j; (INDICE.get(k) ?? INDICE.set(k, []).get(k)!).push(f); } }
+    for (const f of PIEZAS) { const b = caja(f.p); for (let i = Math.floor(b.x0 / C_FIRME); i <= Math.floor(b.x1 / C_FIRME); i++) for (let j = Math.floor(b.z0 / C_FIRME); j <= Math.floor(b.z1 / C_FIRME); j++) { const k = i + ',' + j; (INDICE.get(k) ?? INDICE.set(k, []).get(k)!).push(f); } }
   }
   return INDICE.get(Math.floor(x / C_FIRME) + ',' + Math.floor(z / C_FIRME))?.find((f) => dentro(x, z, f.p) && !f.h.some((h) => dentro(x, z, h))) ?? null;
 }
@@ -60,6 +63,11 @@ function manto(m: Malla, d: Datos, f: PiezaFirme, sobre: number, giro: (x: numbe
   }
 }
 
+const EN_LAMINA = ['asfalto', 'hormigon', 'adoquin', 'tierra'];
+/** Color del firme de Mínguez y de la calle Huerta, dadas por buenas por el usuario: sus piezas se dibujan como siempre y la lámina pasa por debajo. */
+const INTACTO = new Set(['#aa9e8e']);
+/** Pegada (30 cm) a alguna de esas piezas. */
+const pegada = (p: number[], a: PiezaFirme[]) => { for (let k = 0; k < p.length; k += 2) for (const { p: q } of a) for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) { const x = p[k], z = p[k + 1], ex = q[j] - q[i], ez = q[j + 1] - q[i + 1], t = Math.max(0, Math.min(1, ((x - q[i]) * ex + (z - q[i + 1]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(q[i] + ex * t - x, q[i + 1] + ez * t - z) < 0.3) return true; } return false; };
 function mallaFirmes(d: Datos, m: Malla) {
   const casas = d.edificios.map((e) => ({ p: e.p, b: caja(e.p) })), enCasa = (x: number, z: number) => casas.some(({ p, b }) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && dentro(x, z, p));
   const y = (x: number, z: number) => cotaFirme(d, x, z), antes = m.giro;
@@ -67,8 +75,13 @@ function mallaFirmes(d: Datos, m: Malla) {
   // El dibujo del adoquín sigue el tramo de calle más próximo.
   const ejes = d.calles.flatMap((c) => c.p.length < 6 ? [] : Array.from({ length: c.p.length / 3 - 1 }, (_, k) => [c.p[k * 3], c.p[k * 3 + 2], c.p[k * 3 + 3], c.p[k * 3 + 5]]));
   const giro = (x: number, z: number) => { let o = 0, D = 1e9; for (const [a, b, c, e] of ejes) { if (Math.min(a, c) - 12 > x || Math.max(a, c) + 12 < x || Math.min(b, e) - 12 > z || Math.max(b, e) + 12 < z) continue; const ex = c - a, ez = e - b, t = Math.max(0, Math.min(1, ((x - a) * ex + (z - b) * ez) / (ex * ex + ez * ez || 1))), q = Math.hypot(a + ex * t - x, b + ez * t - z); if (q < D) { D = q; o = Math.atan2(ez, ex); } } return o; };
-  for (const f of FIRMES.firmes as PiezaFirme[]) {
+  const apunta = (r: P2[], hs: P2[][], h: number, mat: number, color: string, intacta = false) => { const V = (q: P2[]) => q.map((v) => new Vector2(...v)), todos = [...r, ...hs.flat()]; for (const t of ShapeUtils.triangulateShape(V(r), hs.map(V))) plano('calles', todos[t[0]], todos[t[1]], todos[t[2]], h, mat, color, intacta); };
+  for (const q of plazas) apunta(pares(q.p), [], 0.04, MAT.hierba, '#000000');
+  const quietas = PIEZAS.filter((f) => !f.alto && INTACTO.has(f.color)); quietas.push(...PIEZAS.filter((f) => !f.alto && f.mat === 'adoquin' && pegada(f.p, quietas)));
+  for (const f of PIEZAS) {
     const mat = MAT[f.mat as keyof typeof MAT], sobre = COTA_FIRME + (f.alto ?? 0);
+    // El firme de la calzada va en la lámina común (lamina.ts); las aceras en alto siguen siendo piezas macizas.
+    if (!f.alto && EN_LAMINA.includes(f.mat)) { apunta(pares(f.p), f.h.map(pares), 0.13, mat, f.color, quietas.includes(f)); if (!quietas.includes(f)) continue; }
     m.con(mat, () => manto(m, d, f, sobre, f.mat === 'adoquin' ? giro : () => 0)); m.giro = 0;
     // Canto: el de la acera baja hasta la calzada; el del firme se deshace en tierra. Contra una pared u otra pieza igual de alta no hace falta.
     const seco = (x: number, z: number) => { const o = firmeEn(x, z); return (!!o && (o.alto ?? 0) + 0.02 >= (f.alto ?? 0)) || enCasa(x, z) || (!f.alto && enPlaza(x, z)); };
@@ -84,6 +97,7 @@ function mallaFirmes(d: Datos, m: Malla) {
   }
   // Rellenos entre el firme y el pie de la pared (scripts/pie_firmes.py). `l`: bordes que dan al aire y llevan su caída al terreno.
   for (const q of RELLENOS as { m: string; c: string; s: number; p: number[]; l: number[][] }[]) {
+    if (q.s < 0.15 && EN_LAMINA.includes(q.m) && !pegada(q.p, quietas)) { apunta(pares(q.p), [], 0.125, MAT[q.m as keyof typeof MAT], q.c); continue; }
     const mat = MAT[q.m as keyof typeof MAT], r = pares(q.p), sg = r.reduce((s, a, k) => { const b = r[(k + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? 1 : -1;
     m.con(mat, () => manto(m, d, { mat: q.m, color: q.c, p: q.p, h: [] }, q.s, q.m === 'adoquin' ? giro : () => 0)); m.giro = 0;
     for (const l of q.l) { const f = pares(l); if (f.length > 1) faldon(m, f.map(([x, z]): V3 => [x, y(x, z) + q.s, z]), (k) => { const a = f[Math.max(0, k - 1)], b = f[Math.min(f.length - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [((b[1] - a[1]) / L) * sg, (-(b[0] - a[0]) / L) * sg]; }, y, q.c, mat, Math.round(f[0][0] * 3)); }
@@ -100,6 +114,7 @@ function mallaFirmes(d: Datos, m: Malla) {
       t += L;
     }
   });
+  return giro;
 }
 
 /** Color del terreno en un punto, igual que lo pinta terreno.ts con la foto aérea: los caminos de tierra se funden con él. */
@@ -116,7 +131,7 @@ const ENLOSADA = /Iglesia/;
 
 export const mallaCalles = (d: Datos) => sinTerrazas(d, () => trazaCalles(d));
 function trazaCalles(d: Datos): Malla {
-  const m = new Malla();
+  const m = new Malla(); limpia('calles'); limpia('ejes');
   const carreteras = d.calles.filter((c) => c.tipo === 'primary' || c.tipo === 'tertiary' || c.tipo === 'secondary');
   const cruces: [number, number][] = [];
   for (const c of carreteras) for (const k of [0, c.p.length - 3]) {
@@ -129,7 +144,7 @@ function trazaCalles(d: Datos): Malla {
   const enOtra = (yo: Calle, x: number, z: number, vale?: (o: Calle) => boolean) => (tramos.get(Math.floor(x / C) + ',' + Math.floor(z / C)) ?? []).some(([o, k]) => { if (o === yo || (vale && !vale(o))) return false; const ax = o.p[k], az = o.p[k + 2], ex = o.p[k + 3] - ax, ez = o.p[k + 5] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); return Math.hypot(ax + ex * t - x, az + ez * t - z) < o.ancho / 2 - 0.3; });
   let orden = 0;
   const plazas = d.zonas.filter((q) => q.tipo === 'plaza');
-  mallaFirmes(d, m);
+  const giro = mallaFirmes(d, m), rayas: ((l: Lamina) => void)[] = [], dentroL = (v: V3) => enRejilla(d, v[0], v[2]);
   const rango = (q: number) => (q === MAT.asfalto ? 2 : q === MAT.tierra ? 0 : 1), RANGO = new Map(d.calles.map((c) => [c, rango(firme(c).mat)]));
   for (const c of d.calles) {
     const losas = ENLOSADA.test(c.nombre ?? '');
@@ -174,19 +189,21 @@ function trazaCalles(d: Datos): Malla {
         const col = losas ? (k % 9 === 4 ? matiz('#b27f6c', azar(k * 7 + f), 0.06) : matiz('#a29b92', azar(c.id * 131 + k * 17 + f * 3), 0.05))
           : mat === MAT.tierra ? tonoSuelo(d, (filas[k][f][0] + filas[k + 1][f + 1][0]) / 2, (filas[k][f][2] + filas[k + 1][f + 1][2]) / 2, color, f === 0 || f + 2 === ancho.length ? 0.3 : 0.5)
           : matiz(color, mat === MAT.asfalto && !c.nombre ? 0.5 : azar(c.id * 131 + Math.floor(k / 2) * 5), 0.045);
+        // Dentro de la rejilla fina va en la lámina común; fuera, en su cinta.
+        if (!losas && dentroL(filas[k][2]) && dentroL(filas[k + 1][2])) { const e = (v: V3): P2 => [v[0], v[2]], a = e(filas[k][f]), b = e(filas[k][f + 1]), g = e(filas[k + 1][f + 1]), h = e(filas[k + 1][f]), t = '#' + (typeof col === 'string' ? col.slice(1) : col.getHexString()), p = 0.04 * RANGO.get(c)! + 0.02 + (punta % 5) * 0.001; plano('ejes', a, b, g, p, mat, t); plano('ejes', a, g, h, p, mat, t); continue; }
         m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], col, [0, 1, 0]);
       }
     }
     // Donde un tramo empalma con otro en ángulo, un disco del mismo firme tapa la cuña que queda por fuera del quiebro.
     if (!losas) for (const k of [0, c.p.length - 3]) {
       const x = c.p[k], z = c.p[k + 2], hermana = d.calles.some((o) => o !== c && [0, o.p.length - 3].some((q) => Math.hypot(o.p[q] - x, o.p[q + 2] - z) < 0.3) && firme(o).mat === mat && firme(o).color === color);
-      if (!hermana || firmeEn(x, z) || plazas.some((q) => dentro(x, z, q.p))) continue;
+      if (!hermana || enRejilla(d, x, z) || firmeEn(x, z) || plazas.some((q) => dentro(x, z, q.p))) continue;
       const r = semi - 0.03, y = (px: number, pz: number): V3 => [px, alturaSuelo(d, px, pz) + sobre - 0.004 - (!carreteras.includes(c) && carreteras.some((o) => cercaDe(o, px, pz, o.ancho / 2 - 0.15)) ? 0.11 : 0), pz], e = (q: number, f: number) => y(x + Math.cos((q * Math.PI) / 8) * r * f, z + Math.sin((q * Math.PI) / 8) * r * f), col = matiz(color, 0.5, 0.045);
       for (let q = 0; q < 16; q++) { m.tri(y(x, z), e(q, 0.5), e(q + 1, 0.5), col, [0, 1, 0]); m.quad(e(q, 0.5), e(q + 1, 0.5), e(q + 1, 1), e(q, 1), col, [0, 1, 0]); }
     }
     // Bordes y testeros: el firme se deshace en un arcén que baja al terreno, sin canto de lámina.
     { const u = ancho.length - 1, dir = (k: number, g: number): [number, number] => { const a = filas[k][0], b = filas[k][u], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [((b[0] - a[0]) / l) * g, ((b[2] - a[2]) / l) * g]; };
-      const y = (x: number, z: number) => alturaSuelo(d, x, z), no = (x: number, z: number) => !!firmeEn(x, z) || enPuente(x, z, 3) || enOtra(c, x, z) || plazas.some((q) => dentro(x, z, q.p)), tr = (px: number, pz: number) => tonoSuelo(d, px, pz, mat === MAT.tierra ? color : '#80766a', mat === MAT.tierra ? 0.12 : 0.35);
+      const y = (x: number, z: number) => alturaSuelo(d, x, z), no = (x: number, z: number) => (!losas && enRejilla(d, x, z)) || !!firmeEn(x, z) || enPuente(x, z, 3) || enOtra(c, x, z) || plazas.some((q) => dentro(x, z, q.p)), tr = (px: number, pz: number) => tonoSuelo(d, px, pz, mat === MAT.tierra ? color : '#80766a', mat === MAT.tierra ? 0.12 : 0.35);
       faldon(m, filas.map((q) => q[0]), (k) => dir(k, -1), y, color, m.mat, c.id % 997, no, tr); faldon(m, filas.map((q) => q[u]), (k) => dir(k, 1), y, color, m.mat, (c.id % 997) + 1, no, tr);
       for (const [k, h] of [[0, 1], [filas.length - 1, filas.length - 2]]) { const a = filas[k][Math.floor(u / 2)], b = filas[h][Math.floor(u / 2)], l = Math.hypot(a[0] - b[0], a[2] - b[2]) || 1, e: [number, number] = [(a[0] - b[0]) / l, (a[2] - b[2]) / l]; faldon(m, filas[k], () => e, y, color, m.mat, c.id % 991, no, tr); } }
     // Juntas de retracción del hormigón y su línea central, como en las calles reales del pueblo.
@@ -194,6 +211,7 @@ function trazaCalles(d: Datos): Malla {
       const J = '#6d675d', e = 0.012, sube = (v: V3): V3 => [v[0], v[1] + 0.006, v[2]];
       for (let k = 1; k + 1 < filas.length; k++) {
         const A = filas[k], B = filas[k + 1]; if (enPlaza(A[2])) continue; const l = Math.hypot(B[2][0] - A[2][0], B[2][2] - A[2][2]) || 1;
+        if (dentroL(A[2]) && dentroL(B[2])) { const E = (v: V3): P2 => [v[0], v[2]]; rayas.push((L) => { const dura = (v: V3) => { const q = L.clase(v[0], v[2]); return q >= 0 && L.clases[q].mat === MAT.hormigon; }; const Y = A[ancho.length - 1], en = (t: number): V3 => [A[0][0] + (Y[0] - A[0][0]) * t, 0, A[0][2] + (Y[2] - A[0][2]) * t]; if (k % 2 === 0 && [0.05, 0.3, 0.5, 0.7, 0.95].every((t) => dura(en(t)))) L.tira(m, E(en(0.012)), E(en(0.988)), 0.024, J, 0.005); if (dura(A[2]) && dura(B[2])) L.tira(m, E(A[2]), E(B[2]), 0.024, J, 0.005); }); continue; }
         const w = (p: V3, q: V3, t: number): V3 => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
         if (k % 2 === 0) for (let f = 0; f + 1 < ancho.length; f++) m.quad(sube(A[f]), sube(A[f + 1]), sube(w(A[f + 1], B[f + 1], (e * 2) / l)), sube(w(A[f], B[f], (e * 2) / l)), J, [0, 1, 0]);
         const tr = (2 * e) / c.ancho;
@@ -213,6 +231,7 @@ function trazaCalles(d: Datos): Malla {
         if (!libre || l < 0.05) continue;
         const na = normal(k), nb = normal(k + 1);
         const tira = (o: number, w: number) => {
+          if (enRejilla(d, ax, az) && enRejilla(d, bx, bz)) { rayas.push((L) => L.tira(m, [ax + na[0] * o, az + na[1] * o], [bx + nb[0] * o, bz + nb[1] * o], w, '#d5d2c8', 0.012, m.mat, na, nb)); return; }
           const p = (x: number, z: number, f: number, n: P2): V3 => { const px = x + n[0] * (o + f * w), pz = z + n[1] * (o + f * w); return [px, alturaSuelo(d, px, pz) + sobre + 0.015, pz]; };
           m.quad(p(ax, az, -0.5, na), p(ax, az, 0.5, na), p(bx, bz, 0.5, nb), p(bx, bz, -0.5, nb), '#d5d2c8', [0, 1, 0]);
         };
@@ -222,6 +241,8 @@ function trazaCalles(d: Datos): Malla {
     }
     }
   }
+  const L = new Lamina(d, { duro: COTA_FIRME, tierra: 0.1, hunde: 0.03, giro, y: (x, z) => cotaFirme(d, x, z), tapan: PIEZAS.filter((f) => f.alto).map((f) => f.p) });
+  L.pinta(m); for (const f of rayas) f(L);
   return m;
 }
 

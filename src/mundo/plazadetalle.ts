@@ -227,7 +227,7 @@ function murete(d: Datos, m: Malla) {
       P.con(m, 2, () => m.quad(P.en(s0, g(s0), V), P.en(s1, g(s1), V), P.en(s1, l1, V), P.en(s0, l0, V), '#82735b', P.n));
       m.con(MAT.piedra, () => m.quad(P.en(s0, l0, V), P.en(s1, l1, V), P.en(s1, l1 + 0.03, G), P.en(s0, l0 + 0.03, G), '#7d6e57', [P.n[0], 1, P.n[2]])); }
     // Bolos sueltos en la tierra, solo cerca del extremo sur.
-    if (t === sur && k === t.length - 2) m.con(MAT.piedra, () => { for (let i = 0; i < 16; i++) { const s = 0.3 + 1.4 * azar(i * 3.7), e = P.en(s, top(s) - enf + 0.05 + 0.13 * azar(i * 9.1), G - 0.005); bola(m, e[0], e[1], e[2], 0.026 + 0.016 * azar(i * 1.9), ['#b5a88f', '#c6bba4', '#a79a84'][i % 3]); } });
+    if (t === sur && k === t.length - 2) m.con(MAT.piedra, () => { for (let i = 0; i < 16; i++) { const s = 0.3 + 1.4 * azar(i * 3.7), e = P.en(s, top(s) - enf + 0.05 + 0.13 * azar(i * 9.1), G - 0.018); bola(m, e[0], e[1], e[2], 0.026 + 0.016 * azar(i * 1.9), ['#7f7460', '#8d816b', '#746955'][i % 3]); } });
   }
   const pilastra = (t: [P2, number][], k: number, s: number, enf: number) => { const [[a, ha], [b, hb]] = [t[k], t[k + 1]], P = new Plano(b, a, 0), h = hb + ((ha - hb) * s) / P.L; m.con(MAT.enfoscado, () => { P.caja(m, s - 0.17, s + 0.17, h - enf - 0.03, h + 0.006, 0, G + 0.07, TIERRA, 0.02); P.rect(m, s - 0.15, s + 0.15, h - 0.12, h - 0.012, G + 0.073, NEGRO); }); m.con(MAT.hormigon, () => m.quad(P.en(s - 0.17, h + 0.01, G + 0.05), P.en(s + 0.17, h + 0.01, G + 0.05), P.en(s + 0.17, h + 0.01, 0), P.en(s - 0.17, h + 0.01, 0), NEGRO, ARRIBA)); };
   const L = (t: [P2, number][], k: number) => Math.hypot(t[k][0][0] - t[k + 1][0][0], t[k][0][1] - t[k + 1][0][1]);

@@ -1,9 +1,13 @@
 """Página «Qué ver en…» y mapa del sitio, a partir de scripts/guia.json. Texto propio con fuentes citadas al pie.
 Las imágenes (public/<carpeta>/<id>.webp, 1200 x 675) son capturas del propio paseo."""
-import json, os, html, datetime
+import json, os, re, html, hashlib, datetime
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 G = json.load(open(R + '/scripts/guia.json')); e = html.escape
 W = 'https://alvaroalonsoorigen-eng.github.io/'; U = W + G['clave'] + '/'; P = U + G['carpeta'] + '/'; D = R + '/public/' + G['carpeta']
+# La huella de la imagen va en su dirección: al cambiar la foto cambia la dirección, y WhatsApp y las redes no enseñan la guardada.
+OG = U + 'og.jpg?v=' + hashlib.md5(open(R + '/public/og.jpg', 'rb').read()).hexdigest()[:8]
+_i = open(R + '/index.html', encoding='utf-8').read(); _n = re.sub(r'og\.jpg(\?v=\w+)?(?=")', OG.rsplit('/', 1)[1], _i)
+if _n != _i: open(R + '/index.html', 'w', encoding='utf-8').write(_n)
 os.makedirs(D, exist_ok=True); hoy = datetime.date.today().isoformat(); N = G['nombre']
 OTROS = [('Huerta de Arriba 3D', 'huerta-de-arriba-3d', 'Burgos'), ('Letux 3D', 'letux-3d', 'Zaragoza'), ('Moyuela 3D', 'moyuela-3d', 'Zaragoza'), ('Almazul 3D', 'almazul-3d', 'Soria')]
 foto = lambda l: os.path.exists(f"{D}/{l['id']}.webp")
@@ -12,7 +16,7 @@ def bloque(i, l):
     ir = f'<p><a class="ir" href="../?pos={e(l["pos"])}&amp;go=1">Verlo en 3D<span class="oc">: {e(l["h"])}</span></a></p>' if l['pos'] else ''
     return f'<section id="{l["id"]}"><h2>{e(l["h"])}</h2>{img}{"".join(f"<p>{e(t)}</p>" for t in l["t"])}{ir}</section>'
 ld = {'@context': 'https://schema.org', '@graph': [
-    {'@type': 'WebPage', '@id': P, 'url': P, 'name': G['titulo'], 'description': G['descripcion'], 'inLanguage': 'es', 'dateModified': hoy, 'primaryImageOfPage': U + 'og.jpg', 'about': {'@id': U + '#pueblo'}},
+    {'@type': 'WebPage', '@id': P, 'url': P, 'name': G['titulo'], 'description': G['descripcion'], 'inLanguage': 'es', 'dateModified': hoy, 'primaryImageOfPage': OG, 'about': {'@id': U + '#pueblo'}},
     {'@type': ['Place', 'TouristDestination'], '@id': U + '#pueblo', 'name': N, 'geo': {'@type': 'GeoCoordinates', 'latitude': G['geo'][0], 'longitude': G['geo'][1]},
      'address': {'@type': 'PostalAddress', 'addressLocality': N, 'addressRegion': G['region'], 'addressCountry': 'ES'}, 'sameAs': G['mismo'],
      'includesAttraction': [{'@type': l['tipo'], 'name': l['h'], 'url': P + '#' + l['id'], **({'image': f"{P}{l['id']}.webp"} if foto(l) else {})} for l in G['lugares'] if l['tipo']]},
@@ -31,7 +35,7 @@ pag = f'''<!doctype html>
 <meta name="theme-color" content="{G['color']}">
 <meta property="og:type" content="article"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="{N} 3D">
 <meta property="og:url" content="{P}"><meta property="og:title" content="{e(G['titulo'])}"><meta property="og:description" content="{e(G['descripcion'])}">
-<meta property="og:image" content="{U}og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <style>
@@ -62,7 +66,7 @@ open(D + '/index.html', 'w').write(pag)
 im = ''.join(f"<image:image><image:loc>{P}{l['id']}.webp</image:loc></image:image>" for l in G['lugares'] if foto(l))
 open(R + '/public/sitemap.xml', 'w').write(f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-<url><loc>{U}</loc><lastmod>{hoy}</lastmod><image:image><image:loc>{U}og.jpg</image:loc></image:image></url>
+<url><loc>{U}</loc><lastmod>{hoy}</lastmod><image:image><image:loc>{OG}</image:loc></image:image></url>
 <url><loc>{P}</loc><lastmod>{hoy}</lastmod>{im}</url>
 </urlset>
 ''')

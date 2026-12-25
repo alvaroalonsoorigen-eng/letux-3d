@@ -10,11 +10,31 @@ const GRUESO = 0.5;
 export function mallaTapias(d: Datos, suelo: (x: number, z: number) => number) {
   const m = new Malla();
   const segmentos: [number, number, number, number][] = [];
+  // Esquina entre dos tapias distintas: las dos acaban en el mismo inglete, sin rendija. `vecina` da hacia dónde sale la otra desde el extremo.
+  const MURO = new Set([undefined, 'piedra', 'encalada', 'sillar', 'tapial', 'terraza', 'verja', 'barandilla']);
+  const puntas = (d.tapias ?? []).flatMap((t, n) => {
+    const tt = d.tapiaTipos?.[n] ?? {}, g = tt.grueso ?? (tt.tipo === 'verja' || tt.tipo === 'barandilla' ? 0.35 : GRUESO); let q: [number, number][] = [];
+    for (let k = 0; k < t.length; k += 2) q.push([t[k], t[k + 1]]);
+    if (tt.porton_en) q = simplificar(q, 0.3);
+    if (!MURO.has(tt.tipo) || tt.muere || q.length < 2) return [];
+    // Trazos que vuelven sobre sí mismos (restos del dibujo): no hay esquina que cerrar.
+    if (q.some((p, k) => k > 0 && k + 1 < q.length && (p[0] - q[k - 1][0]) * (q[k + 1][0] - p[0]) + (p[1] - q[k - 1][1]) * (q[k + 1][1] - p[1]) < -0.9 * Math.hypot(p[0] - q[k - 1][0], p[1] - q[k - 1][1]) * Math.hypot(q[k + 1][0] - p[0], q[k + 1][1] - p[1]))) return [];
+    return [[q[0], q[1], 0], [q[q.length - 1], q[q.length - 2], 1]].map(([a, b, fin]) => { const A = a as [number, number], B = b as [number, number], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return { n, fin: fin as number, x: A[0], z: A[1], u: (B[0] - A[0]) / L, w: (B[1] - A[1]) / L, L, g }; });
+  });
+  const vecina = (n: number, fin: number): [number, number] | undefined => {
+    const a = puntas.find((p) => p.n === n && p.fin === fin);
+    if (!a || (a.x > -10 && a.x < 135 && a.z > 50 && a.z < 140)) return;
+    const o = puntas.filter((p) => p.n !== n && Math.hypot(p.x - a.x, p.z - a.z) < 0.08), c = o[0];
+    // Solo si se juntan dos, del mismo grueso y sin volver casi sobre sí mismas.
+    if (o.length !== 1 || Math.abs(c.g - a.g) > 0.01) return;
+    const cos = a.u * c.u + a.w * c.w, falta = (a.g / 2) * Math.sqrt((1 + cos) / Math.max(1e-6, 1 - cos)) + 0.02; // lo que el inglete se come de cada tramo
+    return cos < 0.6 && Math.min(a.L, c.L) > falta ? [c.u, c.w] : undefined;
+  };
   (d.tapias ?? []).forEach((t, n) => {
     const pts: [number, number][] = [];
     for (let k = 0; k < t.length; k += 2) pts.push([t[k], t[k + 1]]);
     const tt = d.tapiaTipos?.[n] ?? {};
-    tapia(m, suelo, tt.porton_en ? simplificar(pts, 0.3) : pts, tt, 'tapia' + n, segmentos);
+    tapia(m, suelo, tt.porton_en ? simplificar(pts, 0.3) : pts, tt, 'tapia' + n, segmentos, [vecina(n, 0), vecina(n, 1)]);
   });
   for (const s of d.setos ?? []) for (let k = 0; k + 3 < s.p.length; k += 2) {
     // Setos recortados que nacen del suelo; los tramos largos se parten para seguir la cuesta.
@@ -53,7 +73,7 @@ function simplificar(pts: [number, number][], tol: number): [number, number][] {
 const SILLAR = '#c2aa7c', HIERRO = '#2b2b2b', VERDE_TUBO = '#3f6b45', GRIS = '#8a8d8f';
 const PORTONES = { madera: MADERA, verde: '#3f6e3e', gris: '#8f9497', azul: '#2f6fb8', blanco: '#e6e4de', arco: '#5a3a26', amarillo: '#b08a35' } as const;
 
-function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, number][], tt: TipoTapia, id: string, segs: Seg[]) {
+function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, number][], tt: TipoTapia, id: string, segs: Seg[], vec: ([number, number] | undefined)[] = []) {
   const tipo = tt.tipo ?? (azar(id) < 0.25 ? 'encalada' : 'piedra');
   const largos = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
   const total = largos.reduce((a, b) => a + b, 0);
@@ -110,9 +130,15 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   // Inglete en cada quiebro y coronación suavizada: cuerpo y albardilla corridos, sin escalones ni piezas sueltas.
   const nor = largos.map((L, k): [number, number] => [(pts[k + 1][1] - pts[k][1]) / L, -(pts[k + 1][0] - pts[k][0]) / L]);
   const ing = pts.map((_, k): [number, number] => { const a = nor[Math.max(0, k - 1)], b = nor[Math.min(nor.length - 1, k)], x = a[0] + b[0], z = a[1] + b[1], l = Math.hypot(x, z); if (l < 0.6) return b; const c = Math.max(0.62, (x * b[0] + z * b[1]) / l); return [x / l / c, z / l / c]; });
+  for (const [e, k] of [[0, 0], [1, pts.length - 1]]) {
+    const v = vec[e]; if (!v) continue;
+    const a = nor[e ? nor.length - 1 : 0], b = e ? [v[1], -v[0]] : [-v[1], v[0]], c = 1 + a[0] * b[0] + a[1] * b[1];
+    ing[k] = [(a[0] + b[0]) / c, (a[1] + b[1]) / c];
+  }
   let cima = pts.map((p) => suelo(...p) + alto); for (let v = 0; v < 2; v++) cima = cima.map((y, k) => (k && k + 1 < cima.length ? (cima[k - 1] + 2 * y + cima[k + 1]) / 4 : y));
   // Pretil que muere en el suelo: baja en los últimos metros hasta meterse en el firme.
-  if (tt.muere) { let s = 0; for (let k = pts.length - 1; k >= 0 && s < tt.muere; k--) { cima[k] = suelo(...pts[k]) - 0.12 + ((alto + 0.12) * s) / tt.muere; s += largos[k - 1] ?? 0; } }
+  const ladea = pts.map(() => 0);
+  if (tt.muere) { let s = 0; for (let k = pts.length - 1; k >= 0 && s < tt.muere; k--) { ladea[k] = Math.min(1, 2 * (1 - s / tt.muere)); cima[k] = suelo(...pts[k]) - 0.35 + ((alto + 0.35) * s) / tt.muere; s += largos[k - 1] ?? 0; } }
   if (tipo === 'cancela') { cancela(m, suelo, pts[0], pts[pts.length - 1], alto, tt.color ?? '#d9ae45', tt.marco ?? 1, tt.murete === 0, tt.reja_color); segs.push([...pts[0], ...pts[pts.length - 1]]); return; }
 
   if (tipo === 'balaustrada') { for (let k = 0; k + 1 < pts.length; k++) segs.push([...pts[k], ...pts[k + 1]]); balaustrada(m, suelo, pts[0], pts[pts.length - 1], tt.color ?? '#dccdb0'); return; }
@@ -124,7 +150,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     const p0: [number, number] = [ax, az], p1: [number, number] = [bx, bz], N0 = ing[k], N1 = ing[k + 1];
     const g0 = suelo(...p0), g1 = suelo(...p1);
     const ya = cima[k], yb = cima[k + 1];
-    const P = (p: [number, number], s: number, y: number): V3 => { const n = p === p0 ? N0 : p === p1 ? N1 : [nx, nz]; return [p[0] + n[0] * s, y, p[1] + n[1] * s]; };
+    const P = (p: [number, number], s: number, y: number): V3 => { const n = p === p0 ? N0 : p === p1 ? N1 : [nx, nz], x = p[0] + n[0] * s, z = p[1] + n[1] * s, l = p === p0 ? ladea[k] : p === p1 ? ladea[k + 1] : 0; return [x, l ? y + l * (suelo(x, z) - suelo(...p)) : y, z]; }; // donde muere, cada canto sigue su lado del suelo y se hunde a escuadra
     if (alto > 0.05) {
       m.marco = marco ? { ox: ax - ux * (acum % 40), oz: az - uz * (acum % 40), ux, uz, tipo: marco, L } : null; // el aparejo sigue de un tramo a otro; el cocido no guarda más de 81 m seguidos
       const bj = tt.bajo ?? -0.6, ba = Math.min(ya, g0 + bj), bb = Math.min(yb, g1 + bj), arriba = m.marco, abajo = tt.bajo && arriba ? { ...arriba, tipo: tt.bajo_m ?? 2 } : null, cBajo = tt.bajo_c ?? '#a08a68';
@@ -189,7 +215,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         }
       }
     }
-    if (tt.seto) { const b = tt.seto === 2 ? -0.22 : 0.35; seto(m, [ax, az], [bx, bz], ya + b, yb + b, tt.seto === 2 ? 0.7 : 0.55, id + k, 0.6, false); }
+    if (tt.seto) { const b = tt.seto === 2 ? -0.22 : 0.35; seto(m, [ax, az], [bx, bz], ya + b, yb + b, tt.seto === 2 ? 0.6 : 0.4, id + k, 0.6, false); }
     if (porton >= acum && porton < acum + L - Math.min(1.4, tt.porton_w ?? 1.4) && alto > 1.5) {
       const s0 = Math.max(0.1, porton - acum), w = Math.min(tt.porton_w ?? (tt.porton ? 2.3 : 2.6), L - s0 - 0.1);
       if (w > (tt.porton_w ? 0.6 : 1.6)) {

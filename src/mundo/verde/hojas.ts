@@ -120,11 +120,15 @@ const ALFA = `#include <map_fragment>
     vec2 dx = dFdx(vMapUv) * vec2(${L * 4}., ${L * 2}.), dy = dFdy(vMapUv) * vec2(${L * 4}., ${L * 2}.);
     diffuseColor.a *= 1. + max(0., 0.5 * log2(max(dot(dx, dx), dot(dy, dy)) + 1e-6)) * 0.3; }`;
 
+/** Una lámina de hoja ancha vista casi de canto parece un mechón estirado: se adelgaza hasta desaparecer. Coníferas, no: sus ramas sí se ven de canto. */
+const CANTO = `
+  if (vHoja > 0.5 && vMapUv.y > 0.5 && vMapUv.x < 0.75) { vec3 nG = cross(dFdx(vViewPosition), dFdy(vViewPosition)); diffuseColor.a *= smoothstep(0.1, 0.42, abs(dot(nG, vViewPosition)) / (length(nG) * length(vViewPosition) + 1e-9)); }`;
+
 function parchea(s: WebGLProgramParametersWithUniforms, mata: boolean, luz: string | null) {
   Object.assign(s.uniforms, comun);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + CAB + (luz ? 'varying float vHoja; varying float vSale;' : ''))
     .replace('#include <begin_vertex>', VERT(mata) + (luz ? `vHoja = aK.y; ${mata ? '' : 'vColor.rgb *= 1. - 0.24 * aK.y * smoothstep(uRA.y * 0.6, uRA.y * 1.6, dC);'} vSale = ${mata ? '0.' : 'smoothstep(uRB.x, uRB.y, dC)'};` : ''));
-  s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', ALFA);
+  s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', ALFA + (luz && !mata ? CANTO : ''));
   if (!luz) return;
   s.fragmentShader = conLuz(s.fragmentShader, luz).replace('#include <common>', '#include <common>\nvarying float vHoja; varying float vSale;\n' + TRAMA)
     .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
@@ -132,14 +136,18 @@ function parchea(s: WebGLProgramParametersWithUniforms, mata: boolean, luz: stri
 }
 export const trozoLuz = () => ShaderChunk.lights_fragment_begin.replace('getShadow( directionalShadowMap', 'sombraHoja( directionalShadowMap');
 
-function crea(mata: boolean) {
+/** Límite propio de los setos: su corazón es obra fija y no puede quedarse sin hoja a media distancia. */
+export const limiteSeto = { value: new Vector2(3, 4) };
+
+function crea(mata: boolean, seto = false) {
   const base = { map: texturaHojas(), side: DoubleSide, alphaTest: 0.45 };
   const m = new MeshLambertMaterial({ ...base, vertexColors: true, color: new Color(1, 1, 1) });
   // Sin alphaToCoverage a propósito: en un bosque doblaba el coste de cada imagen en ordenador.
-  m.onBeforeCompile = (s) => parchea(s, mata, trozoLuz()); m.customProgramCacheKey = () => 'verde' + mata;
+  m.onBeforeCompile = (s) => { parchea(s, mata, trozoLuz()); if (seto) s.uniforms.uMF = limiteSeto; }; m.customProgramCacheKey = () => 'verde' + mata;
   const p = new MeshDepthMaterial(base); p.onBeforeCompile = (s) => parchea(s, mata, null); p.customProgramCacheKey = () => 'verdeSombra' + mata;
   return { m, p };
 }
-let A: ReturnType<typeof crea> | null = null, M: ReturnType<typeof crea> | null = null;
+let A: ReturnType<typeof crea> | null = null, M: ReturnType<typeof crea> | null = null, S: ReturnType<typeof crea> | null = null;
 export const materialArbol = () => (A ??= crea(false));
 export const materialMata = () => (M ??= crea(true));
+export const materialSeto = () => (S ??= crea(true, true));
