@@ -150,7 +150,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         // Hilada de lajas asentadas: cada una con su tono y casi a ras de la vecina, con las juntas cerradas.
         const nP = Math.max(1, Math.round(L / 0.55)), tono = new Color(), v = h + 0.03, c = 0.09;
         for (let i = 0; i < nP; i++) {
-          const f0 = i / nP, f1 = (i + 1) / nP, hh = c + azar(id + k + 'r' + i) * 0.02, en = (f: number, s: number, dy: number): V3 => { const A = P(p0, s, ya + dy), B = P(p1, s, yb + dy); return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; };
+          const f0 = i / nP, f1 = (i + 1) / nP, hh = c + azar(id + k + 'r' + i) * 0.005, en = (f: number, s: number, dy: number): V3 => { const A = P(p0, s, ya + dy), B = P(p1, s, yb + dy); return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; };
           tono.copy(cRem).offsetHSL(0, 0, (azar(id + k + 'q' + i) - 0.5) * 0.06);
           m.con(MAT.piedra, () => {
             m.quad(en(f0, v, hh), en(f0, -v, hh), en(f1, -v, hh), en(f1, v, hh), tono, [0, 1, 0]);

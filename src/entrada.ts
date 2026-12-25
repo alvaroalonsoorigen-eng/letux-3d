@@ -85,6 +85,7 @@ addEventListener('touchstart', () => { if (!ui.tactil) setUi({ tactil: true }); 
  * en una pantalla de 390: todo sale a menos de la mitad, y se agranda en esa proporción. En tableta el mando crece algo.
  */
 export function medir() {
+  if (typeof innerWidth === 'undefined') return;
   const h = document.documentElement, a = innerWidth, b = innerHeight, l = [screen.width || a, screen.height || b].sort((p, q) => p - q);
   let f = ui.tactil ? Math.min(3.2, a / (a > b ? l[1] : l[0])) : 1;
   if (!(f > 1.15)) f = 1;

@@ -138,6 +138,19 @@ export function portonR(mm: Malla, m: Malla, P: Pared, h: Hueco, c: C, metal: bo
     });
     return;
   }
+  if (COCHERA.startsWith('chapa')) {
+    // Portón de nave: chapa nervada con cerco, dos largueros y puerta de paso (chapa:centro en tanto por uno, visto desde la calle).
+    const q = 1 - (Number(COCHERA.split(':')[1]) || 0.5), n = Math.round(w / 0.2), H = y1 - y0, pw = Math.min(0.85, w * 0.3), s = a + Math.max(pw / 2 + 0.1, Math.min(w - pw / 2 - 0.1, w * q)), ph = Math.min(2, H - 0.35), claro = tono(c, 1.08);
+    m.con(MAT.metal, () => {
+      P.plano(m, a, b, y0, y1, -D + 0.01, c);
+      for (let i = 0; i < n; i++) P.caja(m, a + (w * (i + 0.3)) / n, a + (w * (i + 0.7)) / n, y0 + 0.03, y1 - 0.03, -D + 0.01, -D + 0.035, claro);
+      for (const [u, v] of [[a, a + 0.07], [b - 0.07, b]]) P.caja(m, u, v, y0, y1, -D, -D + 0.07, osc);
+      for (const y of [y0 + H * 0.16, y0 + ph + 0.06, y1 - 0.09]) P.caja(m, a + 0.05, b - 0.05, y, y + 0.07, -D + 0.02, -D + 0.055, osc);
+      for (const u of [s - pw / 2 - 0.03, s + pw / 2]) P.caja(m, u, u + 0.03, y0 + 0.04, y0 + ph + 0.03, -D + 0.02, -D + 0.05, osc);
+      P.caja(m, s - pw / 2, s + pw / 2, y0 + ph, y0 + ph + 0.03, -D + 0.02, -D + 0.05, osc); P.caja(m, s + pw / 2 - 0.13, s + pw / 2 - 0.09, y0 + 0.95, y0 + 1.1, -D + 0.03, -D + 0.09, '#33353a');
+    });
+    return;
+  }
   if (COCHERA === 'persiana' || (metal && COCHERA !== 'hojas' && azar(sem) < 0.6)) {
     lamas(m, P, a + 0.03, b - 0.03, y0, y1, -D + 0.01, c, 0.09);
     m.con(MAT.metal, () => { for (const s of [a, b - 0.05]) P.caja(m, s, s + 0.05, y0, y1, -D, -D + 0.06, osc); });

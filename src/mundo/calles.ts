@@ -43,7 +43,7 @@ function corta(q: P2[], a: number, b: number, c: number): P2[] {
   return o;
 }
 /** Junto a la acera del lado este de la plaza el firme pasa por debajo de su baldosa: con la cota de la acera asomaba en cuñas por encima. */
-const cotaFirme = (d: Datos, x: number, z: number) => (x > -5 && x < 7 && z > -24.3 && z < 5.7 ? Math.min(alturaSuelo(d, x, z), alturaTerreno(d, x, z)) : alturaSuelo(d, x, z));
+const cotaFirme = (d: Datos, x: number, z: number) => ((x > -5 && x < 7 && z > -24.3 && z < 5.7) || (x > -22.6 && x < -19 && z > -22 && z < -17.5) ? Math.min(alturaSuelo(d, x, z), alturaTerreno(d, x, z)) : alturaSuelo(d, x, z));
 /** Cubre un contorno con triángulos cortados por los mismos planos que el terreno: apoya entero, sin hundirse ni flotar. */
 function manto(m: Malla, d: Datos, f: PiezaFirme, sobre: number, giro: (x: number, z: number) => number) {
   const { x0, z0, paso } = d.casco, r = pares(f.p), hs = f.h.map(pares), todos = [...r, ...hs.flat()], V = (q: P2[]) => q.map((v) => new Vector2(...v));

@@ -66,5 +66,13 @@ for q in json.load(open(R + '/scripts/repaso30-revision.json'))['cambios']:
     else: assert quita(q['x'], q['z']), q
     revisados += 1
 for a, (x, z, X, Z, ra, es, al) in acera: a[:] = [X, Z, ra or a[2], es, al or a[4]]
+# Fichas de fachada (foto del Catastro), tapias y anchura de calles corregidas al final.
+for e in d['edificios']: e.get('fachada', {}).update(r['fichas'].get(e['id'], {}))
+for i, t in r['tapias'].items(): d['tapiaTipos'][int(i)].update(t)
+for c in list(d['calles']):
+    q = r['calles'].get(str(c['id']))
+    if not q or q['ancho'] == c['ancho']: continue
+    c.update(ancho=q['ancho'], anchoFuente='Catastro y aérea de 2024'); p = c['p']; k = min(range(0, len(p), 3), key=lambda k: math.dist((p[k], p[k + 2]), q['corte']))
+    assert math.dist((p[k], p[k + 2]), q['corte']) < 1; c['p'] = p[:k + 3]; d['calles'].insert(d['calles'].index(c) + 1, {**c, 'id': c['id'] * 10, 'ancho': q['ancho2'], 'p': p[k:]})
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f"repaso 30: {len(A)} árboles, {cuenta}, {corridos} corridos 0,75 m, {len(d['verdes'])} zonas, {len(d['setos'])} trazos de seto; {revisados} revisados, {movidos} apartados, {encogidos} encogidos, sobre firme {quedan}")

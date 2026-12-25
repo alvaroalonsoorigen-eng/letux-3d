@@ -5,6 +5,7 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { mallaDeportes } from './deportes';
 import { mallaPlaza } from './plaza';
+import { mallaPlazaDetalle } from './plazadetalle';
 import { mallaViario, type Pegada } from './viario';
 import { alero, type Segmento } from './edificios';
 import { esMonumento } from './monumentos';
@@ -179,6 +180,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
 
   mallaDeportes(d, suelo, m, segmentos);
   mallaPlaza(d, suelo, m, segmentos);
+  mallaPlazaDetalle(d, m, ACERAS_PUESTAS, FAROLAS_PARED);
 
   return { malla: m, segmentos, cables };
 }

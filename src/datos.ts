@@ -23,8 +23,8 @@ export type Fachada = {
   pr?: string; ya?: number;
   /** pm: forma de ese pretil; sin él, celosía. */
   pm?: 'macizo' | 'balaustre';
-  /** bd: franjas de color en esquinas y entre pisos: color, cotas sobre h1 y ancho; az: 1 si remata en azotea con cornisa ajedrezada. */
-  bd?: { c: string; y: number[]; w?: number; az?: number };
+  /** bd: franjas de color en esquinas y entre pisos: color, cotas sobre h1 y ancho; az: 1 si remata en azotea con cornisa ajedrezada; h: alto de la franja entre pisos; bl: alto de cada bloque, si la esquina va a bloques. */
+  bd?: { c: string; y: number[]; w?: number; az?: number; h?: number; bl?: number };
   /** un: tejado de una sola agua; 1 o -1, el lado del caballete donde queda la cumbre. */
   un?: number;
   /** qc: color de las cadenas de esquina. */

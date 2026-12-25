@@ -57,7 +57,7 @@ function farola(m: Malla, x: number, z: number, y: number) {
 }
 
 /** Superficie de cualquier forma pegada al terreno: se parte en triángulos y luego en cuadros para seguir la pendiente. */
-function pavimento(m: Malla, forma: P2[], y: Suelo, c: string, paso = 1) {
+export function pavimento(m: Malla, forma: P2[], y: Suelo, c: string, paso = 1) {
   const vs = forma.map(([x, z]) => new Vector2(x, z));
   for (const t of ShapeUtils.triangulateShape(vs, [])) {
     const T = t.map((i) => forma[i]), xs = T.map((p) => p[0]), zs = T.map((p) => p[1]);
@@ -69,7 +69,7 @@ function pavimento(m: Malla, forma: P2[], y: Suelo, c: string, paso = 1) {
 }
 
 /** Bordillo de hormigón prefabricado: piezas de un metro con su junta y el canto matado hacia `fuera` (+1 a la derecha de la marcha). */
-function bordillo(m: Malla, L: P2[], y: Suelo, cae: number, fuera: number, ancho = 0.13) {
+export function bordillo(m: Malla, L: P2[], y: Suelo, cae: number, fuera: number, ancho = 0.13) {
   const D: number[] = [0]; for (let k = 1; k < L.length; k++) D.push(D[k - 1] + Math.hypot(L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1]));
   const total = D[D.length - 1], n = Math.max(1, Math.round(total)), lado = (k: number): P2 => { const a = L[Math.max(0, k - 1)], b = L[Math.min(L.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(-(b[1] - a[1]) / l) * fuera, ((b[0] - a[0]) / l) * fuera]; };
   const cortes = [...new Set([...Array.from({ length: n + 1 }, (_, i) => (i * total) / n), ...D])].sort((a, b) => a - b);
@@ -169,19 +169,13 @@ function aceraIglesia(d: Datos, m: Malla) {
 }
 
 /** Acera de baldosa del lado este y de la farmacia, con su bordillo, tapas y banco de tablas (medida en Street View). */
-const BORDE: P2[] = [[6.7, -24.2], [5.75, -23.6], [5.2, -22.3], [4.95, -18], [4.6, -12.5], [4.5, -11.6], [4.4, -9], [4.45, -2.4], [3.9, 1.4], [3.2, 2.3], [-0.8, 3.1], [-2.9, 3.55], [-4.1, 4.2], [-4.75, 5.4]];
+const BORDE: P2[] = [[6.7, -24.2], [5.4, -23.75], [4.2, -22.7], [3.5, -21], [3.1, -18], [2.7, -12.5], [2.3, -7.5], [2.1, -4.5], [1.95, -2.4], [1.6, 0.4], [1.1, 1.7], [0.3, 2.5], [-0.8, 2.95], [-2.9, 3.55], [-4.1, 4.2], [-4.75, 5.4]];
 const ACERA: P2[] = [...BORDE, [1.6, 4.8], [1.6, 5.3], [5.2, 5.3], [4.95, 1.4], [5.15, -1.9], [5.75, -11.3], [6.2, -17], [6.7, -22.7], [6.85, -24.1]];
 function acera(d: Datos, m: Malla, segs: [number, number, number, number][]) {
   const A = 0.23, y = (x: number, z: number) => alturaTerreno(d, x, z) + A, plana = ACERA.flat();
   m.giro = -0.09;
   m.con(MAT.losa, () => {
-    const P = 0.125;
-    for (let x = -5; x < 7; x += P) for (let z = -24.25; z < 5.6; z += P) {
-      const e: P2[] = [[x, z], [x + P, z], [x + P, z + P], [x, z + P]];
-      if (!dentro(x + P / 2, z + P / 2, plana)) continue;
-      const v = e.map(([a, b]): V3 => [a, y(a, b), b]);
-      m.quad(v[0], v[1], v[2], v[3], '#b7a08a', ARRIBA);
-    }
+    pavimento(m, ACERA, y, '#c3ae8d');
   });
   m.con(MAT.hormigon, () => {
     for (let k = 0; k + 1 < BORDE.length; k++) {
@@ -197,7 +191,7 @@ function acera(d: Datos, m: Malla, segs: [number, number, number, number][]) {
   });
   const tapa = (x: number, z: number, w: number, l: number, c: string) => m.con(MAT.metal, () => prisma(m, x, z, 1, 0.09, l, w, y(x, z) - 0.05, y(x, z) + 0.008, c));
   tapa(-1.1, 3.75, 0.42, 0.5, '#5a4238'); tapa(-1.1, 4.3, 0.42, 0.5, '#5a4238'); tapa(-3, 4.35, 0.4, 0.4, '#8d8c88');
-  m.con(MAT.metal, () => { for (const [x, z] of [[2.6, -0.2], [2.4, 0.9]] as P2[]) { const g = alturaTerreno(d, x, z); cilindro(m, x, z, g, g + 0.125, 0.36, 0.36, '#6d6860', 20); cilindro(m, x, z, g, g + 0.13, 0.3, 0.3, '#3f3b37', 20); } });
+  m.con(MAT.metal, () => { for (const [x, z] of [[0, 0], [-0.1, 0.95]] as P2[]) { const g = alturaTerreno(d, x, z); cilindro(m, x, z, g, g + 0.125, 0.36, 0.36, '#6d6860', 20); cilindro(m, x, z, g, g + 0.13, 0.3, 0.3, '#3f3b37', 20); } });
   { // Banco de tablas con respaldo, junto a la farmacia.
     const x = 2.35, z = 4.3, g = y(x, z), en = (o: number, t: number): P2 => [x + o, z - 0.09 * o + t];
     m.con(MAT.madera, () => { for (const t of [-0.2, -0.05, 0.1]) prisma(m, ...en(0, t), 1, -0.09, 1.7, 0.12, g + 0.41, g + 0.45, '#8d7f6d'); for (const h of [0.58, 0.76]) prisma(m, ...en(0, 0.22 + (h - 0.58) * 0.4), 1, -0.09, 1.7, 0.035, g + h, g + h + 0.13, '#8d7f6d'); });

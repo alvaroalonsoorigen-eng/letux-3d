@@ -492,7 +492,13 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         // La cornisa va solo en el tramo sin casa delante: nunca se mete en la pared del vecino.
         if (anillo === ext && !ruina && al && !f.pl && (cu || Math.abs(ux * k.tx + uz * k.tz) < 0.4)) for (const { u, w, libre } of bordes[a].t) {
           const l = Math.hypot(w[0] - u[0], w[1] - u[1]);
-          if (libre && l > (L > 1.5 ? 0.4 : 1.5) && Math.abs(alto((u[0] + w[0]) / 2, (u[1] + w[1]) / 2) - ale) < 0.3) { const s0 = (u[0] - p[0]) * ux + (u[1] - p[1]) * uz; cornisa(dm, new Pared(u[0], u[1], ux, uz, l), ale, al, vuelo, sube / k.semi, rnd('c' + a), !fija, fija ? [] : ctx.cortes.map((h) => [h.a - s0, h.b - s0, h.y1])); }
+          if (libre && l > (L > 1.5 ? 0.4 : 1.5) && Math.abs(alto((u[0] + w[0]) / 2, (u[1] + w[1]) / 2) - ale) < 0.3) {
+            let s0 = (u[0] - p[0]) * ux + (u[1] - p[1]) * uz, s1 = s0 + l;
+            // La cornisa de obra llega a la esquina: no se queda corta por un pico del vecino.
+            if (!fija && al !== 'madera') { if (s0 < 0.6) s0 = 0; if (s1 > L - 0.6) s1 = L; }
+            const u0 = p[0] + ux * s0, u1 = p[1] + uz * s0;
+            cornisa(dm, new Pared(u0, u1, ux, uz, s1 - s0), ale, al, vuelo, sube / k.semi, rnd('c' + a), !fija, fija ? [] : ctx.cortes.map((h) => [h.a - s0, h.b - s0, h.y1]), fija ? undefined : { c: cAlta, a: alto(u0, u1) - ale, b: alto(p[0] + ux * s1, p[1] + uz * s1) - ale });
+          }
         }
       }
     }
@@ -716,12 +722,21 @@ function azotea(m: Malla, P: Pared, c: Ctx, principal: boolean) {
 function bandas(m: Malla, P: Pared, c: Ctx, h1: number, principal: boolean) {
   const b = c.f.bd!, L = P.L, [ex, , ez] = P.en(L, 0, 0), cerca = (ax: number, az: number, bx: number, bz: number) => Math.hypot(ax - bx, az - bz) < 0.3;
   if (!principal && !(c.f.otras ?? []).some(({ frente: q }) => (cerca(P.x, P.z, q[0], q[1]) && cerca(ex, ez, q[2], q[3])) || (cerca(P.x, P.z, q[2], q[3]) && cerca(ex, ez, q[0], q[1])))) return;
-  const w = b.w ?? 0.3, pie = (s: number) => c.suelo(...(P.en(s, 0, 0.6).filter((_, i) => i !== 1) as [number, number])) + (c.f.zh ?? 0);
+  const w = b.w ?? 0.3, alto = b.h ?? w, pie = (s: number) => c.suelo(...(P.en(s, 0, 0.6).filter((_, i) => i !== 1) as [number, number])) + (c.f.zh ?? 0);
   m.con(MAT.enfoscado, () => {
-    for (const [a, z] of [[0, w], [L - w, L]]) P.caja(m, a, z, pie((a + z) / 2), c.ale, 0, 0.022, b.c);
+    for (const [a, z] of [[0, w], [L - w, L]]) {
+      const g = pie((a + z) / 2);
+      if (!b.bl) { P.caja(m, a, z, g, c.ale, 0, 0.022, b.c); continue; }
+      // Bloques iguales con la junta del color de la pared; no pisan los huecos ni la franja entre pisos.
+      for (let y = g + 0.03; y + b.bl < c.ale - 0.1; y += b.bl + 0.04) {
+        if (b.y.some((q) => h1 + q < y + b.bl! && h1 + q + alto > y)) continue;
+        let s0 = a, s1 = z; for (const h of c.cortes) if (h.y0 < y + b.bl && h.y1 > y) { if (a === 0) s1 = Math.min(s1, h.a - 0.03); else s0 = Math.max(s0, h.b + 0.03); }
+        if (s1 - s0 > 0.1) P.caja(m, s0, s1, y, y + b.bl, 0, 0.022, b.c);
+      }
+    }
     for (const y of b.y) {
-      const y0 = h1 + y, y1 = y0 + w; let s = w;
-      for (const h of [...c.cortes.filter((o) => o.y0 < y1 && o.y1 > y0).sort((u, v) => u.a - v.a), { a: L - w, b: L }]) { if (h.a > s + 0.02) P.caja(m, s, h.a, y0, y1, 0, 0.018, b.c); s = Math.max(s, h.b); }
+      const y0 = h1 + y, y1 = y0 + alto; let s = b.bl ? 0 : w;
+      for (const h of [...c.cortes.filter((o) => o.y0 < y1 && o.y1 > y0).sort((u, v) => u.a - v.a), { a: b.bl ? L : L - w, b: L }]) { if (h.a > s + 0.02) P.caja(m, s, h.a, y0, y1, 0, 0.018, b.c); s = Math.max(s, h.b); }
     }
   });
 }
@@ -733,7 +748,7 @@ function exacta(m: Malla, P: Pared, c: Ctx, t: string, [cx, w, vuelo, a0, a1, al
   if (t === 'G' || a0 < 0.45) pisar(P, h, g, c.ale - 0.12);
   if (t === 'G' && !INTACTA.test(c.e.id)) rebaja(P, h, g);
   c.cortes.push(h);
-  if (t === 'G') { portonR(c.mm, m, P, h, f.kg ? new Color(f.kg) : c.carp, f.po === 'metal' || f.po === 'hojas', pared, sem); return; }
+  if (t === 'G') { portonR(c.mm, m, P, h, f.kg ? new Color(f.kg) : c.carp, /^(metal|hojas|chapa)/.test(f.po ?? ''), pared, sem); return; }
   if (t === 'P') { if (rc) recercado(m, P, h, 0.13, rc, true); puertaR(c.mm, m, P, h, f.pt ?? 1, c.puerta, pared, sem, f.kc); return; }
   if (t === 'Z') {
     // Vano sin carpintería con dintel de madera.
@@ -800,10 +815,10 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         if (t === 'O') puertaAbierta(m, P, s, gs, Math.min(2.4, hueco - 0.3), Math.min(2.5, ale - gs - 0.5), c);
         else if (t === 'H') porche(m, P, s, gs, Math.min(1.6, hueco - 0.3), Math.min(2.4, ale - gs - 0.5), c);
         else if (t === 'D') puertaEntornada(m, P, s, gs, Math.min(1.05, hueco - 0.3), Math.min(2.2, ale - gs - 0.5), c);
-        else if (t === 'P' && (q?.w ?? 0) > 2.5) porton(m, P, s, gs, q!.w, Math.min(f.gh ?? 2.7, ale - gs - 0.5), f.kg ? new Color(f.kg) : c.carp, f.po === 'metal' || f.po === 'hojas', c);
+        else if (t === 'P' && (q?.w ?? 0) > 2.5) porton(m, P, s, gs, q!.w, Math.min(f.gh ?? 2.7, ale - gs - 0.5), f.kg ? new Color(f.kg) : c.carp, /^(metal|hojas|chapa)/.test(f.po ?? ''), c);
         else if (t === 'P') puertaCasa(m, P, s, gs, c, false, false, q?.w ?? (prop && !INTACTA.test(e.id) ? Math.max(0.75, Math.min(0.95, anchos[i] - 0.2)) : undefined), !!q || (prop && !INTACTA.test(e.id)));
         else if (t === 'A') puertaCasa(m, P, s, gs, c, true, false, q?.w ?? Math.min(2.5, hueco - 0.2), !!q);
-        else if (t === 'G') porton(m, P, s, gs, q?.w ?? Math.min(f.gw ?? (f.m === 'b' ? 3.6 : 2.6), w), Math.min(f.gh ?? (f.m === 'b' ? 3.6 : 2.7), ale - gs - 0.5), f.kg ? new Color(f.kg) : c.carp, f.po === 'metal' || f.po === 'hojas' || f.m === 'b', c);
+        else if (t === 'G') porton(m, P, s, gs, q?.w ?? Math.min(f.gw ?? (f.m === 'b' ? 3.6 : 2.6), w), Math.min(f.gh ?? (f.m === 'b' ? 3.6 : 2.7), ale - gs - 0.5), f.kg ? new Color(f.kg) : c.carp, /^(metal|hojas|chapa)/.test(f.po ?? '') || f.m === 'b', c);
         else if (t === 'V' || t === 'R' || t === 'B') ventana(m, P, s, gs + 1.0, gs + 2.2, q?.w ?? Math.min(0.85, w), c, { reja: t === 'R' || (!!f.rj && hueco < 2), persiana: true, alfeizar: true });
         else if (t === 'v') ventana(m, P, s, gs + 1.7, gs + 2.3, Math.min(0.55, w), c, { persiana: false, alfeizar: false });
         else if (t === 'M') mirador_(m, P, s, gs + 0.6, c, q?.w);
@@ -1205,8 +1220,22 @@ function mirador_(m: Malla, P: Pared, s: number, y: number, c: Ctx, ancho?: numb
   P.caja(m, s - w / 2 - 0.08, s + w / 2 + 0.08, y + h, y + h + 0.14, 0, d + 0.1, c.carp);
 }
 
-function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number, tapas = true, huecos: number[][] = []) {
+function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number, tapas = true, huecos: number[][] = [], muro?: { c: Color; a: number; b: number }) {
   const L = P.L;
+  if (muro && tipo !== 'madera') { // de obra: del color de su pared y pegada al remate del muro, también cuando este sube
+    const lisa = tipo !== 'ladrillo' || t < 0.45, c = lisa ? muro.c.clone().lerp(new Color('#ffffff'), 0.1) : new Color(['#b78a62', '#a9775a', '#c2a27c'][Math.floor(t * 97) % 3]);
+    const E = (s: number, y: number, d: number) => P.en(s, ale + muro.a + ((muro.b - muro.a) * s) / L + y, d), n: V3 = [P.nx, 0, P.nz];
+    const lis = (s0: number, s1: number, y0: number, y1: number, d: number) => {
+      m.quad(E(s0, y0, d), E(s1, y0, d), E(s1, y1, d), E(s0, y1, d), c, n); m.quad(E(s0, y0, 0), E(s1, y0, 0), E(s1, y0, d), E(s0, y0, d), c, [0, -1, 0]);
+      for (const [s, k] of [[s0, -1], [s1, 1]]) m.quad(E(s, y0, 0), E(s, y0, d), E(s, y1, d), E(s, y1, 0), c, [P.ux * k, 0, P.uz * k]);
+    };
+    m.con(MAT.enfoscado, () => {
+      if (tipo !== 'ladrillo') { lis(0, L, -0.32, 0.02, 0.26); return; }
+      for (let i = 0; i < 3; i++) lis(0, L, -0.4 + i * 0.13, i === 2 ? 0.02 : -0.27 + i * 0.13, 0.06 * (i + 1));
+      if (t > 0.5) for (let x = 0.12; x < L - 0.1; x += 0.24) lis(x - 0.06, x + 0.06, -0.53, -0.4, 0.09);
+    });
+    return;
+  }
   m.mat = tipo === 'madera' ? MAT.madera : MAT.enfoscado;
   if (tipo === 'madera') {
     const y = ale - pendiente * vuelo - 0.03;
