@@ -115,8 +115,8 @@ export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c
     m.con(MAT.metal, () => { const n = 5; for (let i = 1; i < n; i++) barra(m, P, a + 0.06 + ((w - 0.12) * i) / n, y0 + H * 0.38, y1 - 0.06, d + 0.03, 0.008, tono(c, 0.8)); });
   }
   if (tipo === 3) m.con(MAT.tela, () => {
-    const cc = cortina ?? ['#7c5a3a', '#8a7452', '#6b5a48'][Math.floor(azar(sem + 9) * 3)], n = Math.round(w / 0.07);
-    for (let i = 0; i < n; i++) { const s = a + 0.02 + (i * (w - 0.04)) / n, q = i % 2 ? 0.02 : 0; P.caja(m, s, s + (w - 0.04) / n, y0 + 0.06, y1 - 0.03, -0.07 + q, -0.05 + q, matiz(cc, azar(sem + i), 0.12)); }
+    const cc = (cortina ?? ['#7c5a3a', '#8a7452', '#6b5a48'][Math.floor(azar(sem + 9) * 3)]).split('|'), n = Math.round(w / 0.07);
+    for (let i = 0; i < n; i++) { const s = a + 0.02 + (i * (w - 0.04)) / n, q = i % 2 ? 0.02 : 0; P.caja(m, s, s + (w - 0.04) / n, y0 + 0.06, y1 - 0.03, -0.07 + q, -0.05 + q, matiz(cc[(i >> 1) % cc.length], azar(sem + i), cc.length > 1 ? 0.05 : 0.12)); }
   });
   m.con(MAT.metal, () => { const s = b - 0.13; P.caja(m, s - 0.02, s + 0.02, y0 + H * 0.45, y0 + H * 0.52, d + 0.03, d + 0.045, '#8c7a4a'); P.caja(m, s - 0.06, s + 0.01, y0 + H * 0.49, y0 + H * 0.505, d + 0.06, d + 0.08, '#8c7a4a'); });
   m.con(MAT.piedra, () => P.caja(m, a - 0.02, b + 0.02, y0 - 0.2, y0 + 0.02, -D, 0.05, '#a39c90'));

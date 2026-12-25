@@ -171,7 +171,7 @@ export function iglesia(m: Malla, d: Malla, suelo: (x: number, z: number) => num
   }
   // Rampa de dos chapas de acero oxidado ante la puerta (foto de abril de 2026): apoya en el canto del peldaño alto y del bajo, sigue la línea
   // de los peldaños y baja a la calzada con un faldón corto, cerrado por los costados. Medidas estimadas en la foto; el trazado de los peldaños es el de plaza.ts.
-  { const S0 = 6.72, S1 = 9.36, C = '#523a2e', C2 = '#3a2a22', E = 0.025, SOBRE = 0.042, q = (s: number, v: number, h: number): V3 => { const p = P.en(s, 0, v); return [p[0], h, p[2]]; };
+  { const S0 = 6.72, S1 = 9.36, C = '#523a2e', C2 = '#8a6852', E = 0.025, SOBRE = 0.042, q = (s: number, v: number, h: number): V3 => { const p = P.en(s, 0, v); return [p[0], h, p[2]]; };
     const tierra = (s: number, v: number) => y - 0.78 + 0.326 - 0.0544 * v - 0.0325 * (s - 8), alto = (s: number) => 2.156 - 0.131 * (s - 8.03), bajo = (s: number) => 3.894 - 0.192 * (s - 8.03);
     const filas = (s: number): P2[] => { const a = alto(s), b = bajo(s) + 0.16, ha = tierra(s, a) + 0.465 + SOBRE, hb = tierra(s, bajo(s)) + 0.225 + SOBRE, c = b + 0.5, w = P.en(s, 0, c); return [[a - 0.12, ha + 0.12 * (ha - hb) / (b - a)], [b, hb], [c, suelo(w[0], w[2]) + 0.03]]; };
     m.con(MAT.metal, () => { for (const [s0, s1] of [[S0, (S0 + S1) / 2 - 0.006], [(S0 + S1) / 2 + 0.006, S1]]) { const a = filas(s0), b = filas(s1); for (let k = 0; k < 2; k++) m.quad(q(s0, ...a[k]), q(s1, ...b[k]), q(s1, ...b[k + 1]), q(s0, ...a[k + 1]), C, [0, 1, 0]);

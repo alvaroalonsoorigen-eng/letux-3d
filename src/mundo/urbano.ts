@@ -6,6 +6,7 @@ import { Pared } from './pared';
 import { mallaDeportes } from './deportes';
 import { mallaPlaza } from './plaza';
 import { mallaPlazaDetalle } from './plazadetalle';
+import { mallaRibera } from './ribera';
 import { mallaViario, type Pegada } from './viario';
 import { alero, type Segmento } from './edificios';
 import { esMonumento } from './monumentos';
@@ -156,6 +157,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     return o;
   };
   mallaViario(d, suelo, m, segmentos, pegada, (P, s, g, alto) => { const [fx, , fz] = P.en(s, 0, 0); farola(P, s, g, alto); puestos.push([fx, fz]); });
+  mallaRibera(suelo, m, segmentos);
   for (const c of delCasco) {
     const pts = pares(c.p.filter((_, k) => k % 3 !== 1));
     let acc = azar(c.id) * 20, lado = azar(c.id + 1) < 0.5 ? 1 : -1;

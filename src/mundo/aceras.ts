@@ -24,6 +24,11 @@ const RETOCA: Record<string, number[]> = {
 };
 /** Acera de baldosa que pasa por delante del frontón y une la de la nave con la de la casa 44. */
 const FRENTE: PiezaFirme[] = [
+  // Cruce de la casa amarilla: la aérea de 2024 enseña el hormigón de la calle hasta z 293; más al sur, tierra rosada.
+  { mat: 'hormigon', color: '#cbc7be', p: [199.8, 285.9, 199.05, 288.3, 197.35, 293.4, 201.75, 293.4, 203.5, 286.55, 202.4, 286.1, 201.1, 285.8], h: [] },
+  // Ribera de la A-2307: explanada a la izquierda del puente y acera estrecha a la derecha (Street View, enero de 2025).
+  { mat: 'tierra', color: '#c4b59b', p: [-16.2, -201.9, -20.4, -218.4, -23.6, -217.6, -22.6, -213.4, -21.2, -208.4, -19.6, -202.6], h: [] },
+  { mat: 'hormigon', color: '#b9b3a6', alto: 0.12, p: [-10.3, -207.4, -9.5, -207.15, -12.85, -220.5, -13.65, -220.6], h: [] },
   { mat: 'baldosa', color: '#cbb794', alto: 0.09, p: [225.76, -125.96, 221.54, -120.25, 219.86, -115.92, 219.17, -113.54, 220.12, -112.95, 221.8, -118.6, 226.81, -125.42], h: [] },
   // Hormigón que se ve en la aérea de 2024 y faltaba: la explanada junto a la nave del norte, el alto del puente de la ribera y el arcén claro de la salida sur.
   { mat: 'hormigon', color: '#d3cdc1', p: [145.4, -251.8, 151.9, -249.3, 149.7, -243.4, 156.5, -244.1, 162.2, -241.2, 161.8, -240.9, 154.2, -241.8, 146.4, -235.9, 143.5, -240], h: [] },

@@ -3,7 +3,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute, U
 import { TACTIL } from '../../entrada';
 import { AGUJA, ANCHA, CARRIZO, CHOPERA, CORTEZA, ESCAMA, HIERBA, MENUDA, semilla } from './hojas';
 
-const V = (x: number, y: number, z: number) => new Vector3(x, y, z), ARRIBA = V(0, 1, 0);
+const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
 type Racimo = { c: Vector3; r: Vector3 };
 
 /** En móvil, menos piezas donde no se ven: una ramilla por racimo en vez de dos y una hoja menos en cada masa de zarza. */
@@ -29,6 +29,12 @@ class Obra {
       q.push(this.v(o.clone().add(d), n, c.clone().multiplyScalar(0.78 + 0.28 * u), x0 + (0.012 + ((s + 1) / 2) * 0.976) / 4, y0 + (0.006 + u * 0.988) / 2, o, k, 1));
     }
     for (let a = 0; a < tramos; a++) for (let s = 0; s < 2; s++) { const m = a * 3 + s; D.push(q[m], q[m + 1], q[m + 4], q[m], q[m + 4], q[m + 3]); }
+  }
+  /** Hoja larga de caña: cinta de una pieza que sale hacia `l`, sube, se arquea y acaba en punta. `gira` la ladea para que de perfil también se vea. */
+  cinta(o: Vector3, l: Vector3, largo: number, w: number, sube: number, cae: number, gira: number, c: Color, k: number) {
+    const i = V(-l.z, gira, l.x).normalize(), D = k < 0 ? this.extra : this.base, q: number[] = [], x0 = (CORTEZA % 4) / 4 + 0.18, en = (u: number) => o.clone().addScaledVector(l, largo * u * (1 - 0.18 * u)).add(V(0, largo * (sube * u - cae * u * u), 0));
+    [[0, 0.45], [0.3, 1], [0.65, 0.8], [1, 0]].forEach(([u, a]) => { const p = en(u), n = l.clone().multiplyScalar(0.45 * u).addScaledVector(i, 0.2 * gira).setY(0.9).normalize(), t = c.clone().multiplyScalar(0.72 + 0.34 * u); for (const s of a ? [-1, 1] : [0]) q.push(this.v(p.clone().addScaledVector(i, s * a * w), n, t, x0 + 0.004 * s, 0.2 + 0.1 * u, o, k, 1)); });
+    D.push(q[0], q[1], q[3], q[0], q[3], q[2], q[2], q[3], q[5], q[2], q[5], q[4], q[4], q[5], q[6]);
   }
   /** Tronco o rama por una línea de puntos con su grosor. `lisa` elige la corteza clara. */
   rama(pts: Vector3[], ra: number[], lados: number, c: Color, lisa: boolean, k: number, y0 = 0) {
@@ -227,21 +233,22 @@ export function mata(f: Forma): ReturnType<Obra['geo']> {
     return O.geo();
   }
   if (f === 'cana') {
-    // Caña de ribera (solo Letux): varas finas de altura y caída distintas, con las hojas largas saliendo a los lados y penacho en las más altas.
-    const vara = new Color('#c3c08a'), seca = new Color('#dccb98');
-    for (let k = 0; k < 13; k++) {
-      const a = k * 2.39996 + r() * 0.9, d = 0.8 * Math.sqrt((k + 0.4) / 13), y = 0.48 + 0.52 * r(), q = a + (r() - 0.5) * 2.2, l = (0.05 + 0.34 * r() * r()) * y, D = V(Math.cos(q), 0, Math.sin(q)), pas = r() < 0.2;
-      const en = (t: number) => V(Math.cos(a) * d, y * t * (1 - 0.06 * t), Math.sin(a) * d).addScaledVector(D, l * t * t * 1.6), tono = pas ? seca : b;
-      O.rama([en(-0.04), en(0.5), en(1)], [0.016, 0.014, 0.006], 3, (pas ? seca : vara).clone().multiplyScalar(0.78 + r() * 0.25), true, 1);
-      for (let i = 0; i < 4; i++) {
-        // Hoja larga y estrecha: sube pegada a la vara y se abre; unas caen y otras no.
-        const t = 0.34 + (i + r()) * 0.15, g = q + i * 3.1416 + (r() - 0.5) * 2.4, L = V(Math.cos(g), 0, Math.sin(g)), sube = r() < 0.3 ? -0.1 : 0.5 + 0.9 * r();
-        O.hoja(en(t), V(-L.z, 0, L.x).addScaledVector(L, (r() - 0.5) * 1.4).normalize(), L.clone().multiplyScalar(0.62).setY(sube * 0.45).normalize(), 0.045 + r() * 0.035, 0.11 + r() * 0.07, k % 2 ? HIERBA : CARRIZO, tono.clone().multiplyScalar((0.74 + 0.4 * t * y) * (0.86 + r() * 0.28)), L.clone().multiplyScalar(0.5).setY(0.8).normalize(), i % 2 ? -1 : 1.5, 0.95);
+    // Caña de ribera (solo Letux): vergas finas y apretadas que se vencen hacia el mismo lado, con hojas largas a un lado y a otro que se arquean y cuelgan, y penacho en las altas.
+    const vara = new Color('#cfcf92').multiplyScalar(1.5), seca = new Color('#e2d2a0'), N = TACTIL ? 15 : 26, va = V(0.8, 0, 0.6);
+    for (let k = 0; k < N; k++) {
+      const a = k * 2.39996 + r() * 0.9, d = 0.66 * Math.pow((k + 0.4) / N, 0.6), y = (0.55 + 0.45 * r()) * (1.04 - 0.3 * d), l = (0.12 + 0.42 * r() * r() + 0.2 * d) * y, D = V(Math.cos(a) * d * 0.8, 0, Math.sin(a) * d * 0.8).add(va).normalize(), pas = r() < 0.16, g0 = r() * 6.28;
+      const en = (t: number) => V(Math.cos(a) * d, y * t * (1 - 0.05 * t * t), Math.sin(a) * d).addScaledVector(D, l * t * t * (0.6 + 0.4 * t)), tono = pas ? seca : b;
+      O.rama([en(-0.04), en(0.45), en(0.8), en(1)], [0.0062, 0.0058, 0.004, 0.001], 3, (pas ? seca : vara).clone().multiplyScalar(0.74 + r() * 0.25), true, 1);
+      const H = pas ? 4 : TACTIL ? 8 : 10;
+      for (let i = 0; i < H; i++) {
+        // Alternas, en dos filas: las de abajo más secas y caídas, las de arriba tiesas y claras.
+        const t = 0.16 + (0.82 * (i + r() * 0.7)) / H, g = g0 + i * 3.1416 + (r() - 0.5) * 1.1, L = V(Math.cos(g), 0, Math.sin(g)).addScaledVector(va, 0.25).normalize(), c = tono.clone().lerp(seca, Math.max(0, 0.5 - t) * 1.1).multiplyScalar((0.8 + 0.45 * t) * (0.84 + r() * 0.32));
+        O.cinta(en(t), L, (0.3 + 0.17 * r()) * (1.1 - 0.35 * t), (TACTIL ? 0.021 : 0.0165) + r() * 0.007, 0.62 + 0.4 * t, 0.7 + 0.45 * r() - 0.3 * t, (r() - 0.5) * 1.5, c, i % 3 === 1 ? 1.5 : i % 3 ? -1 : 1.3);
       }
-      if (y > 0.7) O.hoja(en(0.92), V(-D.z, 0, D.x), en(1).sub(en(0.8)).normalize(), 0.05 + r() * 0.03, 0.08 + r() * 0.05, CARRIZO, tono.clone().multiplyScalar(1.1), ARRIBA, 1.2, 0.9);
+      if (y > 0.76 && k % 2) for (let i = 0; i < 6; i++) O.cinta(en(0.86 + i * 0.025), D.clone().addScaledVector(V(-D.z, 0, D.x), (i % 2 ? 0.22 : -0.22) * r()).normalize(), 0.13 + 0.05 * r(), 0.0065, 1.25 - 0.1 * i, 0.95, 0.6, new Color('#dccaa4').multiplyScalar(1 + r() * 0.25), i % 3 ? -1 : 1.6); // penacho
     }
     // Brotes bajos: cierran el pie de la mata, cada uno a su altura.
-    for (let k = 0; k < 11; k++) { const a = k * 2.39996 + r(), d = 0.3 + 0.62 * r(), g = r() * 3.1416, h = 0.13 + 0.22 * r() * r() * 1.6; O.hoja(V(Math.cos(a) * d, -0.02, Math.sin(a) * d), V(Math.cos(g), 0, Math.sin(g)), V(Math.cos(a) * 0.35, 1, Math.sin(a) * 0.35), 0.17 + r() * 0.12, h, k % 3 ? CARRIZO : HIERBA, b.clone().multiplyScalar(0.68 + r() * 0.24), V(Math.cos(a) * 0.4, 0.9, Math.sin(a) * 0.4).normalize(), k % 2 ? 1.2 : -1, 1); }
+    for (let k = 0; k < 26; k++) { const a = k * 2.39996 + r(), d = 0.12 + 0.6 * Math.sqrt(r()), L = V(Math.cos(a + r() - 0.5), 0, Math.sin(a + r() - 0.5)); O.cinta(V(Math.cos(a) * d, -0.02, Math.sin(a) * d), L, 0.2 + 0.16 * r(), 0.017 + r() * 0.008, 0.9 + 0.7 * r(), 0.55 + 0.5 * r(), (r() - 0.5) * 1.5, b.clone().lerp(seca, r() < 0.3 ? 0.7 : 0.1).multiplyScalar(0.72 + r() * 0.3), k % 2 ? 1.3 : -1); }
     return O.geo();
   }
   // Láminas estrechas que nacen de un pie común y se abren en abanico: de cerca no se ve ningún corte recto en el suelo.

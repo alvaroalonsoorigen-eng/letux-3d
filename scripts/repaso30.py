@@ -66,6 +66,9 @@ for q in json.load(open(R + '/scripts/repaso30-revision.json'))['cambios']:
     else: assert quita(q['x'], q['z']), q
     revisados += 1
 for a, (x, z, X, Z, ra, es, al) in acera: a[:] = [X, Z, ra or a[2], es, al or a[4]]
+# Ribera de la A-2307: los chopos, uno a uno, donde se ven sus troncos en Street View.
+for x, z in r['ribera']['quita']: assert quita(x, z), (x, z)
+for a in r['ribera']['pon']: A.append(list(a))
 # Fichas de fachada (foto del Catastro), tapias y anchura de calles corregidas al final.
 for e in d['edificios']: e.get('fachada', {}).update(r['fichas'].get(e['id'], {}))
 # Cuerpos de casa que la foto y la aérea enseñan de otra manera que el Catastro: se juntan, se recortan o se separan.
@@ -75,7 +78,12 @@ def cambia(e, c): e['fachada'].update(c.get('fachada', {})); e.update({k: v for 
 for e in E: cambia(e, q['cambia'].get(e['id'], {})) if e['id'] in q['cambia'] else None
 for p in q['pon']: n = json.loads(json.dumps(next(e for e in E if e['id'] == p['de']))); cambia(n, p); E.append(n)
 for h in d['huertos']: h['p'] = r['huertos'].get(h['id'], h['p'])  # los surcos paran en la linde, no en el camino
+# Tapias de otro trazado y tapias que faltaban: las nuevas van al final y llevan marca, para que repetir el paso no las acumule.
+while d['tapiaTipos'][-1].get('r30'): d['tapiaTipos'].pop(); d['tapias'].pop()
+for i, p in r['tapias_linea'].items(): d['tapias'][int(i)] = p
 for i, t in r['tapias'].items(): d['tapiaTipos'][int(i)].update(t)
+for q in r['tapias_pon']: d['tapias'].append(q['p']); d['tapiaTipos'].append({**q['t'], 'r30': 1})
+d['mobiliario'] = r['mobiliario']
 for c in list(d['calles']):
     q = r['calles'].get(str(c['id']))
     if not q or q['ancho'] == c['ancho']: continue

@@ -86,6 +86,11 @@ export function bordillo(m: Malla, L: P2[], y: Suelo, cae: number, fuera: number
       m.quad(q(A, ancho - 0.007, 0), q(B, ancho - 0.007, 0), q(B, ancho, -0.02), q(A, ancho, -0.02), c, [f[0], 0.5, f[2]]);
       m.quad(q(A, ancho, -0.02), q(B, ancho, -0.02), q(B, ancho + 0.01, -cae), q(A, ancho + 0.01, -cae), c, f);
     }
+    // Tapa de los extremos: sin ella el bordillo abierto se veía hueco desde la punta.
+    if (Math.hypot(L[0][0] - L[L.length - 1][0], L[0][1] - L[L.length - 1][1]) > 0.3) for (const [s, g] of [[0.005, -1], [total - 0.005, 1]]) {
+      const A = en(s), B = en(s - g * 0.05), n: V3 = [(A.p[0] - B.p[0]) / 0.05, 0, (A.p[1] - B.p[1]) / 0.05], q = (o: number, dy: number): V3 => [A.p[0] + A.f[0] * o, y(A.p[0], A.p[1]) + dy, A.p[1] + A.f[1] * o];
+      m.quad(q(-0.02, 0.004), q(ancho - 0.007, 0.002), q(ancho + 0.01, -cae), q(-0.02, -cae), '#8f897c', n);
+    }
     // Fondo de las juntas
     for (let i = 0; i + 1 < cortes.length; i++) { const A = en(cortes[i]), B = en(cortes[i + 1]), q = (e: typeof A, o: number, dy: number): V3 => [e.p[0] + e.f[0] * o, y(e.p[0], e.p[1]) + dy, e.p[1] + e.f[1] * o]; m.quad(q(A, 0, -0.02), q(B, 0, -0.02), q(B, ancho - 0.02, -0.02), q(A, ancho - 0.02, -0.02), '#4d473d', ARRIBA); m.quad(q(A, ancho - 0.02, -0.02), q(B, ancho - 0.02, -0.02), q(B, ancho - 0.01, -cae), q(A, ancho - 0.01, -cae), '#4d473d', [A.f[0], 0, A.f[1]]); }
   });

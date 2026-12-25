@@ -95,7 +95,7 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
 
   // ==== Lo visto ====
   // Faroles de pared.
-  for (const [x, z] of [[232.9, -145], [190.9, -76.8], [200.4, -68.4], [201.1, -91.7], [150.6, -0.5], [155.6, -12.9], [123.8, 29.2], [178.3, 94], [213, 122.2], [203, 113.8], [206.4, 131.3], [211.3, 155.8], [227.5, 60.1], [212.6, -113.5], [-9.4, -121.5], [-23.4, -78.4], [-6.7, -150], [142.4, 139.8], [154.4, 260.4], [-26.1, 19.9], [-24.4, 31.5]] as P2[]) { const q = pegada(x, z, 4.6); if (q) colgar(q.P, q.s, q.g); }
+  for (const [x, z] of [[232.9, -145], [190.9, -76.8], [200.4, -68.4], [201.1, -91.7], [150.6, -0.5], [155.6, -12.9], [123.8, 29.2], [178.3, 94], [213, 122.2], [203, 113.8], [206.4, 131.3], [211.3, 155.8], [227.5, 60.1], [212.6, -113.5], [-9.4, -121.5], [-23.4, -78.4], [-6.7, -150], [142.4, 139.8], [154.4, 260.4], [-26.1, 19.9], [-24.4, 31.5], [-16, -101.6], [119.7, 238.6], [16.2, -128]] as P2[]) { const q = pegada(x, z, 4.6); if (q) colgar(q.P, q.s, q.g); }
   // Diseminados 24: en la esquina derecha y más alta que las demás (foto del Catastro).
   { const q = pegada(238.2, 301.5, 5.6); if (q) colgar(q.P, q.s, q.g, 4.8); }
   // Cruce de la avenida de Aragón con la carretera: paso de peatones, bancos y señales.
@@ -122,7 +122,7 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   { const p = alBorde(332.7, -354.6, 1.2); flecha(p[0], p[1], [p[0] - 2.7, p[1] - 3.4], ['LETUX', 'SAMPER']); } { const p = alBorde(370.6, -335.8, 0.8), e = eje(...p); poblado(p[0], p[1], [p[0] + e.u[0] * 9, p[1] + e.u[1] * 9], 'LETUX'); }
   // Postes de hormigón con luz y su tendido.
   const virgen = [[177.9, 356.4], [171.6, 388], [166.3, 416.3], [147.9, 454.5]].map(([x, z]) => posteLuz(x, z)); for (let k = 0; k + 1 < virgen.length; k++) cable(virgen[k], virgen[k + 1], 0.55);
-  posteLuz(180.2, 351.4, 7, true, false);
+  posteLuz(180.2, 351.4, 7, true, false); posteLuz(106.1, 223.9, 7, true, false);
   posteLuz(380.1, -323.1); cable(posteLuz(292.7, -217.3), posteLuz(268, -194.7), 0.6);
   const carr = [posteLuz(282.3, -67.8), posteLuz(290.6, -102.4), posteLuz(297, -133.1)]; cable(carr[0], carr[1], 0.6); cable(carr[1], carr[2], 0.45);
   // Camino del Cementerio, acera sur delante del solar: dos postes de madera juntos, el árbol en su alcorque y el cable hacia las casas (Street View, enero de 2025; sitio estimado a un metro).
