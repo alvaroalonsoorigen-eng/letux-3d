@@ -2,17 +2,17 @@
 import { BufferGeometry, BufferAttribute, InterleavedBuffer, InterleavedBufferAttribute, Mesh, Sphere, Vector3, type Material } from 'three';
 import { registrarSuelo, type Datos } from '../datos';
 import { expande, type Tramo } from './codec';
-import { baja } from '../baja';
+import { avance, baja } from '../baja';
 import Trabajador from './celda.worker?worker&inline';
 
 type Ficha = { capa: string; i: number; j: number; o: number[]; esc: number; r: number; grande: number; medio: number; p: Tramo; n: Tramo; c: Tramo; m: Tramo | null; x: Tramo };
 type Cabecera = { mallas: Ficha[]; suelos: { x0: number; z0: number; paso: number; nx: number; nz: number; v: Tramo }[]; segs: [number, number]; cables: [number, number]; matas: [number, number]; celdas: string[] };
 export type Pieza = { capa: string; g: BufferGeometry; o: number[]; esc: number; r: number; grande: number; medio: number; total: number };
-export type Pueblo = { mallas: Pieza[]; segs: Float32Array; cables: Float32Array; matas: Float32Array; celdas: Set<string> };
+export type Pueblo = { mallas: Pieza[]; segs: Float32Array; cables: Float32Array; matas: Float32Array; celdas: Set<string>; /** Carreteras y caminos alejados: bajan cuando ya se puede entrar. Cada pieza se abre al colocarla. */ lejana: () => Promise<(() => Pieza)[]> };
 
-async function lee(n: string): Promise<{ cab: Cabecera; b: Uint8Array }> {
+async function lee(n: string, avisa?: (parte: number) => void, luego = false): Promise<{ cab: Cabecera; b: Uint8Array }> {
   const id = 'coc-' + n.replace(/\W/g, '-'), dentro = document.getElementById(id)?.textContent;
-  const z = await baja(dentro ? 'data:application/octet-stream;base64,' + dentro : `${import.meta.env.BASE_URL}cocido/${n}${import.meta.env.MARCA}`);
+  const z = await baja(dentro ? 'data:application/octet-stream;base64,' + dentro : `${import.meta.env.BASE_URL}cocido/${n}${import.meta.env.MARCA}`, dentro ? undefined : avisa, luego && !dentro);
   const a = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), L = new DataView(a).getUint32(0, true);
   return { cab: JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, L))) as Cabecera, b: new Uint8Array(a, 4 + L) };
 }
@@ -36,13 +36,15 @@ function monta(f: Ficha, l: Listas): Pieza {
   return { capa: f.capa, g, o: f.o, esc: f.esc, r: f.r, grande: f.grande, medio: f.medio, total: f.x[1] };
 }
 
-export async function cargarPueblo(d: Datos): Promise<Pueblo> {
-  const { cab, b } = await lee('base.letux'), f32 = ([o, n]: [number, number]) => new Float32Array(b.slice(o, o + n * 4).buffer);
+/** `d` puede llegar más tarde: lo grande empieza a bajar ya, sin esperar a los datos. */
+export async function cargarPueblo(datos: Datos | Promise<Datos>): Promise<Pueblo> {
+  const [{ cab, b }, d] = await Promise.all([lee('base.letux', avance.pon), datos]), f32 = ([o, n]: [number, number]) => new Float32Array(b.slice(o, o + n * 4).buffer);
   for (const s of cab.suelos) {
     const v = expande(b.subarray(s.v[0]), s.v), en = (x: number, z: number) => v[Math.round((z - s.z0) / s.paso) * s.nx + Math.round((x - s.x0) / s.paso)];
     registrarSuelo(d, { x0: s.x0, z0: s.z0, x1: s.x0 + (s.nx - 1) * s.paso, z1: s.z0 + (s.nz - 1) * s.paso, dentro: (x, z) => en(x, z) > -32768, y: (x, z) => en(x, z) / 200 });
   }
-  return { mallas: cab.mallas.map((f) => pieza(f, b)), segs: f32(cab.segs), cables: f32(cab.cables), matas: f32(cab.matas), celdas: new Set(cab.celdas) };
+  return { mallas: cab.mallas.map((f) => pieza(f, b)), segs: f32(cab.segs), cables: f32(cab.cables), matas: f32(cab.matas), celdas: new Set(cab.celdas),
+    lejana: () => lee('lejana.letux', undefined, true).then(({ cab: c, b: q }) => c.mallas.map((f) => () => pieza(f, q))) };
 }
 
 let hilo: Worker | null = null, sinHilo = false;

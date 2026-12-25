@@ -194,6 +194,8 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.uv = q / t; s.fuerza = rel;
     bool revoco = tipo == 3. || tipo == 7.;
     vec3 g = revoco ? granoVario(s.uv, capa, 0.5) : grano(s.uv, capa, f);
+    // Los agujeros negros de la foto se quedan en picaduras del tono de la piedra.
+    if (tipo == 1. && capa == 0.) g = max(g, vec3(0.3));
     s.c = c * g;
     s.rel = relie(s.uv, capa).rgb;
     if (revoco) {

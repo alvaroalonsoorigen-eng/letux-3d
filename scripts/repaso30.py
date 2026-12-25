@@ -68,6 +68,7 @@ for q in json.load(open(R + '/scripts/repaso30-revision.json'))['cambios']:
 for a, (x, z, X, Z, ra, es, al) in acera: a[:] = [X, Z, ra or a[2], es, al or a[4]]
 # Fichas de fachada (foto del Catastro), tapias y anchura de calles corregidas al final.
 for e in d['edificios']: e.get('fachada', {}).update(r['fichas'].get(e['id'], {}))
+for h in d['huertos']: h['p'] = r['huertos'].get(h['id'], h['p'])  # los surcos paran en la linde, no en el camino
 for i, t in r['tapias'].items(): d['tapiaTipos'][int(i)].update(t)
 for c in list(d['calles']):
     q = r['calles'].get(str(c['id']))

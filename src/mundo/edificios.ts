@@ -772,7 +772,7 @@ function exacta(m: Malla, P: Pared, c: Ctx, t: string, [cx, w, vuelo, a0, a1, al
     return;
   }
   if (rc) recercado(m, P, h, 0.13, rc, t !== 'B');
-  ventanaR(c.mm, m, P, h, { reja: t === 'R' || t === 'S', persiana: t === 'V' || t === 'S' || t === 'B' ? 0.99 : 0, colorPersiana: f.kp, alfeizar: t === 'B' || t === 'v' ? undefined : f.lo ?? c.alfeizar, carp: c.carp, pared, prof: 0.2, sem, metal: f.pv === 1 });
+  ventanaR(c.mm, m, P, h, { reja: t === 'R' || t === 'S', persiana: t === 'V' || t === 'S' || t === 'B' ? 0.99 : 0, colorPersiana: f.kp, alfeizar: t === 'B' || t === 'v' ? undefined : f.lo ?? c.alfeizar, carp: c.carp, pared: t === 'v' && f.z && f.zc && f.zc !== 'piedra' && h.y1 - gs < (f.zh ?? 0.8) ? f.zc : pared, prof: 0.2, sem, metal: f.pv === 1 }); // el derrame de un ventanuco metido en el zócalo es del color del zócalo
   if (t === 'B') balconR(m, c.mm, P, Math.max(0.1, s - vuelo / 2), Math.min(P.L - 0.1, s + vuelo / 2), h.y0, f.lo ?? LOSA);
 }
 function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => number) {

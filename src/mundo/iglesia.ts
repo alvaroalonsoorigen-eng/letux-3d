@@ -7,8 +7,8 @@ import { kit } from './kit';
 import { al, APLANTILLADO, arco, cuadro, esfera, LABRADA, LADRILLO, obra, type P2, Plano, tono, torno, tubo, vano } from './obra';
 import { ancho, corre, esquina, farolCorona, lados, MAMPUESTO, rebajado } from './cantera';
 
-const PIEDRA = '#b9a085', SILLAR = ['#bca688', '#b19b7d', '#c4b093'], LABRA = '#bfa57d', LAD = '#a87a5a', LAD2 = '#b58a68', CORN = '#ad8c65', TEJAS = ['#8d7a63', '#9a836a', '#7f6f5c', '#a08468'], TEJA = '#8a7c85';
-const AZUL = '#66798f', AZUL2 = '#426189', NEGRO = '#1c1d1f', PIZARRA = '#474c53', SOMBRA = '#241e19';
+const PIEDRA = '#b4a289', SILLAR = ['#b8a88c', '#ac9b80', '#c0b196'], LABRA = '#baa684', LAD = '#a87a5a', LAD2 = '#b58a68', CORN = '#ad8c65', TEJAS = ['#8d7a63', '#9a836a', '#7f6f5c', '#a08468'], TEJA = '#8a7c85';
+const AZUL = '#717e8b', AZUL2 = '#4c617a', NEGRO = '#1c1d1f', PIZARRA = '#474c53', SOMBRA = '#241e19';
 
 export function iglesia(m: Malla, d: Malla, suelo: (x: number, z: number) => number, segs: Segmento[]) {
   const K = kit(m, d, segs), O = obra(m, d);
@@ -158,7 +158,10 @@ export function iglesia(m: Malla, d: Malla, suelo: (x: number, z: number) => num
       }
     });
     // Puerta de chapa azul: dos hojas con su postigo, clavos cuadrados en filas y tiradores negros.
-    const z = -0.34; P.con(m, MAT.metal, () => P.fondo(m, puerta, z, AZUL)); P.con(m, MAT.metal, () => { P.rect(m, 6.77, 9.35, 0.02, 1.52, z + 0.004, AZUL2); P.rect(m, e - 0.012, e + 0.012, 0, 3.9, z + 0.008, '#20262e'); });
+    const z = -0.34; P.con(m, MAT.metal, () => P.fondo(m, puerta, z, AZUL)); P.con(m, MAT.metal, () => { P.rect(m, 6.77, 9.35, 0.02, 1.3, z + 0.004, AZUL2);
+      // La pintura se va aclarando hacia arriba, con restregones y salpicaduras de óxido.
+      for (let i = 0; i < 6; i++) { const f = (i + 0.5) / 6, h = 1.3 + i * 0.08, q = (a: string, b: string) => '#' + [1, 3, 5].map((k) => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - f) + parseInt(b.slice(k, k + 2), 16) * f).toString(16).padStart(2, '0')).join(''); P.rect(m, 6.77, 9.35, h, h + 0.08, z + 0.004, q(AZUL2, AZUL)); }
+      for (let i = 0; i < 44; i++) { const r = azar(i * 3.7), x = 6.85 + 2.4 * azar(i * 5.1), h = 0.1 + 1.9 * r * r, w = 0.012 + 0.05 * azar(i * 7.7), g = 0.02 + 0.09 * azar(i * 2.9); P.fondo(m, Array.from({ length: 9 }, (_, k): P2 => { const a = (k / 9) * 6.2832, q = 0.6 + 0.5 * azar(i * 11 + k); return [Math.max(6.78, Math.min(9.34, x + Math.cos(a) * w * q)), Math.max(0.03, h + Math.sin(a) * g * q)]; }), z + 0.0055 + i * 0.0001, i % 4 ? tono(h > 1.4 ? '#75818d' : '#546881', azar(i), 0.05).getStyle() : '#55585f'); } P.rect(m, e - 0.012, e + 0.012, 0, 3.9, z + 0.008, '#20262e'); });
     P.con(d, MAT.metal, () => { for (const g of [-1, 1]) { const X = (s: number) => e + g * s, lin = (a: number, b: number, h0: number, h1: number) => P.rect(d, Math.min(X(a), X(b)), Math.max(X(a), X(b)), h0, h1, z + 0.009, '#232b35'); lin(0.2, 0.21, 0.19, 2.15); lin(1.08, 1.09, 0.19, 2.15); lin(0.2, 1.09, 0.19, 0.2); lin(0.2, 1.09, 2.14, 2.15);
       const clavo = (s: number, h: number) => { const c = X(s), t = 0.036, k = P.en(c, h, z + 0.035); if (azar(s * 31 + h * 17 + g) < 0.13) return; const q: P2[] = [[c - t, h - t], [c + t, h - t], [c + t, h + t], [c - t, h + t]]; q.forEach((a, i) => { const b = q[(i + 1) % 4]; d.tri(P.en(...a, z + 0.006), P.en(...b, z + 0.006), k, '#33251f', P.dir((a[0] + b[0]) / 2 - c, (a[1] + b[1]) / 2 - h, 0.06)); }); };
       for (const h of [3.25, 2.75, 2.24, 1.53, 0.99, 0.12]) for (const s of [0.1, 0.36, 0.58, 0.8, 1.2]) if (s < 1 || h < 3) clavo(s, h); for (const h of [3.76, 3.5, 3, 2.49, 1.9, 1.27, 0.56]) clavo(0.1, h); clavo(0.36, 3.76); for (const h of [2.49, 1.9, 1.27, 0.56]) clavo(1.2, h);

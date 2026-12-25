@@ -137,8 +137,9 @@ function AltaDefinicion({ datos }: { datos: Datos }) {
 }
 
 export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales; pueblo: Pueblo }) {
+  const { invalidate } = useThree();
   const sol = useRef<DirectionalLight>(null);
-  const { fijas, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
+  const { fijas, calle, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
     const t0 = performance.now();
     const M: Record<string, Material> = { base: materialMuros(mats), calle: materialMuros(mats, 2), urbano: materialMuros(mats, 3) };
     const rio = materialMuros(mats, 1);
@@ -157,8 +158,15 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       return [x, z];
     };
     const cables = new BufferGeometry(); cables.setAttribute('position', new Float32BufferAttribute(pueblo.cables, 3));
-    return { fijas, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
+    return { fijas, calle: M.calle, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
   }, [datos, mats, pueblo]);
+  // Lo alejado, cuando ya está todo lo de cerca: unas pocas piezas cada vez, para que no se note el tirón. Si falla la red, se vuelve a pedir.
+  useEffect(() => {
+    let fin = false, reloj = 0; const cola: (() => Pieza)[] = [];
+    const pon = () => { if (fin) return; const t = performance.now(); while (cola.length && performance.now() - t < 3) fijas.add(malla(cola.shift()!(), calle, false)); invalidate(); if (cola.length) reloj = window.setTimeout(pon, 40); };
+    const pide = () => { pueblo.lejana().then((q) => { cola.push(...q); pon(); }, () => { if (!fin) reloj = window.setTimeout(pide, 15000); }); };
+    pide(); return () => { fin = true; clearTimeout(reloj); };
+  }, [fijas, calle, pueblo, invalidate]);
 
   // Los de la plaza ya van en los datos (repaso30), en el sitio que enseña la foto.
   const arboles = useMemo(() => deLetux(datos.arboles ?? [], []), [datos]);
@@ -176,7 +184,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <Detalles pueblo={pueblo} mat={fino} />
       <lineSegments geometry={cables}><lineBasicMaterial color="#2a2623" /></lineSegments>
       <Arboles lista={arboles} suelo={suelo} />
-      <Matas lista={pueblo.matas} traduce={matas} />
+      <Matas lista={pueblo.matas} traduce={matas} suelo={suelo} />
       <Jardin suelo={suelo} />
       <AltaDefinicion datos={datos} />
       <Calidad />

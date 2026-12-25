@@ -36,7 +36,7 @@ function monta(lista: Arbol[], suelo: (x: number, z: number) => number) {
     const t = azar(a.x * 31 + a.z), t2 = azar(a.z * 17 - a.x * 3), t3 = azar(a.x * 7.3 + a.z * 5.1), [r0, h0] = TALLA[a.porte], sx = a.r / r0, sy = a.h / h0, g = 0.3;
     // El pie va a la cota más baja de su contorno: en una ladera el tronco entra en la tierra y no flota.
     const y = Math.min(suelo(a.x, a.z), suelo(a.x + g, a.z), suelo(a.x - g, a.z), suelo(a.x, a.z + g), suelo(a.x, a.z - g)); P.set([a.x, y, a.z], i * 3); H[i] = Math.max(a.h, a.r * 2);
-    q.setFromAxisAngle(eje.set(0, 1, 0), t * Math.PI * 2); inc.setFromAxisAngle(eje.set(Math.cos(t2 * 6.28), 0, Math.sin(t2 * 6.28)), a.porte === 'cipres' || a.porte === 'abeto' ? 0.012 : 0.05 * t3);
+    q.setFromAxisAngle(eje.set(0, 1, 0), t * Math.PI * 2); inc.setFromAxisAngle(eje.set(Math.cos(t2 * 6.28), 0, Math.sin(t2 * 6.28)), a.porte === 'cipres' || a.porte === 'abeto' || a.porte === 'cedro' ? 0.012 : 0.05 * t3);
     mt.compose(new Vector3(a.x, y, a.z), inc.multiply(q), new Vector3(sx * (0.95 + t2 * 0.1), sy, sx * (0.95 + t3 * 0.1))).toArray(M, i * 16);
     mt.makeScale(a.r * 2 * AIRE_ESTAMPA, a.h * AIRE_ESTAMPA, a.r * 2 * AIRE_ESTAMPA).setPosition(a.x, y, a.z).toArray(E, i * 16);
     const l = 0.84 + t * 0.3, c = (t3 - 0.5) * 0.2, w = a.tono ?? [1, 1, 1]; k.setRGB(l * (1 + c) * w[0], l * (1 + c * 0.25) * w[1], l * (1 - c * 0.6) * w[2]).toArray(C, i * 3);

@@ -1,6 +1,6 @@
 import { Color, ShapeUtils, SRGBColorSpace, Vector2 } from 'three';
 import FIRMES from '../../scripts/firmes.json';
-import { remataAceras, type PiezaFirme } from './aceras';
+import { altoEn, remataAceras, type PiezaFirme } from './aceras';
 export type { PiezaFirme };
 import RELLENOS from './rellenos.json';
 import { alturaSuelo, alturaTerreno, azar, caja, dentro, pares, type Calle, type Datos } from '../datos';
@@ -46,7 +46,15 @@ function corta(q: P2[], a: number, b: number, c: number): P2[] {
   return o;
 }
 /** Junto a la acera del lado este de la plaza el firme pasa por debajo de su baldosa: con la cota de la acera asomaba en cuñas por encima. */
-const cotaFirme = (d: Datos, x: number, z: number) => ((x > -5 && x < 7 && z > -24.3 && z < 5.7) || (x > -22.6 && x < -19 && z > -22 && z < -17.5) ? Math.min(alturaSuelo(d, x, z), alturaTerreno(d, x, z)) : alturaSuelo(d, x, z));
+const cotaFirme = (d: Datos, x: number, z: number) => ((x > -5 && x < 7 && z > -24.3 && z < 5.7) || (x > -22.6 && x < -19 && z > -22 && z < -17.5) || (x > 217 && x < 243 && z > -128 && z < -98) ? Math.min(alturaSuelo(d, x, z), alturaTerreno(d, x, z)) : alturaSuelo(d, x, z));
+/** Triángulo de un cabo que baja a ras: se parte hasta que siga la rampa. */
+function parte(m: Malla, a: V3, b: V3, c: V3, y: (x: number, z: number) => number, color: string) {
+  const l = [Math.hypot(a[0] - b[0], a[2] - b[2]), Math.hypot(b[0] - c[0], b[2] - c[2]), Math.hypot(c[0] - a[0], c[2] - a[2])], k = l.indexOf(Math.max(...l));
+  if (l[k] < 0.55) { m.tri(a, b, c, color, [0, 1, 0]); return; }
+  const [p, q, r] = k === 0 ? [a, b, c] : k === 1 ? [b, c, a] : [c, a, b], X = (p[0] + q[0]) / 2, Z = (p[2] + q[2]) / 2, M: V3 = [X, y(X, Z), Z];
+  parte(m, p, M, r, y, color); parte(m, M, q, r, y, color);
+}
+
 /** Cubre un contorno con triángulos cortados por los mismos planos que el terreno: apoya entero, sin hundirse ni flotar. */
 function manto(m: Malla, d: Datos, f: PiezaFirme, sobre: number, giro: (x: number, z: number) => number) {
   const { x0, z0, paso } = d.casco, r = pares(f.p), hs = f.h.map(pares), todos = [...r, ...hs.flat()], V = (q: P2[]) => q.map((v) => new Vector2(...v));
@@ -55,9 +63,10 @@ function manto(m: Malla, d: Datos, f: PiezaFirme, sobre: number, giro: (x: numbe
     for (let i = Math.floor((b.x0 - x0) / paso); x0 + i * paso < b.x1; i++) for (let j = Math.floor((b.z0 - z0) / paso); z0 + j * paso < b.z1; j++) {
       const X = x0 + i * paso, Z = z0 + j * paso, D = X + Z + paso, c = corta(corta(corta(corta(T, -1, 0, -X), 1, 0, X + paso), 0, -1, -Z), 0, 1, Z + paso);
       if (c.length > 2) for (const g of [1, -1]) {
-        const v = corta(c, g, g, g * D).map(([x, z]): V3 => [x, cotaFirme(d, x, z) + sobre, z]); if (v.length < 3) continue;
+        const v = corta(c, g, g, g * D).map(([x, z]): V3 => [x, cotaFirme(d, x, z) + (f.baja ? sobre - (f.alto ?? 0) + altoEn(f, x, z) : sobre), z]); if (v.length < 3) continue;
         m.giro = giro(v.reduce((a, q) => a + q[0], 0) / v.length, v.reduce((a, q) => a + q[2], 0) / v.length);
-        for (let k = 1; k + 1 < v.length; k++) m.tri(v[0], v[k], v[k + 1], f.color, [0, 1, 0]);
+        const cabo = f.baja?.some(([x, z]) => v.some((q) => Math.hypot(q[0] - x, q[2] - z) < 4)), Y = (x: number, z: number) => cotaFirme(d, x, z) + sobre - (f.alto ?? 0) + altoEn(f, x, z);
+        for (let k = 1; k + 1 < v.length; k++) if (cabo) parte(m, v[0], v[k], v[k + 1], Y, f.color); else m.tri(v[0], v[k], v[k + 1], f.color, [0, 1, 0]);
       }
     }
   }
@@ -82,7 +91,7 @@ function mallaFirmes(d: Datos, m: Malla) {
     const mat = MAT[f.mat as keyof typeof MAT], sobre = COTA_FIRME + (f.alto ?? 0);
     // El firme de la calzada va en la lámina común (lamina.ts); las aceras en alto siguen siendo piezas macizas.
     if (!f.alto && EN_LAMINA.includes(f.mat)) { apunta(pares(f.p), f.h.map(pares), 0.13, mat, f.color, quietas.includes(f)); if (!quietas.includes(f)) continue; }
-    m.con(mat, () => manto(m, d, f, sobre, f.mat === 'adoquin' ? giro : () => 0)); m.giro = 0;
+    m.con(mat, () => manto(m, d, f, sobre, f.mat === 'adoquin' || f.mat === 'baldosa' ? giro : () => 0)); m.giro = 0;
     // Canto: el de la acera baja hasta la calzada; el del firme se deshace en tierra. Contra una pared u otra pieza igual de alta no hace falta.
     const seco = (x: number, z: number) => { const o = firmeEn(x, z); return (!!o && (o.alto ?? 0) + 0.02 >= (f.alto ?? 0)) || enCasa(x, z) || (!f.alto && enPlaza(x, z)); };
     for (const r of [f.p, ...f.h]) {
@@ -90,7 +99,7 @@ function mallaFirmes(d: Datos, m: Malla) {
       m.con(MAT.hormigon, () => { const q = pares(r); q.forEach((a, k) => { const b = q[(k + 1) % q.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.02) return;
         let nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (firmeEn(mx + nx * 0.03, mz + nz * 0.03) === f) { nx = -nx; nz = -nz; }
         if (seco(mx + nx * 0.05, mz + nz * 0.05)) return;
-        const n = Math.max(1, Math.ceil(L / 1.5)), v = (t: number, h: number): V3 => { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; return [x, y(x, z) + h, z]; };
+        const n = Math.max(1, Math.ceil(L / (f.baja ? 0.4 : 1.5))), v = (t: number, h: number): V3 => { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; return [x, y(x, z) + (h > 0 && f.baja ? COTA_FIRME + altoEn(f, x, z) : h), z]; };
         for (let i = 0; i < n; i++) m.quad(v(i / n, sobre), v((i + 1) / n, sobre), v((i + 1) / n, -0.1), v(i / n, -0.1), '#a49d90', [nx, 0, nz]);
       }); });
     }
@@ -241,7 +250,7 @@ function trazaCalles(d: Datos): Malla {
     }
     }
   }
-  const L = new Lamina(d, { duro: COTA_FIRME, tierra: 0.1, hunde: 0.03, giro, y: (x, z) => cotaFirme(d, x, z), tapan: PIEZAS.filter((f) => f.alto).map((f) => f.p) });
+  const L = new Lamina(d, { duro: COTA_FIRME, tierra: 0.1, hunde: 0.03, giro, arcen: (x, z) => tonoSuelo(d, x, z, '#80766a', 0.3), sigue: (x, z) => plazas.some((q) => q.p.some((v, k) => k % 2 === 0 && Math.hypot(v + 10, q.p[k + 1] + 10) < 25) && dentro(x, z, q.p)), y: (x, z) => cotaFirme(d, x, z), tapan: PIEZAS.filter((f) => f.alto).map((f) => f.p) });
   L.pinta(m); for (const f of rayas) f(L);
   return m;
 }

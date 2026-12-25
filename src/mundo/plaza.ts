@@ -265,11 +265,11 @@ function placita(d: Datos, m: Malla, segs: [number, number, number, number][]) {
     m.con(MAT.metal, () => { torno(m, x, z, g, [[0, 0.2], [0.05, 0.2], [0.08, 0.15], [0.16, 0.14], [0.2, 0.115], [0.82, 0.105], [0.85, 0.135], [0.9, 0.135], [0.93, 0.115], [1, 0.12], [1.06, 0.15], [1.1, 0.13], [1.17, 0.08], [1.21, 0.035], [1.26, 0.04], [1.3, 0.004]], H, 18);
       torno(m, x + 0.08, z + 0.3, g, [[0, 0.2], [0.09, 0.22], [0.1, 0.2], [0.05, 0.17], [0.045, 0.001]], H, 16); varilla(m, [x + 0.02, g + 0.72, z + 0.09], [x + 0.045, g + 0.72, z + 0.2], 0.016, '#8f9598'); });
     punto(x, z, 0.2); }
-  // Monolito de piedra blanca con su placa oscura hacia la calle.
-  { const x = 213.3, z = -90, g = y(x, z), A: [number, number, number][] = [[-0.05, 0.44, 0.27], [0.35, 0.42, 0.26], [0.8, 0.38, 0.24], [1.1, 0.35, 0.21], [1.22, 0.24, 0.15]], n = 9;
-    const q = (i: number, k: number): V3 => { const [h, a, b] = A[i], t = (k / n) * 6.283, e = 0.93 + 0.14 * azar('mo' + (k % n) + i), u = Math.cos(t) * a * e, v = Math.sin(t) * b * e; return [x + U[0] * u + N[0] * v, g + h, z + U[1] * u + N[1] * v]; };
-    m.con(MAT.piedra, () => { for (let k = 0; k < n; k++) { const t = ((k + 0.5) / n) * 6.283, f: V3 = [U[0] * Math.cos(t) + N[0] * Math.sin(t), 0.1, U[1] * Math.cos(t) + N[1] * Math.sin(t)]; for (let i = 0; i + 1 < A.length; i++) m.quad(q(i, k), q(i, k + 1), q(i + 1, k + 1), q(i + 1, k), matiz('#cfc8b8', azar('mc' + k + i), 0.06), f); m.tri(q(4, k), q(4, k + 1), [x, g + 1.25, z], '#d3ccbc', ARRIBA); } });
-    m.con(MAT.metal, () => prisma(m, x + N[0] * 0.27, z + N[1] * 0.27, ...U, 0.36, 0.03, g + 0.72, g + 0.98, '#2f2c2a')); punto(x, z, 0.4); }
+  // Monolito: una piedra parda sin labrar, más alta que ancha, con su placa oscura arriba, hacia la calle.
+  { const x = 213.3, z = -90, g = y(x, z), A: [number, number, number][] = [[-0.05, 0.45, 0.25], [0.3, 0.47, 0.26], [0.65, 0.45, 0.24], [1, 0.45, 0.23], [1.3, 0.41, 0.2], [1.47, 0.27, 0.12]], n = 12;
+    const q = (i: number, k: number): V3 => { const [h, a, b] = A[i], t = (k / n) * 6.283, e = 0.84 + 0.3 * azar('mo' + (k % n) + i), c = Math.cos(t), s = Math.sin(t), f = 1 / Math.pow(Math.abs(c) ** 3.4 + Math.abs(s) ** 3.4, 1 / 3.4), u = c * a * e * f, v = s * b * (0.94 + 0.12 * azar('mv' + (k % n) + i)) * f; return [x + U[0] * u + N[0] * v, g + h + (i ? 0.06 * (azar('mh' + (k % n) + i) - 0.5) + (i > 3 ? -0.1 * c : 0) : 0), z + U[1] * u + N[1] * v]; };
+    m.con(MAT.piedra, () => { for (let k = 0; k < n; k++) { const t = ((k + 0.5) / n) * 6.283, f: V3 = [U[0] * Math.cos(t) + N[0] * Math.sin(t), 0.1, U[1] * Math.cos(t) + N[1] * Math.sin(t)]; for (let i = 0; i + 1 < A.length; i++) m.quad(q(i, k), q(i, k + 1), q(i + 1, k + 1), q(i + 1, k), matiz(['#bfae8e', '#b5a283', '#c7b898'][Math.floor(azar('mk' + k + i) * 3)], azar('mc' + k + i), 0.08), f); m.tri(q(5, k), q(5, k + 1), [x, g + 1.5, z], '#bdac8d', ARRIBA); } });
+    m.con(MAT.metal, () => prisma(m, x + N[0] * 0.27, z + N[1] * 0.27, ...U, 0.36, 0.05, g + 0.95, g + 1.2, '#2f2c2a')); punto(x, z, 0.4); }
   farola(m, 216.9, -90.2, y(216.9, -90.2)); punto(216.9, -90.2);
   // Banco de hierro mirando a la placita.
   { const x = 209.9, z = -93, g = y(x, z), a: P2 = [0.5, -0.866], b: P2 = [0.866, 0.5], P = (s: number, t: number, h: number): V3 => [x + a[0] * s + b[0] * t, g + h, z + a[1] * s + b[1] * t];

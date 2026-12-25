@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { cargarDatos, type Datos } from './datos';
+import { avance } from './baja';
 import { LUGARES, type Lugar, SENS_RATON, TACTIL, URL_, abrirAyuda, abrirMenu, arrastrar, capturarRaton, entrada, getUi, girar, invertirGiro, irA, setUi, useUi, ventanaAbierta } from './entrada';
 import { cargarPueblo, type Pueblo } from './mundo/cocido';
 import { Mundo } from './mundo/Mundo';
@@ -19,7 +20,8 @@ export default function App() {
   const dentro = useUi((u) => u.dentro), error = useUi((u) => u.error), [intento, setIntento] = useState(0);
   const reintentar = () => { setUi({ error: null }); setIntento((n) => n + 1); };
   useEffect(() => {
-    Promise.all([cargarDatos().then(async (d) => ({ d, p: await cargarPueblo(d) })), cargarMateriales(TACTIL)]).then(([{ d, p }, mt]) => { setMats(mt); setPueblo(p); setDatos(d); setUi({ cargado: true }); }, (e) => setUi({ error: String(e) }));
+    const datosYa = cargarDatos();
+    Promise.all([datosYa, cargarPueblo(datosYa), cargarMateriales(TACTIL)]).then(([d, p, mt]) => { setMats(mt); setPueblo(p); setDatos(d); setUi({ cargado: true }); }, (e) => setUi({ error: String(e) }));
   }, [intento]);
   return (
     <>
@@ -55,7 +57,8 @@ function Fallo({ reintentar }: { reintentar: () => void }) {
 function Entrada({ reintentar }: { reintentar: () => void }) {
   const tactil = useUi((u) => u.tactil);
   const dentro = useUi((u) => u.dentro), cargado = useUi((u) => u.cargado), error = useUi((u) => u.error);
-  const [yaEntro, setYaEntro] = useState(false);
+  const [yaEntro, setYaEntro] = useState(false), [parte, setParte] = useState(0);
+  useEffect(() => avance.oye(setParte), []);
   if (dentro) return null;
   const entrar = (l?: Lugar) => {
     if (!cargado) return;
@@ -73,7 +76,7 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
         <p className="sub">Campo de Belchite, Zaragoza</p>
         <p className="intro">Pasea por las calles de Letux desde el navegador, sin instalar nada.</p>
         <button className="principal" disabled={!cargado && !error} onClick={() => (error ? reintentar() : entrar())} aria-live="polite">
-          {error ? 'Reintentar' : !cargado ? 'Preparando el pueblo…' : yaEntro ? 'Seguir paseando' : 'Entrar en el pueblo'}
+          {error ? 'Reintentar' : !cargado ? <>Preparando el pueblo…{parte > 0 && <span aria-hidden="true"> {parte} %</span>}</> : yaEntro ? 'Seguir paseando' : 'Entrar en el pueblo'}
         </button>
         {error && <p className="fallo">No se ha podido cargar el pueblo. Comprueba la cobertura y vuelve a intentarlo. Si sigue igual, prueba con otro navegador actualizado.</p>}
         {!error && <>

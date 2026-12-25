@@ -60,7 +60,8 @@ function lamina(): CanvasTexture {
       g.fillStyle = gr; g.beginPath(); g.moveTo(x - b, 509); g.quadraticCurveTo(x + dx * 0.25 - b * 0.6, 508 - l * 0.6, x + dx, 508 - l + cae); g.quadraticCurveTo(x + dx * 0.25 + b * 0.8, 508 - l * 0.55, x + b, 509); g.fill();
     }
   };
-  celda(HIERBA, () => briznas(150, 330, [130, 470], 4.6, 1.5));
+  // Las briznas brotan de un pie estrecho y se abren: la lámina no tiene base recta que corte el suelo.
+  celda(HIERBA, () => briznas(130, 90, [130, 430], 4.4, 0.9));
   celda(CARRIZO, () => {
     briznas(46, 250, [300, 490], 6.5, 0.75);
     for (let k = 0; k < 9; k++) { const x = 256 + (r() - 0.5) * 260, y = 28 + r() * 80; palo([256 + (x - 256) * 0.6, 505], [x, y], 3.2); for (let j = 0; j < 26; j++) hoja(x + (r() - 0.5) * 6, y + j * 2.6, -Math.PI / 2 + (r() - 0.5) * 1.3, 19, 4, 0.85 + r() * 0.15); }
@@ -124,10 +125,17 @@ const ALFA = `#include <map_fragment>
 const CANTO = `
   if (vHoja > 0.5 && vMapUv.y > 0.5 && vMapUv.x < 0.75) { vec3 nG = cross(dFdx(vViewPosition), dFdy(vViewPosition)); diffuseColor.a *= smoothstep(0.1, 0.42, abs(dot(nG, vViewPosition)) / (length(nG) * length(vViewPosition) + 1e-9)); }`;
 
+/** El tono de cada árbol tiñe la hoja, no la madera: la corteza solo recibe su parte de claro u oscuro. */
+const TINTE = `
+  #ifdef USE_INSTANCING_COLOR
+    vColor.rgb = color.rgb * mix(vec3(clamp(dot(instanceColor.rgb, vec3(0.3, 0.55, 0.15)), 0.75, 1.15)), instanceColor.rgb, aK.y);
+  #endif
+  `;
+
 function parchea(s: WebGLProgramParametersWithUniforms, mata: boolean, luz: string | null) {
   Object.assign(s.uniforms, comun);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + CAB + (luz ? 'varying float vHoja; varying float vSale;' : ''))
-    .replace('#include <begin_vertex>', VERT(mata) + (luz ? `vHoja = aK.y; ${mata ? '' : 'vColor.rgb *= 1. - 0.24 * aK.y * smoothstep(uRA.y * 0.6, uRA.y * 1.6, dC);'} vSale = ${mata ? '0.' : 'smoothstep(uRB.x, uRB.y, dC)'};` : ''));
+    .replace('#include <begin_vertex>', VERT(mata) + (luz ? `vHoja = aK.y; ${mata ? '' : TINTE}${mata ? '' : 'vColor.rgb *= 1. - 0.24 * aK.y * smoothstep(uRA.y * 0.6, uRA.y * 1.6, dC);'} vSale = ${mata ? '0.' : 'smoothstep(uRB.x, uRB.y, dC)'};` : ''));
   s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', ALFA + (luz && !mata ? CANTO : ''));
   if (!luz) return;
   s.fragmentShader = conLuz(s.fragmentShader, luz).replace('#include <common>', '#include <common>\nvarying float vHoja; varying float vSale;\n' + TRAMA)

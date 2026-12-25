@@ -7,7 +7,7 @@ import { firmeEn } from './calles';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import LETRAS from './letras.json';
 import { Pared } from './pared';
-import { poste } from './piezas';
+import { losa, poste, prisma } from './piezas';
 import type { Segmento } from './edificios';
 
 type P2 = [number, number];
@@ -102,8 +102,17 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   cebra(214.5, 147, 4); { const n = alBorde(210, 143.6), s = alBorde(220, 148.4); peatones(n[0], n[1], [n[0] + 0.6, n[1] - 9]); peatones(s[0], s[1], [s[0] - 0.6, s[1] + 9]); }
   { const p = alBorde(220.3, 168.1); resalto40(p[0], p[1], [p[0] - 1.6, p[1] + 9]); } { const p = libre([207.3, 113.4], [207, 125]); galones(p[0], p[1], [207, 125]); }
   banco(222.9, 122.9, [221, 127]); banco(219.1, 141.9, [215, 142]);
-  // Plaza del palacio: panel informativo azul con dos postes blancos. No se lee el texto: se deja liso.
-  { const P = hacia(-26.2, 12.3, [-20, 11.4]), g = suelo(-26.2, 12.3); m.con(MAT.metal, () => { for (const o of [-0.45, 0.45]) P.caja(m, o - 0.03, o + 0.03, g - 0.3, g + 2, -0.03, 0.03, '#e8e8e4'); P.caja(m, -0.42, 0.42, g + 0.55, g + 1.95, -0.015, 0.015, '#d9dcdc'); }); m.con(MAT.plastico, () => { P.plano(m, -0.39, 0.39, g + 1.6, g + 1.92, 0.02, '#2c5f96'); P.plano(m, -0.39, 0.39, g + 0.58, g + 1.58, 0.02, '#c9d6e2'); P.plano(m, -0.3, 0.3, g + 1.72, g + 1.8, 0.024, '#dfe6ea'); }); segs.push([-26.2 - 0.06, 12.3 - 0.46, -26.2 + 0.06, 12.3 + 0.46]); }
+  // Plaza del palacio: panel del conjunto señorial, con postes blancos y cabeza en arco (foto de abril de 2026). Del texto pequeño, que no se lee, van solo los renglones.
+  { const P = hacia(-26.2, 12.3, [-20, 11.4]), g = suelo(-26.2, 12.3), B = '#e8e8e4', MOR = '#4b4169';
+    m.con(MAT.metal, () => { for (const o of [-0.45, 0.45]) P.caja(m, o - 0.045, o + 0.045, g - 0.3, g + 2.02, -0.045, 0.045, B); P.caja(m, -0.42, 0.42, g + 0.72, g + 2.02, -0.02, 0.02, '#d9dcdc');
+      for (let k = 0; k < 10; k++) { const a = -0.49 + 0.098 * k, b = a + 0.098, h = (q: number) => g + 2.02 + 0.1 * (1 - (q / 0.49) ** 2); m.quad(P.en(a, g + 2.02, 0.045), P.en(b, g + 2.02, 0.045), P.en(b, h(b), 0.045), P.en(a, h(a), 0.045), B, [P.nx, 0, P.nz]); m.quad(P.en(a, g + 2.02, -0.045), P.en(b, g + 2.02, -0.045), P.en(b, h(b), -0.045), P.en(a, h(a), -0.045), B, [-P.nx, 0, -P.nz]); m.quad(P.en(a, h(a), -0.045), P.en(b, h(b), -0.045), P.en(b, h(b), 0.045), P.en(a, h(a), 0.045), B, [0, 1, 0]); } });
+    m.con(MAT.plastico, () => { P.plano(m, -0.4, 0.4, g + 0.84, g + 2.0, 0.024, MOR); P.plano(m, -0.4, 0.4, g + 0.74, g + 0.84, 0.024, '#dfe2e4'); P.plano(m, -0.29, 0.29, g + 1.56, g + 1.83, 0.027, '#5fa3b8');
+      // Silueta del pueblo: caserío, torre de la iglesia y torreón.
+      for (const [a, b, h] of [[-0.29, 0.29, 0.05], [-0.16, -0.12, 0.2], [-0.12, 0.02, 0.12], [0.02, 0.12, 0.09], [0.14, 0.18, 0.15]]) P.plano(m, a, b, g + 1.56, g + 1.56 + h, 0.03, '#2d5f77');
+      for (let k = 0; k < 13; k++) P.plano(m, -0.33, 0.33 - (k % 4 === 3 ? 0.25 : 0.02 * (k % 3)), g + 1.49 - k * 0.026, g + 1.5 - k * 0.026, 0.027, '#b9b2cc');
+      for (const [a, b, c] of [[-0.34, -0.13, '#8a9a78'], [-0.105, 0.105, '#5d7f8a'], [0.13, 0.34, '#4d86bf']] as [number, number, string][]) { P.plano(m, a, b, g + 0.9, g + 1.12, 0.027, c); P.plano(m, a + 0.05, b - 0.06, g + 0.9, g + 1.04, 0.03, '#c9bba2'); } });
+    texto(P, 'CONJUNTO SEÑORIAL', 0, g + 1.89, 0.044, 0.03, '#f0ece2', P.ux * P.nz - P.uz * P.nx > 0 ? 1 : -1);
+    segs.push([-26.2 - 0.06, 12.3 - 0.46, -26.2 + 0.06, 12.3 + 0.46]); }
   reductor(123.4, 31.2, true); reductor(232.5, -141.8, false); reductor(43.9, -59.8, true, d.calles.filter((c) => /Fueros de Arag/.test(c.nombre ?? '')));
   placa(120.3, 31.1, 'AVENIDA', 'DE ARAGÓN'); placa(156.7, -11, 'AVENIDA D. GREGORIO', 'ARTAL MOLINOS'); placa(118.8, 21.1, 'CALLE', 'FUEROS DE ARAGÓN');
   // Fueros norte: contenedores al final del muro de piedra (sitio aproximado).
@@ -116,6 +125,10 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   posteLuz(180.2, 351.4, 7, true, false);
   posteLuz(380.1, -323.1); cable(posteLuz(292.7, -217.3), posteLuz(268, -194.7), 0.6);
   const carr = [posteLuz(282.3, -67.8), posteLuz(290.6, -102.4), posteLuz(297, -133.1)]; cable(carr[0], carr[1], 0.6); cable(carr[1], carr[2], 0.45);
+  // Camino del Cementerio, acera sur delante del solar: dos postes de madera juntos, el árbol en su alcorque y el cable hacia las casas (Street View, enero de 2025; sitio estimado a un metro).
+  { const C = '#6b5a4a', en = (x: number, z: number, h: number, dx: number): V3 => { const g = suelo(x, z); m.con(MAT.madera, () => { for (let i = 0; i < 4; i++) { const r = 0.13 - i * 0.012, q = 0.13 - (i + 1) * 0.012, a = (h * i) / 4, b = (h * (i + 1)) / 4; for (let k = 0; k < 8; k++) { const u = (k * Math.PI) / 4, v = u + Math.PI / 4, f = (t: number, R: number, y: number): V3 => [x + dx * (y / h) + Math.cos(t) * R, g + y - (y ? 0 : 0.4), z + Math.sin(t) * R]; m.quad(f(u, r, a), f(v, r, a), f(v, q, b), f(u, q, b), C, [Math.cos(u + 0.39), 0, Math.sin(u + 0.39)]); } } }); segs.push([x - 0.14, z, x + 0.14, z], [x, z - 0.14, x, z + 0.14]); return [x + dx, g + h - 0.2, z]; };
+    en(264.1, 312.6, 7.6, 0.35); const p = en(264.6, 312.95, 7.8, 0.45); const q = pegada(273.5, 316.5, 5.2); if (q) cable(p, q.P.en(q.s, q.g + 5, 0.05), 0.2);
+    const x = 265.9, z = 313.15, g = suelo(x, z) + 0.13 + 0.12, u: P2 = [0.92, 0.39]; m.con(MAT.tierra, () => losa(m, () => g, x, z, ...u, 0.9, 0.9, 0.012, () => '#5b4a3a', 1)); m.con(MAT.hormigon, () => { for (const [a, b, l, f] of [[0, 0.48, 1.04, 0.08], [0, -0.48, 1.04, 0.08], [0.48, 0, 0.08, 0.88], [-0.48, 0, 0.08, 0.88]]) prisma(m, x + u[0] * a - u[1] * b, z + u[1] * a + u[0] * b, ...u, l, f, g - 0.05, g + 0.03, '#8b8478'); }); }
   // Cables que cruzan de casa a casa.
   cruce([222, 118], [199, 110], 5.6, 0.35, true); cruce([222, 119], [204, 138], 5.6, 0.35); cruce([167.5, 92.3], [171.7, 85.7], 5.2, 0.15); cruce([231.4, -133], [225.7, -137.5], 5.4, 0.18); cruce([209, 224], [215.6, 227], 5.2, 0.15);
 }
