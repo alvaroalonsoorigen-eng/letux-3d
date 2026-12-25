@@ -82,6 +82,13 @@ export function puestos(d: Datos): number[][] {
       }
     }
   }
+  // Las cañas altas van en mata cerrada: la que queda suelta o a menos de 3,5 m de un camino baja a hierba de ribera.
+  const alta = (v: number) => v > 1.75, pie = new Set(out.filter((m) => alta(m[2])).map((m) => Math.round(m[0] / 1.5) + ',' + Math.round(m[1] / 1.5)));
+  for (const m of out) if (alta(m[2])) {
+    let vecinas = -1; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (pie.has(Math.round(m[0] / 1.5) + a + ',' + (Math.round(m[1] / 1.5) + b))) vecinas++;
+    let junto = vecinas < 4; for (let k = 0; k < 8 && !junto; k++) for (const o of [1.8, 3.5]) if (!libre(m[0] + Math.cos(k * 0.785) * o, m[1] + Math.sin(k * 0.785) * o)) junto = true;
+    if (junto) m[2] = 1.3;
+  }
   return out;
 }
 

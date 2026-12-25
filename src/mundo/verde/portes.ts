@@ -21,6 +21,15 @@ class Obra {
     }
     (k < 0 ? this.extra : this.base).push(q[0], q[1], q[2], q[0], q[2], q[3]);
   }
+  /** Rama de conífera: sale hacia `l`, se curva y cuelga, y va plegada a dos aguas. De canto sigue teniendo cuerpo, no se queda en una raya. */
+  pluma(o: Vector3, l: Vector3, largo: number, w: number, baja: number, cae: number, celda: number, c: Color, luz: Vector3, k: number, tramos: number) {
+    const i = V(-l.z, 0, l.x), x0 = (celda % 4) / 4, y0 = celda < 4 ? 0.5 : 0, D = k < 0 ? this.extra : this.base, q: number[] = [];
+    for (let a = 0; a <= tramos; a++) for (let s = -1; s < 2; s++) {
+      const u = a / tramos, d = l.clone().multiplyScalar(largo * (u - 0.3 * u * u)).addScaledVector(i, s * w), n = luz.clone().addScaledVector(i, s * 0.45).normalize(); d.y -= largo * (baja * u + cae * u * u) + Math.abs(s) * w * 0.62;
+      q.push(this.v(o.clone().add(d), n, c.clone().multiplyScalar(0.78 + 0.28 * u), x0 + (0.012 + ((s + 1) / 2) * 0.976) / 4, y0 + (0.006 + u * 0.988) / 2, o, k, 1));
+    }
+    for (let a = 0; a < tramos; a++) for (let s = 0; s < 2; s++) { const m = a * 3 + s; D.push(q[m], q[m + 1], q[m + 4], q[m], q[m + 4], q[m + 3]); }
+  }
   /** Tronco o rama por una línea de puntos con su grosor. `lisa` elige la corteza clara. */
   rama(pts: Vector3[], ra: number[], lados: number, c: Color, lisa: boolean, k: number, y0 = 0) {
     let v = 0, prev: number[] | null = null; const x0 = (CORTEZA % 4) / 4 + (lisa ? 0.132 : 0.007), D = (k < 0 ? this.extra : this.base);
@@ -159,18 +168,19 @@ const HACER: Record<Porte, (O: Obra, r: () => number) => void> = {
     tronco(O, 8.2, 0.17, 0.03, new Color('#77624f'), false, r, 0.03, 7); const c = new Color('#6b8160'), P = 13;
     const piso = (p: number) => { const t = p / P; return { t, y: 0.75 + 7.7 * Math.pow(t, 0.94), R: 2.3 * Math.pow(1 - t, 0.86) * (0.9 + r() * 0.2) }; }, L = Array.from({ length: P }, (_, p) => piso(p));
     // Corazón oscuro en faldas: cierra la copa y marca los pisos aunque la hoja sea pequeña.
-    const y: number[] = [], q: number[] = []; for (const e of L) { y.push(e.y - e.R * 0.2, e.y + 0.34); q.push(e.R * 0.66, e.R * 0.44); } y.push(8.75); q.push(0.02);
-    O.rama(y.map((v) => V(0, v, 0)), q, 8, new Color('#485a40'), false, 1);
+    const y: number[] = [], q: number[] = []; for (const e of L) { y.push(e.y - e.R * 0.2, e.y + 0.34); q.push(e.R * 0.52, e.R * 0.38); } y.push(8.75); q.push(0.02);
+    O.rama(y.map((v) => V(0, v, 0)), q, 11, new Color('#485a40'), false, 1);
     let k = 0; for (const { t, y: h, R } of L) {
       const n = Math.round(6 + 15 * (1 - t)), g = r() * 6.28;
       for (let i = 0; i < n; i++) {
         // Cada rama sale a su largo y cae: una pluma que hace de tejado, otra en la punta y otra colgando debajo.
         const a = g + (i / n) * 6.283 + (r() - 0.5) * 0.5, f = 0.76 + 0.32 * r(), l = V(Math.cos(a), 0, Math.sin(a)), w = V(-l.z, 0, l.x), s = (0.24 + 0.2 * (1 - t)) * (0.85 + r() * 0.35), cae = 0.3 + r() * 0.22, en = (u: number) => l.clone().multiplyScalar(R * f * u).setY(h - R * f * u * u * cae + (i % 2) * 0.1), luz = l.clone().multiplyScalar(0.8).add(V(0, 0.5, 0)).normalize(), v = 0.8 + r() * 0.3;
-        const gira = (r() - 0.5) * 0.8; const pon = (u: number, baja: number, z: number, som: number, x: number) => O.hoja(en(u), V(l.x * 0.55, 0.8, l.z * 0.55).addScaledVector(w, gira).normalize(), l.clone().setY(-baja), s * 0.8 * z, s * 1.2 * z, ESCAMA, c.clone().multiplyScalar(som * v), luz, x);
-        pon(0.58, 0.35, 1.05, 0.66, k % 3 ? -1 : 1.7); pon(0.88, 0.6, 0.85, 1, k % 3 === 1 ? 1.7 : -1);
+        const gira = (r() - 0.5) * 0.8, pon = (u: number, baja: number, caída: number, z: number, som: number, x: number, tr: number) => { const e = l.clone().addScaledVector(w, (r() - 0.5) * 0.7).normalize(); O.pluma(en(u).addScaledVector(l, -s * z), e, s * 2 * z, s * 0.72 * z, baja, caída, ESCAMA, c.clone().multiplyScalar(som * v), luz, x, tr); };
+        pon(0.58, 0.25, 0.25, 1.05, 0.68, k % 3 ? -1 : 1.7, 3); pon(0.86, 0.22, 0.62, 0.85 + r() * 0.2, 1, k % 3 === 1 ? 1.7 : -1, 4);
         O.hoja(en(0.66).add(V(0, -s * 0.4, 0)), l.clone().addScaledVector(w, gira * 0.8).setY(0.15).normalize(), V(l.x * 0.7, -1, l.z * 0.7), s * 0.7, s * 0.75, ESCAMA, c.clone().multiplyScalar(0.6 * v), l.clone().setY(0.1).normalize(), k++ % 3 === 2 ? 1.6 : -1);
       }
     }
+    for (let i = 0; i < 14; i++) { const a = i * 2.4, l = V(Math.cos(a), 0, Math.sin(a)), z = 1 - i / 17; O.pluma(V(0, 7.85 + i * 0.062, 0), l, 0.36 * z, 0.13 * z, 0.1, 0.5, ESCAMA, c.clone().multiplyScalar(0.85 + r() * 0.25), luzAlta(l), i % 3 ? -1 : 1.5, 2); } // la punta, vestida
     for (let i = 0; i < 4; i++) { const a = i * 1.7, l = V(Math.cos(a), 0, Math.sin(a)); O.hoja(V(0, 8.5 + i * 0.09, 0), l, V(l.z * 0.25, 1, -l.x * 0.25), 0.1, 0.26, ESCAMA, c, luzAlta(l), i % 2 ? -1 : 1.2); }
   },
   cedro(O, r) {

@@ -178,7 +178,7 @@ function casasLado(d: Datos, m: Malla, faroles: Farol[]) {
     // Piso alto: la pintura amarilla ha saltado a corros y deja ver el revoco gris (foto de abril de 2026).
     for (const [i, [s, h, x, z]] of [[3.35, 5.1, 0.42, 0.55], [3.1, 3.7, 0.38, 0.6], [5.7, 3.25, 0.75, 0.16], [5.9, 4.5, 0.55, 0.4], [6.6, 5.6, 0.35, 0.5], [3.9, 6.5, 0.5, 0.22], [5.6, 6.7, 0.6, 0.2], [0.75, 5.4, 0.28, 0.6], [0.7, 3.6, 0.22, 0.45], [9.1, 5.6, 0.25, 0.5], [6.8, 3.8, 0.25, 0.45], [4.6, 4.7, 0.4, 0.25], [9.2, 3.8, 0.2, 0.4]].entries()) desconchado(m, P, s, h, x, z, i % 3 ? '#958f7c' : '#a8a088', 60 + i, 0.012 + 0.0003 * i); }
   { const P = nuevo(d, [[-21.2, -21.2], [-27.7, -23]], 0.2); // su costado
-    desconchado(m, P, 2.75, 1.5, 2.6, 0.62, '#bba685', 21); desconchado(m, P, 2.5, 1.45, 2, 0.42, '#a58d6c', 22, 0.015); desconchado(m, P, 4.9, 1.95, 0.45, 0.5, '#bba685', 23);
+    desconchado(m, P, 2.5, 1.6, 0.75, 0.3, '#c6b8a0', 21); desconchado(m, P, 3.45, 1.85, 0.4, 0.42, '#c6b8a0', 23); desconchado(m, P, 2.35, 1.55, 0.35, 0.16, '#b3a48c', 22, 0.015); desconchado(m, P, 4.6, 1.4, 0.15, 0.26, '#aaa08f', 24); /* tamaño, por la foto del Catastro */
     caja(m, P, 5.5, 6.05, 2.95, 3.3, 0.02, BLANCO); cable(m, P, [[0.02, 4.25], [3, 4.25], [6.7, 4.4]], 2, 0.018);
     // Sube por la esquina y cruza la calle La Muela hasta la junta de la casa de ladrillo con la blanca. Extremos y comba medidos desde una cámara en dos vistas.
     for (const s of [0.05, 0.15]) cable(m, P, [[s, 4.25], [s, 5.28]], 1, 0.011);

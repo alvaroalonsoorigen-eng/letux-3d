@@ -5,6 +5,7 @@ import { portonR, puertaR, type Hueco } from '../carpinteria';
 import { type Malla, MAT, type V3 } from '../malla';
 import type { Pared } from '../pared';
 import type { Kit } from './detalle';
+import { comido } from './fotos';
 import { RAMPAS } from '../rampas';
 
 type P2 = [number, number];
@@ -12,7 +13,7 @@ type Q3 = [number, number, number];
 const NEGRO = '#1f1d1c', BLANCO = '#e8e6df';
 /** Tramos con los que se choca; los recoge mallaEdificios al terminar. */
 export const CHOQUES: [number, number, number, number][] = [];
-const choca = (P: Pared, r: P2[]) => { for (let i = 0; i + 1 < r.length; i++) { const a = P.en(P.L - r[i][0], 0, r[i][1]), b = P.en(P.L - r[i + 1][0], 0, r[i + 1][1]); CHOQUES.push([a[0], a[2], b[0], b[2]]); } };
+export const choca = (P: Pared, r: P2[]) => { for (let i = 0; i + 1 < r.length; i++) { const a = P.en(P.L - r[i][0], 0, r[i][1]), b = P.en(P.L - r[i + 1][0], 0, r[i + 1][1]); CHOQUES.push([a[0], a[2], b[0], b[2]]); } };
 
 /** Barra cuadrada entre dos puntos [u, distancia a la pared, cota]. */
 function barra(m: Malla, P: Pared, a: Q3, b: Q3, r: number, c: string) {
@@ -30,13 +31,13 @@ function baranda(m: Malla, P: Pared, r: Q3[], alto: number, c = NEGRO, paso = 0.
   }));
 }
 /** Paño con aparejo entre dos puntos [u, distancia], con la cota de arriba de cada extremo; `hacia` dice a qué lado mira. */
-function pano(m: Malla, P: Pared, a: P2, b: P2, y0: number, ya: number, yb: number, tipo: number, c: string | Color, hacia: P2) {
+export function pano(m: Malla, P: Pared, a: P2, b: P2, y0: number, ya: number, yb: number, tipo: number, c: string | Color, hacia: P2) {
   const A = P.en(P.L - a[0], 0, a[1]), B = P.en(P.L - b[0], 0, b[1]), l = Math.hypot(B[0] - A[0], B[2] - A[2]) || 1, antes = m.marco;
   m.marco = { ox: A[0], oz: A[2], ux: (B[0] - A[0]) / l, uz: (B[2] - A[2]) / l, tipo, L: l };
   m.quad([A[0], y0, A[2]], [B[0], y0, B[2]], [B[0], yb, B[2]], [A[0], ya, A[2]], c, [-P.ux * hacia[0] + P.nx * hacia[1], 0, -P.uz * hacia[0] + P.nz * hacia[1]]);
   m.marco = antes;
 }
-const metida = (P: Pared, d: number): Pared => Object.assign(Object.create(Object.getPrototypeOf(P)) as Pared, P, { x: P.x + P.nx * d, z: P.z + P.nz * d });
+export const metida = (P: Pared, d: number): Pared => Object.assign(Object.create(Object.getPrototypeOf(P)) as Pared, P, { x: P.x + P.nx * d, z: P.z + P.nz * d });
 /** Cota del terreno a [u, d], relativa a la de la fachada. */
 const pie = (k: Kit, u: number, d: number) => { const [x, , z] = k.P.en(k.P.L - u, 0, d); return (k.c as unknown as { suelo: (x: number, z: number) => number }).suelo(x, z) - k.g; };
 
@@ -133,6 +134,8 @@ export function artal44(k: Kit) {
   for (const [l, r] of pu) { puertaR(mm, m, metida(P, -F), { a: S(r), b: S(l), y0: g + Y + 0.02, y1: g + 2.3 }, 1, new Color('#3a2a22'), new Color(B), l * 5); pano(mm, P, [l, -F], [r, -F], g + 2.3, g + T, g + T, 3, B, [0, 1]); }
   pano(mm, P, [a, -F], [5.1, -F], g + Y, g + T, g + T, 3, B, [0, 1]); pano(mm, P, [5.95, -F], [7.05, -F], g + Y, g + T, g + T, 1, '#b89b66', [0, 1]);
   baranda(m, P, [[a + 0.02, -0.08, g + Y], [6.0, -0.08, g + Y]], 0.95, '#e4e4de');
+  // Enlucido saltado al pie.
+  comido(k, [[0.42, 0.5, 0.5, 0.2], [1.15, 0.46, 0.12, 0.1], [4.1, 0.52, 0.42, 0.2]]);
 }
 
 /** Artal 56: porche metido hacia dentro, con escalinata y balaustres blancos. La rampa del garaje del sótano está excavada de verdad (rampas.ts). */

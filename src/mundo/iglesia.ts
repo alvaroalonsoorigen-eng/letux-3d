@@ -170,12 +170,12 @@ export function iglesia(m: Malla, d: Malla, suelo: (x: number, z: number) => num
     P.con(m, LABRADA, () => P.caja(m, 6.6, 9.5, -0.3, 0.015, -0.4, 0.44, '#b9b3a6'));
   }
   // Rampa de dos chapas de acero oxidado ante la puerta (foto de abril de 2026): apoya en el canto del peldaño alto y del bajo, sigue la línea
-  // de los peldaños y baja a la calzada con un faldón corto. Medidas estimadas en la foto; el trazado de los peldaños es el de plaza.ts.
+  // de los peldaños y baja a la calzada con un faldón corto, cerrado por los costados. Medidas estimadas en la foto; el trazado de los peldaños es el de plaza.ts.
   { const S0 = 6.72, S1 = 9.36, C = '#523a2e', C2 = '#3a2a22', E = 0.025, SOBRE = 0.042, q = (s: number, v: number, h: number): V3 => { const p = P.en(s, 0, v); return [p[0], h, p[2]]; };
     const tierra = (s: number, v: number) => y - 0.78 + 0.326 - 0.0544 * v - 0.0325 * (s - 8), alto = (s: number) => 2.156 - 0.131 * (s - 8.03), bajo = (s: number) => 3.894 - 0.192 * (s - 8.03);
     const filas = (s: number): P2[] => { const a = alto(s), b = bajo(s) + 0.16, ha = tierra(s, a) + 0.465 + SOBRE, hb = tierra(s, bajo(s)) + 0.225 + SOBRE, c = b + 0.5, w = P.en(s, 0, c); return [[a - 0.12, ha + 0.12 * (ha - hb) / (b - a)], [b, hb], [c, suelo(w[0], w[2]) + 0.03]]; };
     m.con(MAT.metal, () => { for (const [s0, s1] of [[S0, (S0 + S1) / 2 - 0.006], [(S0 + S1) / 2 + 0.006, S1]]) { const a = filas(s0), b = filas(s1); for (let k = 0; k < 2; k++) m.quad(q(s0, ...a[k]), q(s1, ...b[k]), q(s1, ...b[k + 1]), q(s0, ...a[k + 1]), C, [0, 1, 0]);
       if (s0 > S0) for (let k = 0; k < 2; k++) { const l = filas(s0 - 0.014), r = filas(s0 + 0.002), z = (f: P2): [number, number] => [f[0], f[1] - 0.006]; m.quad(q(s0 - 0.014, ...z(l[k])), q(s0 + 0.002, ...z(r[k])), q(s0 + 0.002, ...z(r[k + 1])), q(s0 - 0.014, ...z(l[k + 1])), '#1f1815', [0, 1, 0]); }
-      for (const [s, f, g] of [[s0, a, -1], [s1, b, 1]] as [number, P2[], number][]) for (let k = 0; k < 2; k++) m.quad(q(s, ...f[k]), q(s, ...f[k + 1]), q(s, f[k + 1][0], f[k + 1][1] - E), q(s, f[k][0], f[k][1] - E), C2, P.dir(g, 0, 0));
+      for (const [s, f, g] of [[s0, a, -1], [s1, b, 1]] as [number, P2[], number][]) for (let k = 0; k < 2; k++) m.quad(q(s, ...f[k]), q(s, ...f[k + 1]), q(s, f[k + 1][0], f[k + 1][1] - E), q(s, f[k][0], f[k][1] - (k ? 0.2 : E)), C2, P.dir(g, 0, 0));
       m.quad(q(s0, ...a[2]), q(s1, ...b[2]), q(s1, b[2][0], b[2][1] - 0.04), q(s0, a[2][0], a[2][1] - 0.04), C2, P.n); } }); }
 }

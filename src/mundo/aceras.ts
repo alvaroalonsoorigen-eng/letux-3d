@@ -13,6 +13,8 @@ const PUNTAS = [[277.33, -172.67, 0.2, -0.98], [194.05, 268.41, 0.73, 0.68], [26
 /** Aceras de la avenida de Artal junto al frontón y la placita: baldosa crema, no adoquín rojizo (Street View, enero de 2025). */
 const CREMA = { x0: 184, x1: 236, z0: -149, z1: -74.5 };
 /** Contornos corregidos con las fotos de fachada del Catastro, por el primer punto de la pieza: la de la casa amarilla dobla la esquina y las del Camino del Cementerio siguen hasta el final de la tapia. */
+/** Dos retales junto a la casa del zócalo gris: la aérea enseña el mismo hormigón de la calle, no adoquín. */
+const SIN_ADOQUIN = ['-33.31,93.23', '-34.28,93.17'];
 const RETOCA: Record<string, number[]> = {
   '223.9,297.1': [223.9, 297.1, 231.9, 298.9, 232.4, 297.1, 224.1, 293.1, 221.2, 291.6, 218.9, 290.2, 216.6, 289.1, 211.5, 286.4, 206.2, 284.75, 204.3, 285, 203.4, 286.5, 200.9, 295.9, 201.85, 296.2, 204.75, 287.45, 208.4, 288.88, 209.9, 289.4, 210.83, 289.81, 215.04, 291.43, 214.97, 291.64, 217.1, 293.04, 219.1, 293.9, 220.75, 295.41, 222.61, 296.57],
   '138.71,109.95': [138.62, 111.05, 139.62, 111.24, 140.89, 104.42, 139.78, 104.11, 138.74, 109.8],
@@ -30,11 +32,15 @@ const FRENTE: PiezaFirme[] = [
   { mat: 'hormigon', color: '#cbc7be', p: [98.4, 267.2, 99.4, 267, 99.3, 268.6, 97.6, 269.9, 96.1, 271.6, 95.6, 271.4], h: [] },
   // Camino del Cementerio: la calzada llega de bordillo a bordillo.
   { mat: 'hormigon', color: '#cbc7be', p: [261, 303.6, 265.2, 305.7, 280.2, 311, 282.6, 312, 288.1, 314.3, 290, 316, 288.5, 321, 283, 319.6, 279.6, 318.3, 274.7, 316.4, 267.9, 313.2, 261.5, 310.3], h: [] },
-  // Isleta de la rotonda de la ermita: el pico de tierra entre los dos carriles es asfalto en la aérea.
-  { mat: 'asfalto', color: '#6f6b66', p: [198, 590.8, 202.6, 606.5, 198.5, 604.5, 196.6, 601, 197.8, 595.5], h: [] },
-  { mat: 'asfalto', color: '#6f6b66', p: [196.3, 589, 196.2, 594.5, 195, 598.2, 192, 600, 192.3, 595, 193.2, 590.5], h: [] }];
+  // Entronque de la rotonda de la ermita: un solo asfalto de bordillo a bordillo y, en medio, la isleta de hormigón (aérea de 2024).
+  { mat: 'asfalto', color: '#77726c', p: [193.4, 586, 193.2, 590.5, 192.2, 594.5, 189.9, 598.3, 186.8, 601, 183, 603.2, 183.3, 607.6, 188.6, 606.3, 194.2, 606.8, 199.8, 609.3, 207.4, 609.3, 206.9, 603.9, 203.1, 594.9, 199.6, 586.7], h: [[196.2, 597.6, 194.2, 601.3, 199, 603.2, 198.5, 599.8, 197.2, 597.5]] },
+  { mat: 'hormigon', color: '#b8a792', p: [196.2, 597.6, 194.2, 601.3, 199, 603.2, 198.5, 599.8, 197.2, 597.5], h: [] }];
+/** Pintura blanca de ese entronque: bordes de la isleta y cebreado, leídos en la aérea. x, z, x, z y ancho. */
+export const PINTURA: number[][] = [[199, 587.2, 198.9, 588.3, 0.4], [198.4, 588.8, 198.3, 589.4, 0.35], [197.9, 590, 197.8, 590.7, 0.35], [197.4, 591.2, 197.1, 593.3, 0.42], [196.5, 594.2, 193.5, 600.3, 0.15],
+  [193.4, 602, 199.1, 603.9, 0.15], [199.1, 603.9, 202.9, 605.8, 0.15], [202.9, 605.8, 204, 608.2, 0.42], [199.5, 588.5, 206.3, 606, 0.12], [196.5, 594.4, 197.7, 597.1, 0.45], [197.75, 597, 198.2, 595.5, 0.4],
+  [198.9, 597, 198.2, 598.8, 0.42], [199.9, 598.8, 199, 600.9, 0.45], [200.6, 600.3, 199.35, 603.6, 0.45], [201.3, 602, 200.35, 604.4, 0.45], [202.1, 603.7, 201.45, 604.9, 0.42], [199.25, 592.9, 199.85, 594.3, 0.6], [199.85, 594.3, 200.6, 595.9, 0.25]];
 /** Cabos que bajan a ras en lugar de acabar en escalón: x, z, dirección hacia dentro y largo de la rampa. */
-const BAJADAS = [[214.9, 170.1, -0.13, -0.99, 1.2], [220, 170, 0, -1, 1.2], [242.35, 294.5, 0.92, 0.39, 1.2], [237.3, 299.6, 0.92, 0.39, 1.3], [201.35, 296.1, 0.29, -0.96, 1.2], [251.7, 6.1, -0.4, 0.92, 1], [256.7, -1.6, 1, 0, 0.9], [44.43, -55.02, 0.38, 0.92, 1.1]];
+const BAJADAS = [[214.9, 170.1, -0.13, -0.99, 1.2], [220, 170, 0, -1, 1.2], [242.35, 294.5, 0.92, 0.39, 1.2], [237.3, 299.6, 0.92, 0.39, 1.3], [201.35, 296.1, 0.29, -0.96, 1.2], [251.7, 6.1, -0.4, 0.92, 1], [249.63, 10.72, 0.5, -0.87, 1.2], [256.7, -1.6, 1, 0, 0.9], [44.43, -55.02, 0.38, 0.92, 1.1]];
 /** Altura de la pieza en un punto: la suya, menos en los cabos que bajan. */
 export const altoEn = (f: PiezaFirme, x: number, z: number) => (f.alto ?? 0) * Math.min(1, ...(f.baja ?? []).map(([a, b, u, v, l]) => (Math.hypot(x - a, z - b) > 4 ? 1 : Math.max(0.04, ((x - a) * u + (z - b) * v - 0.35) / l))));
 
@@ -43,6 +49,7 @@ export function remataAceras(firmes: PiezaFirme[]): PiezaFirme[] {
   const lista = firmes.map((f) => (f.alto ? { ...f, p: pares(f.p).filter(([x, z]) => !SOBRA.some(([a, b]) => Math.hypot(a - x, b - z) < 0.06)).flat() } : f));
   for (const f of lista) {
     const q = RETOCA[f.p[0] + ',' + f.p[1]]; if (q) f.p = q;
+    if (SIN_ADOQUIN.includes(f.p[0] + ',' + f.p[1])) { f.mat = 'hormigon'; f.color = '#b5aca1'; }
     if (f.mat === 'adoquin' && f.alto && pares(f.p).every(([x, z]) => x > CREMA.x0 && x < CREMA.x1 && z > CREMA.z0 && z < CREMA.z1)) { f.mat = 'baldosa'; f.color = '#cbb794'; }
   }
   for (const [px, pz, ux, uz] of PUNTAS) for (const f of lista) {

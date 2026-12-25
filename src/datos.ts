@@ -17,6 +17,8 @@ export type Fachada = {
  ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string; m?: string; z?: number; zc?: string; q?: number }[]; // z: alto del zócalo de esa cara (0, sin él); zc: su color; q: 0 sin cadenas de esquina
   /** cu: 1 si el tejado es a cuatro aguas; ej: 1 si la nave respeta el caballete de «eje»; kg: color del portón si no es el de las ventanas. */
   cu?: number; ej?: number; kg?: string;
+  /** vp: vuelo del tejado en los hastiales; bj: color del bajo y del canto del alero. */
+  vp?: number; bj?: string;
   /** pl: 1 si la cubierta es plana. sp: 1 si la foto enseña las ventanas sin persiana. */
   pl?: number; sp?: number;
   /** pr: color del pretil de celosía de una cubierta plana. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */

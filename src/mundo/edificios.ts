@@ -361,7 +361,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
 
     // Vuelo de cada lado: en el piñón la teja apenas asoma; el alero solo vuela donde cae el agua.
     const cae = (p: P2, q: P2) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return Math.abs(((q[0] - p[0]) * k.tx + (q[1] - p[1]) * k.tz) / l) < 0.45; };
-    const bordes = ext.map((p, a) => { const q = ext[(a + 1) % ext.length], v = fija || nave || cu || cae(p, q) ? vuelo : Math.min(vuelo, 0.18); return { v, t: fija ? [{ u: p, w: q, libre: !esMedianera(idx, p, q) }] : tramosDe(idx, p, q, v, ale) }; });
+    const bordes = ext.map((p, a) => { const q = ext[(a + 1) % ext.length], v = fija || nave || cu || cae(p, q) ? vuelo : f.vp ?? Math.min(vuelo, 0.18); return { v, t: fija ? [{ u: p, w: q, libre: !esMedianera(idx, p, q) }] : tramosDe(idx, p, q, v, ale) }; });
 
     for (const anillo of [ext, ...huecos]) {
       for (let a = 0; a < anillo.length; a++) {
@@ -530,7 +530,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         trozo(cortar(cortar(medio, (v) => -f0(v)), (v) => lm - largo(v))); trozo(cortar(cortar(medio, (v) => -f1(v)), (v) => largo(v) - lm)); trozo(cortar(cortar(medio, f0), f1));
       }
     }
-    cCanto.copy(cTeja).multiplyScalar(0.72); if (f.pl) cCanto.set('#8f8778');
+    cCanto.copy(cTeja).multiplyScalar(0.72); if (f.pl) cCanto.set('#8f8778'); if (f.bj) cCanto.set(f.bj);
     for (let a = 0; a < ancho.length; a++) {
       const p = ancho[a], q = ancho[(a + 1) % ancho.length];
       const dp = dist(p[0], p[1]), dq = dist(q[0], q[1]);
@@ -548,7 +548,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const hu = alto(u[0], u[1]), hw = alto(w[0], w[1]);
         if (!(medida && (ladoDe[a] === principal || clase[a] !== 1))) m.quad([u[0], hu - CANTO, u[1]], [w[0], hw - CANTO, w[1]], [w[0], hw, w[1]], [u[0], hu, u[1]], cCanto, fuera);
         // Bajo del alero.
-        if (!nave && clase[a] !== 2 && !(medida && ladoDe[a] === principal)) m.quad([u[0], hu - CANTO, u[1]], [w[0], hw - CANTO, w[1]], ...(([x, z]) => [[x[0], alto(x[0], x[1]) - CANTO, x[1]], [z[0], alto(z[0], z[1]) - CANTO, z[1]]] as [V3, V3])([w === q ? i1 : cima, u === p ? i0 : cima] as [P2, P2]), '#8a7a66', [0, -1, 0]);
+        if (!nave && clase[a] !== 2 && !(medida && ladoDe[a] === principal)) m.quad([u[0], hu - CANTO, u[1]], [w[0], hw - CANTO, w[1]], ...(([x, z]) => [[x[0], alto(x[0], x[1]) - CANTO, x[1]], [z[0], alto(z[0], z[1]) - CANTO, z[1]]] as [V3, V3])([w === q ? i1 : cima, u === p ? i0 : cima] as [P2, P2]), f.bj ?? '#8a7a66', [0, -1, 0]);
       }
       if (nave || f.pl) continue;
       const lon = Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -651,16 +651,19 @@ function rebaja(P: Pared, h: Hueco, g: (s: number) => number) {
   if (cae > 0.55) h.y0 -= cae - 0.4;
 }
 /** En las calles en cuesta un lado del umbral queda en alto: la puerta lleva un peldaño y la cochera, una cuña de hormigón. */
+const INTOCABLES: number[][] = [[13.7, 167.9, 45.1, 138.2], [45.1, 138.2, 58.5, 126.8], [58.5, 126.8, 81.2, 109.5], [81.2, 109.5, 120.2, 83.8], [120.2, 83.8, 149, 62.8], [-41.6, 98, -3, 101.4], [-3, 101.4, 6.1, 101.3], [6.1, 101.3, 20.1, 100.1], [20.1, 100.1, 26.2, 99], [26.2, 99, 31.5, 97.1], [31.5, 97.1, 40.9, 91.9], [40.9, 91.9, 47, 87.4], [47, 87.4, 120.6, 27.2]];
 function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number, fija = false) {
   const w = h.b - h.a, coche = w > 1.7, D = coche ? 0.6 : 0.32;
   const piso = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return g(s) + alzada(x, z); }, cae = Math.max(h.y0 - piso(h.a, D), h.y0 - piso(h.b, D), h.y0 - piso((h.a + h.b) / 2, D));
   // La cuña del portón se pone siempre: donde el firme llega a la pared queda debajo, y donde no llega salva el escalón de tierra.
   if (cae < (coche && !fija ? 0.01 : 0.12) || cae > 0.6) return;
+  // Costado más tendido, menos en Mínguez y Huerta, que se quedan como están.
+  const [hx, , hz] = P.en((h.a + h.b) / 2, 0, 0), queda = INTOCABLES.some(([x, z, u, w]) => { const l = (u - x) ** 2 + (w - z) ** 2 || 1, t = Math.max(0, Math.min(1, ((hx - x) * (u - x) + (hz - z) * (w - z)) / l)); return Math.hypot(x + (u - x) * t - hx, z + (w - z) * t - hz) < 14; }), ancha = queda ? 0.3 : 0.85;
   h.peldano = true;
   m.con(MAT.hormigon, () => {
     if (!coche) { P.caja(m, Math.max(0, h.a - 0.08), Math.min(P.L, h.b + 0.08), h.y0 - cae - 0.25, h.y0 - Math.min(0.17, cae / 2), -0.02, D, '#a59d90'); return; }
-    const A = P.en(h.a, h.y0 - 0.005, 0.01), B = P.en(h.b, h.y0 - 0.005, 0.01), o = fija ? 0 : 0.3, v = fija ? 0.2 : 0.02, a = P.en(h.a - o, g(h.a) - 0.02, D), b = P.en(h.b + o, g(h.b) - 0.02, D), a0 = P.en(h.a - o, g(h.a) - v, 0.01), b0 = P.en(h.b + o, g(h.b) - v, 0.01); // costados tendidos: no asoma una astilla en sombra
-    m.quad(A, B, b, a, '#a59d90', [P.nx * 0.4, 1, P.nz * 0.4]); m.tri(A, a, a0, '#978f82', [-P.ux, 0, -P.uz]); m.tri(B, b, b0, '#978f82', [P.ux, 0, P.uz]);
+    const A = P.en(h.a, h.y0 - 0.005, 0.01), B = P.en(h.b, h.y0 - 0.005, 0.01), o = fija ? 0 : Math.max(0.3, Math.min(ancha, h.a - 0.05)), o2 = fija ? 0 : Math.max(0.3, Math.min(ancha, P.L - h.b - 0.05)), v = fija ? 0.2 : 0.02, a = P.en(h.a - o, g(h.a) - 0.02, D), b = P.en(h.b + o2, g(h.b) - 0.02, D), a0 = P.en(h.a - o, g(h.a) - v, 0.01), b0 = P.en(h.b + o2, g(h.b) - v, 0.01); // costados tendidos: no asoma una astilla en sombra
+    m.quad(A, B, b, a, '#a59d90', [P.nx * 0.4, 1, P.nz * 0.4]); const lado = (k: number): V3 => (fija ? [P.ux * k, 0, P.uz * k] : [P.ux * k * 0.35, 1, P.uz * k * 0.35]), cl = fija || queda ? '#978f82' : '#a59d90'; m.tri(A, a, a0, cl, lado(-1)); m.tri(B, b, b0, cl, lado(1));
   });
 }
 /** Huecos dibujados, para que scripts/revisar.mjs compruebe umbrales y que nada los tape. */

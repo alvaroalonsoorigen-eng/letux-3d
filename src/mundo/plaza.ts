@@ -253,7 +253,9 @@ function placita(d: Datos, m: Malla, segs: [number, number, number, number][]) {
   bordillo(m, [...PLACITA.slice(1), PLACITA[0]], y, 0.2, -1, 0.15);
   // Jardinera baja de ladrillo, por tramos para seguir la pendiente.
   { const n = 10, u0 = -0.3, L = 7.5 / n;
-    for (let k = 0; k < n; k++) { const [x, z] = en(u0 + (k + 0.5) * L, 1.6), g = y(x, z); m.con(MAT.barro, () => prisma(m, x, z, ...U, L, 0.36, g - 0.1, g + 0.36, '#a5533a')); m.con(MAT.barro, () => prisma(m, x, z, ...U, L, 0.4, g + 0.36, g + 0.41, '#b05c42')); }
+    for (let k = 0; k < n; k++) { const [x, z] = en(u0 + (k + 0.5) * L, 1.6), g = y(x, z); m.con(MAT.barro, () => prisma(m, x, z, ...U, L, 0.36, g - 0.1, g + 0.36, '#b9a894')); m.con(MAT.barro, () => prisma(m, x, z, ...U, L, 0.4, g + 0.36, g + 0.41, '#b05c42')); }
+    // Ladrillo visto en la cara de la plazuela y en el testero (foto del Catastro).
+    m.con(MAT.enfoscado, () => { for (let k = 0; k < 30; k++) for (let j = 0; j < 5; j++) { const a = u0 + (k + (j % 2) * 0.5) * 0.25, b = Math.min(a + 0.238, u0 + 7.5), v = 1.783, q = (u: number, h: number): V3 => { const [x, z] = en(u, v), [cx, cz] = en(Math.min(u0 + 7.4, u), 1.6); return [x, y(cx, cz) + h, z]; }; m.quad(q(a, 0.01 + j * 0.07), q(b, 0.01 + j * 0.07), q(b, 0.068 + j * 0.07), q(a, 0.068 + j * 0.07), matiz('#a9553a', azar('ld' + k + '.' + j), 0.12), [N[0], 0, N[1]]); } });
     const a = en(u0, 1.6), b = en(u0 + 7.5, 1.6); segs.push([a[0], a[1], b[0], b[1]]); }
   // Seto curvo, bajo y pardo.
   { const L: P2[] = [[207.4, -86.9], [207.3, -88.4], [207.9, -90.1], [209.2, -91.7]], T = (t: number): { p: P2; u: P2 } => { const k = Math.min(L.length - 2, Math.floor(t * (L.length - 1))), f = t * (L.length - 1) - k, a = L[k], b = L[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { p: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; };

@@ -40,6 +40,17 @@ function alambrada(m: Malla, P: Pared, y: (s: number) => number, h: number, d: n
   });
 }
 
+/** Hiedra echada sobre una tapia de a a b: sube `alto` por encima de la coronación `y`, cae `cae` por la cara que mira hacia `f` y descansa por detrás. */
+function hiedra(m: Malla, a: P2, b: P2, f: P2, y: number, alto: (t: number) => number, cae: (t: number) => number, n: number, tam = 0.15) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), e: P2 = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], N = Math.ceil(L / 0.5);
+  m.con(MAT.hoja, () => {
+    for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, fin = Math.min(1, 0.35 + Math.min(i, N - 1 - i) * 0.35), h = alto(t) * fin, x = a[0] + e[0] * L * t - f[0] * 0.3, z = a[1] + e[1] * L * t - f[1] * 0.3; if (i === 0 || i === N - 1) continue; prisma(m, x, z, e[0], e[1], L / N + 0.02, 0.9 * fin, y - 0.02, y + h * 0.62, '#26311b'); prisma(m, x, z, e[0], e[1], L / N + 0.02, 0.6, y + h * 0.6, y + h * 0.86, '#2b371e'); }
+    hojas(m, n, 4397 + a[0], tam, ['#3d4d29', '#4a5a30', '#33421f', '#57633a', '#2c3a1d'], (t, w) => {
+      const g = -0.3 * Math.PI + w * 1.35 * Math.PI, c = Math.cos(g), s = Math.sin(g), H = alto(t), r = 1 + 0.12 * Math.sin(t * L * 3.1 + w * 9), d = (s < 0 && c > 0 ? 0.13 + 0.42 * (1 + s / 0.81) : 0.56 * c - 0.02) * r, h = s > 0 ? Math.pow(s, 0.75) * H * r : (s / 0.81) * (c > 0 ? cae(t) : 0.3);
+      return { p: [a[0] + e[0] * L * t + f[0] * d, y + h, a[1] + e[1] * L * t + f[1] * d], n: [f[0] * c, s * 0.7 + 0.1, f[1] * c] }; });
+  });
+}
+
 /** Frontón según Street View (enero de 2025): pared izquierda con su quiebro, rayas cortas numeradas, frontis, celosía en diagonal, grada y medianera con hiedra.
  *  Medidas sacadas de una sola vista, con la planta de la foto aérea: alturas y separaciones con un error de un palmo largo. */
 function fronton(d: Datos, m: Malla, segs: Segmento[]) {
@@ -125,11 +136,12 @@ function fronton(d: Datos, m: Malla, segs: Segmento[]) {
   // Tapia blanca y baja entre la casa y la celosía: es la que lleva encima la hiedra.
   const B = pared(p(8.8, linde(8.8)), p(17.9, linde(17.9)), centro);
   m.con(MAT.enfoscado, () => { B.caja(m, 0, B.L, g - 0.6, cota + 2.3, -0.25, 0, '#e4dfd3'); const Z = pared(p(2.1, linde(2.1)), p(17.9, linde(17.9)), centro); Z.caja(m, 0, Z.L, cota + 0.6, cota + 1.0, -0.02, 0.022, '#8a4238'); });
-  { const W = 5, L = 10.4, a = p(7.7, linde(7.7)), b = p(18.1, linde(18.1)), e: P2 = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], bulto = (t: number) => Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 3.2))) * (0.86 + 0.14 * Math.sin(t * 17) * Math.sin(t * 7.3));
-    m.con(MAT.hoja, () => {
-      for (let i = 0; i < W * 2; i++) { const t = (i + 0.5) / (W * 2), r = bulto(t); if (r > 0.6) prisma(m, a[0] + e[0] * L * t, a[1] + e[1] * L * t, e[0], e[1], L / (W * 2) + 0.02, 0.8 * r, cota + 3.3 - 0.8 * r, cota + 3.3 + 0.9 * r, '#2b361f'); }
-      hojas(m, 4400, 4397, 0.16, ['#3d4d29', '#4a5a30', '#33421f', '#57633a', '#2c3a1d'], (q, w) => { const t = q, r = Math.max(0.3, bulto(t)), ang = w * 6.2832, c = Math.cos(ang), s = Math.sin(ang), h = azar(Math.floor(q * 41) + 3) * 0.3; return { p: [a[0] + e[0] * L * t + me[0] * n * c * 0.72 * r, cota + 3.3 + s * (s > 0 ? 1.4 : 1.3 + h) * r, a[1] + e[1] * L * t + me[1] * n * c * 0.72 * r], n: [me[0] * n * c, s * 0.7, me[1] * n * c] }; });
-    }); }
+  // La hiedra nace detrás de la tapia, se apoya en su coronación y cae un palmo por delante; junto a la celosía descuelga más (Street View).
+  hiedra(m, p(8.7, linde(8.7)), p(18.15, linde(18.15)), [me[0] * n, me[1] * n], cota + 2.3, (t) => (1.75 - 0.35 * t + 0.16 * Math.sin(t * 19) + 0.1 * Math.sin(t * 43)) * Math.min(1, 0.45 + t * 9) * Math.sqrt(Math.min(1, (1.02 - t) * 9)), (t) => 0.16 + 0.12 * Math.abs(Math.sin(t * 31)) + 0.45 * Math.max(0, t - 0.86) * 7, 5200);
+  // La misma mata asoma por el extremo de la tapia de la calle, blanca y con la mitad de abajo roja.
+  { const a: P2 = [229.2, -94.8], b: P2 = [235.5, -98.4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), w: P2 = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], f: P2 = [-w[1], w[0]], N = 5;
+    m.con(MAT.enfoscado, () => { for (let i = 0; i < N; i++) { const s = ((i + 0.5) / N) * L, x = a[0] + w[0] * s + f[0] * 0.14, z = a[1] + w[1] * s + f[1] * 0.14; prisma(m, x, z, w[0], w[1], L / N, 0.25, suelo(x, z) - 0.3, suelo(x, z) + 0.92, matiz('#8a3b33', azar('zr' + i), 0.04)); } });
+    const c: P2 = [a[0] + w[0] * (L - 2.3), a[1] + w[1] * (L - 2.3)]; hiedra(m, c, [b[0] + w[0] * 0.25, b[1] + w[1] * 0.25], f, suelo(b[0], b[1]) + 1.75, (t) => (0.75 + 0.35 * t + 0.1 * Math.sin(t * 17)) * Math.min(1, 0.3 + t * 3), (t) => 0.14 + 0.5 * t * t, 3000, 0.115); }
   const seg = (a: P2, b: P2) => segs.push([...a, ...b]);
   seg(p(0, 0.35), p(FONDO, 0.35)); seg(p(FONDO, 0), p(FONDO, ANCHO)); seg(p(FONDO + 0.35, 0), p(FONDO + 0.35, ANCHO)); seg(p(FONDO, ANCHO), p(16.8, 13.75)); seg(p(1, linde(1) - 1.7), p(16.6, linde(16.6) - 1.7)); seg(p(8.8, linde(8.8)), p(17.9, linde(17.9)));
 }
@@ -285,18 +297,8 @@ function trasera17(d: Datos, suelo: Suelo, m: Malla) {
   });
 }
 
-/** Escalera de baldosa de la casa amarilla del Camino del Cementerio (foto de fachada del Catastro): cuatro peldaños con el frente de azulejo. */
-function escaleraAmarilla(suelo: Suelo, m: Malla, segs: Segmento[]) {
-  const a: P2 = [209.9, 289.4], b: P2 = [204.9, 287.5], P = pared(a, b, [207, 284]), L = P.L, s = Math.hypot(P.x - a[0], P.z - a[1]) < 0.1 ? 1.2 : L - 1.2, [x, , z] = P.en(s, 0, 0.6), g = suelo(x, z) + 0.2, H = 0.125;
-  for (let i = 0; i < 4; i++) { const y = g + i * H, v = 1.5 - i * 0.32, w = 1.25 - i * 0.12;
-    m.con(MAT.baldosa, () => P.caja(m, s - w, s + w, i ? y : y - 0.5, y + H, 0, v, '#9a5a44'));
-    m.con(MAT.plastico, () => { const n = Math.round(w * 2 / 0.16); for (let k = 0; k < n; k++) { const c = s - w + (2 * w * (k + 0.5)) / n; P.plano(m, c - 0.07, c + 0.07, y + 0.012, y + H - 0.02, v + 0.004, k % 2 ? '#c9bfae' : '#b98f78'); P.plano(m, c - 0.025, c + 0.025, y + 0.035, y + 0.08, v + 0.007, '#6f5a63'); } }); }
-  const p = P.en(s - 1.25, 0, 1.4), q = P.en(s + 1.25, 0, 1.4); segs.push([p[0], p[2], q[0], q[2]]);
-}
-
 export function mallaDeportes(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[]) {
   fronton(d, m, segs);
   piscinas(d, (x, z) => alturaTerreno(d, x, z), m, segs);
   trasera17(d, suelo, m);
-  escaleraAmarilla(suelo, m, segs);
 }
