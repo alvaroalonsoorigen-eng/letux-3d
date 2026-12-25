@@ -169,32 +169,50 @@ function RatonEscritorio() {
 }
 
 function MandosTactiles() {
-  const dentro = useUi((u) => u.dentro);
-  const joy = useRef<{ id: number; x: number; y: number } | null>(null);
+  const dentro = useUi((u) => u.dentro), ventana = useUi((u) => u.menu || u.mapa || u.ayuda);
+  const joy = useRef<{ id: number; x: number; y: number; R: number } | null>(null);
   const mira = useRef<{ id: number; x: number; y: number } | null>(null);
   const base = useRef<HTMLDivElement>(null);
   const [pomo, setPomo] = useState<{ dx: number; dy: number } | null>(null);
-  const R = 56;
-  // Al salir a la portada, cambiar de aplicación o girar el móvil no llega el aviso de «dedo levantado»: se sueltan a mano.
+  const sueltaTodo = () => { joy.current = mira.current = null; entrada.joyX = entrada.joyY = 0; setPomo(null); };
+  // A veces no llega el aviso de «dedo levantado» (otra aplicación, giro, menú abierto): se suelta a mano para que no ande solo.
   useEffect(() => {
-    const suelta = () => { joy.current = mira.current = null; entrada.joyX = entrada.joyY = 0; setPomo(null); };
-    if (!dentro) suelta();
-    addEventListener('blur', suelta); addEventListener('orientationchange', suelta); document.addEventListener('visibilitychange', suelta);
-    return () => { removeEventListener('blur', suelta); removeEventListener('orientationchange', suelta); document.removeEventListener('visibilitychange', suelta); };
+    let ancho = innerWidth;
+    const gira = () => { if (innerWidth !== ancho) { ancho = innerWidth; sueltaTodo(); } };
+    const sinDedos = (e: TouchEvent) => { if (!e.touches.length) sueltaTodo(); };
+    if (!dentro || ventana) sueltaTodo();
+    const V = ['blur', 'orientationchange', 'pagehide', 'pageshow'], D = ['visibilitychange', 'fullscreenchange'];
+    V.forEach((k) => addEventListener(k, sueltaTodo)); D.forEach((k) => document.addEventListener(k, sueltaTodo));
+    addEventListener('resize', gira); addEventListener('touchend', sinDedos, true); addEventListener('touchcancel', sinDedos, true);
+    return () => {
+      V.forEach((k) => removeEventListener(k, sueltaTodo)); D.forEach((k) => document.removeEventListener(k, sueltaTodo));
+      removeEventListener('resize', gira); removeEventListener('touchend', sinDedos, true); removeEventListener('touchcancel', sinDedos, true);
+      sueltaTodo();
+    };
+  }, [dentro, ventana]);
+  // Dentro del paseo no se amplía la página con dos dedos: si no, el mando se queda fuera de la pantalla. En la portada sí se puede.
+  useEffect(() => {
+    if (!dentro) return;
+    const m = document.querySelector<HTMLMetaElement>('meta[name="viewport"]'), antes = m?.content ?? '', no = (e: Event) => { if (!ventanaAbierta()) e.preventDefault(); };
+    if (m) m.content = antes + ', maximum-scale=1, user-scalable=no';
+    document.addEventListener('gesturestart', no, { passive: false });
+    return () => { if (m) m.content = antes; document.removeEventListener('gesturestart', no); };
   }, [dentro]);
   if (!dentro) return null;
   const abajo = (e: React.PointerEvent) => {
+    if (e.isPrimary && e.pointerType === 'touch') sueltaTodo(); // primer dedo en la pantalla: no puede quedar ninguno de antes
     try { (e.target as Element).setPointerCapture(e.pointerId); } catch { /* navegador sin captura: el mando funciona igual */ }
     // El mando de andar no se mueve de su sitio: solo responde si se toca encima. El resto de la pantalla gira la vista.
-    const b = base.current?.getBoundingClientRect(), x = b ? b.left + b.width / 2 : 0, y = b ? b.top + b.height / 2 : 0;
-    if (b && !joy.current && Math.hypot(e.clientX - x, e.clientY - y) < R * 1.3) { joy.current = { id: e.pointerId, x, y }; mueve(e); }
+    const b = base.current?.getBoundingClientRect(), x = b ? b.left + b.width / 2 : 0, y = b ? b.top + b.height / 2 : 0, R = b ? b.width / 2 : 56;
+    if (b && !joy.current && Math.hypot(e.clientX - x, e.clientY - y) < R * 1.3) { joy.current = { id: e.pointerId, x, y, R }; mueve(e); }
     else if (!mira.current) mira.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
   const mueve = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && !e.buttons) { arriba(e); return; }
     const j = joy.current, m = mira.current;
     if (j && e.pointerId === j.id) {
       let dx = e.clientX - j.x, dy = e.clientY - j.y;
-      const l = Math.hypot(dx, dy);
+      const l = Math.hypot(dx, dy), R = j.R;
       if (l > R) { dx *= R / l; dy *= R / l; }
       entrada.joyX = dx / R; entrada.joyY = dy / R;
       setPomo({ dx, dy });
@@ -208,7 +226,7 @@ function MandosTactiles() {
     if (mira.current?.id === e.pointerId) mira.current = null;
   };
   return (
-    <div className="tactil" onPointerDown={abajo} onPointerMove={mueve} onPointerUp={arriba} onPointerCancel={arriba} onLostPointerCapture={arriba}>
+    <div className="tactil" onPointerDown={abajo} onPointerMove={mueve} onPointerUp={arriba} onPointerCancel={arriba} onLostPointerCapture={arriba} onContextMenu={(e) => e.preventDefault()}>
       <div ref={base} className={pomo ? 'joy activo' : 'joy'}><div className="pomo" style={{ transform: `translate(${pomo?.dx ?? 0}px, ${pomo?.dy ?? 0}px)` }} /></div>
       <Ayuda />
     </div>

@@ -52,6 +52,9 @@ for x, z, X, Z in r['mueve']:
 fijos = {tuple(q) for q in r['sin_correr']}; corridos = 0
 for a in A:
     if (a[0], a[1]) in ANTES and (a[0], a[1]) not in fijos and id(a) not in puestos: a[0], a[1] = round(a[0] - .15, 2), round(a[1] + .75, 2); corridos += 1
+# Los de acera se ven en Street View (enero de 2025): cada uno en su alcorque (firmes_juntas.py, paso 6), con su porte.
+# En el json: x, z de antes; x, z, radio, especie y altura de ahora. Se colocan al final, para que apartar del firme no los mueva.
+acera = [(cerca(q[0], q[1], 2), q) for q in r['acera']]; assert all(a for a, _ in acera), [(q, [b for b in A if math.dist(b[:2], q[:2]) < 6]) for a, q in acera if not a]
 movidos, encogidos, quedan = aparta(d, True)
 # Segunda lectura de la aérea sobre lo ya colocado: sombras y ribazos que no eran árboles, y árboles de hilera que faltaban.
 revisados = 0
@@ -62,7 +65,6 @@ for q in json.load(open(R + '/scripts/repaso30-revision.json'))['cambios']:
         A.append([q['x'], q['z'], round(q['radio'], 1), q['especie'], q.get('altura') or sorted(a[4] for a in w)[2]])
     else: assert quita(q['x'], q['z']), q
     revisados += 1
-# Los de acera del Camino del Cementerio y la Ronda son árboles de copa recortada con su tronco (Street View, enero de 2025), no matas.
-for x, z in r['acera']: cerca(x, z)[3] = 1
+for a, (x, z, X, Z, ra, es, al) in acera: a[:] = [X, Z, ra or a[2], es, al or a[4]]
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f"repaso 30: {len(A)} árboles, {cuenta}, {corridos} corridos 0,75 m, {len(d['verdes'])} zonas, {len(d['setos'])} trazos de seto; {revisados} revisados, {movidos} apartados, {encogidos} encogidos, sobre firme {quedan}")

@@ -10,8 +10,10 @@ function esTactil() {
   const n = navigator as Navigator & { userAgentData?: { mobile?: boolean } }, ua = n.userAgent || '';
   const cumple = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
   return cumple('(hover: none) and (pointer: coarse)') || !!n.userAgentData?.mobile
-    || /Android|iPhone|iPad|iPod|Mobile|Silk|HarmonyOS/i.test(ua)
+    || /Android|iPhone|iPad|iPod|Mobile|Silk|HarmonyOS|OpenHarmony|Tablet/i.test(ua)
     || (/Macintosh/.test(ua) && n.maxTouchPoints > 1)
+    // «Sitio de ordenador» en Android: el agente dice Linux de PC, pero el procesador sigue siendo de móvil.
+    || (n.maxTouchPoints > 0 && /arm|aarch/i.test(n.platform || '') && !/CrOS/.test(ua))
     || (n.maxTouchPoints > 0 && cumple('(pointer: coarse)') && !cumple('(any-pointer: fine)'));
 }
 export const TACTIL = esTactil();
@@ -73,10 +75,24 @@ export function useUi<T>(sel: (u: Ui) => T): T {
 // Red de seguridad: si un dedo toca la pantalla, salen los mandos aunque el aparato se haya presentado como ordenador.
 // En un portátil con pantalla táctil, al volver al ratón vuelven los de escritorio.
 addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'touch') { if (!ui.tactil) { setUi({ tactil: true }); document.exitPointerLock?.(); } }
-  else if (e.pointerType === 'mouse' && !TACTIL && ui.tactil) setUi({ tactil: false });
+  if (e.pointerType !== 'mouse') { if (!ui.tactil) { setUi({ tactil: true }); document.exitPointerLock?.(); } }
+  else if (!TACTIL && ui.tactil) setUi({ tactil: false });
 }, true);
 addEventListener('touchstart', () => { if (!ui.tactil) setUi({ tactil: true }); }, { capture: true, passive: true });
+
+/**
+ * Tamaño de los mandos según la pantalla de verdad. En «sitio de ordenador» el móvil dibuja una página de 980 puntos
+ * en una pantalla de 390: todo sale a menos de la mitad, y se agranda en esa proporción. En tableta el mando crece algo.
+ */
+export function medir() {
+  const h = document.documentElement, a = innerWidth, b = innerHeight, l = [screen.width || a, screen.height || b].sort((p, q) => p - q);
+  let f = ui.tactil ? Math.min(3.2, a / (a > b ? l[1] : l[0])) : 1;
+  if (!(f > 1.15)) f = 1;
+  const real = Math.min(a, b) / f, d = f * Math.max(112, Math.min(152, 112 + (real - 480) * 0.12));
+  h.style.setProperty('--joy', Math.round(d) + 'px'); h.style.setProperty('--f', f.toFixed(3));
+  h.classList.toggle('con-dedos', ui.tactil); h.classList.toggle('ampliada', f > 1);
+}
+addEventListener('resize', medir); oyentes.add(medir); medir();
 
 const MOVIMIENTO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 addEventListener('keydown', (e) => {

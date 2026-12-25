@@ -1,5 +1,5 @@
 // Lámina de hojas y cortezas dibujada por código, y los materiales de toda la vegetación. Nada se descarga.
-import { CanvasTexture, Color, CustomBlending, DoubleSide, MeshDepthMaterial, MeshLambertMaterial, OneFactor, ShaderChunk, SRGBColorSpace, Vector2, Vector3, type WebGLProgramParametersWithUniforms, ZeroFactor } from 'three';
+import { CanvasTexture, Color, DoubleSide, MeshDepthMaterial, MeshLambertMaterial, ShaderChunk, SRGBColorSpace, Vector2, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
 import { TACTIL } from '../../entrada';
 
 export function semilla(s: number) { let a = s >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -39,10 +39,12 @@ function lamina(): CanvasTexture {
   celda(CHOPERA, () => ramo(15, 42, 24, 13, 0.95));
   celda(MENUDA, () => ramo(17, 42, 25, 9, 1.1));
   celda(AGUJA, () => {
-    // Pino: borlas de agujas al final de cada ramilla.
-    const B: number[][] = [[256, 120, 1]]; for (let k = 0; k < 15; k++) { const f = k / 15, s = k % 2 ? 1 : -1; B.push([256 + s * (60 + r() * 125) * (1.1 - f * 0.45), 430 - f * 300 + r() * 40, 0.78 + r() * 0.3]); }
-    palo([256, 440], [256, 120], 5);
-    for (const [x, y, e] of B) { palo([256, Math.min(500, y + 90)], [x, y], 4); for (let k = 0; k < 95; k++) { const an = -Math.PI / 2 + (x - 256) / 260 + (r() - 0.5) * 3.7, q = 62 * e * (0.6 + r() * 0.5), t = 0.45 + 0.55 * (k / 95) * (0.8 + r() * 0.3); g.strokeStyle = gris(t); g.lineWidth = 2.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * q, y + Math.sin(an) * q); g.stroke(); } }
+    // Pino: brotes alargados con las agujas pegadas al eje, como un cepillo que mira hacia arriba.
+    palo([256, 480], [256, 150], 5);
+    for (let k = 0; k < 13; k++) {
+      const f = k / 12, s = k % 2 ? 1 : -1, x0 = 256, y0 = 455 - f * 270, an = -Math.PI / 2 + s * (0.95 - f * 0.75) * (0.8 + r() * 0.35), l = (175 - f * 35) * (0.85 + r() * 0.25), x1 = x0 + Math.cos(an) * l, y1 = y0 + Math.sin(an) * l; palo([x0, y0], [x1, y1], 3.5);
+      for (let n = 0; n < 62; n++) { const t = 0.25 + 0.75 * (n / 61), a = an + (n % 2 ? 1 : -1) * (0.2 + r() * 0.5), q = 50 * (0.7 + r() * 0.5), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; g.strokeStyle = gris(0.5 + 0.5 * t * (0.75 + r() * 0.3)); g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(Math.max(6, Math.min(506, x + Math.cos(a) * q)), Math.max(6, y + Math.sin(a) * q)); g.stroke(); }
+    }
   });
   celda(ESCAMA, () => {
     // Ciprés, cedro y abeto: plumas apretadas que suben desde el tallo.
@@ -114,7 +116,8 @@ const CAB = 'attribute vec3 aC; attribute vec2 aK; uniform float uViento; unifor
 
 /** El recorte se afina con la distancia: sin esto, la copa se queda calva de lejos. */
 const ALFA = `#include <map_fragment>
-  { vec2 dx = dFdx(vMapUv) * vec2(${L * 4}., ${L * 2}.), dy = dFdy(vMapUv) * vec2(${L * 4}., ${L * 2}.);
+  { diffuseColor.rgb /= pow(clamp(diffuseColor.a, 0.3, 1.), 0.55); // el fondo de la lámina es negro: sin dividir, ribetea cada hoja
+    vec2 dx = dFdx(vMapUv) * vec2(${L * 4}., ${L * 2}.), dy = dFdy(vMapUv) * vec2(${L * 4}., ${L * 2}.);
     diffuseColor.a *= 1. + max(0., 0.5 * log2(max(dot(dx, dx), dot(dy, dy)) + 1e-6)) * 0.3; }`;
 
 function parchea(s: WebGLProgramParametersWithUniforms, mata: boolean, luz: string | null) {
@@ -131,9 +134,8 @@ export const trozoLuz = () => ShaderChunk.lights_fragment_begin.replace('getShad
 
 function crea(mata: boolean) {
   const base = { map: texturaHojas(), side: DoubleSide, alphaTest: 0.45 };
-  const m = new MeshLambertMaterial({ ...base, vertexColors: true, color: new Color(1, 1, 1),
-    // Borde suavizado solo en ordenador. La mezcla deja intacta la opacidad del lienzo: si no, se cuela el fondo de la página en motas claras.
-    ...(TACTIL ? {} : { alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor }) });
+  const m = new MeshLambertMaterial({ ...base, vertexColors: true, color: new Color(1, 1, 1) });
+  // Sin alphaToCoverage a propósito: en un bosque doblaba el coste de cada imagen en ordenador.
   m.onBeforeCompile = (s) => parchea(s, mata, trozoLuz()); m.customProgramCacheKey = () => 'verde' + mata;
   const p = new MeshDepthMaterial(base); p.onBeforeCompile = (s) => parchea(s, mata, null); p.customProgramCacheKey = () => 'verdeSombra' + mata;
   return { m, p };

@@ -4,10 +4,13 @@ import type { Traductor } from './Matas';
 import type { Porte } from './portes';
 
 type Fila = number[]; type Regla = [Porte, number?, ([number, number, number])?];
-/** Matas de Letux: el césped de las piscinas y la ermita va segado (matojo corto y estrecho) y las cañas altas ensanchan con su altura, para que la banda cierre. */
+/** Matas de Letux. De 0,25 a 0,27: setos recortados (letras, sobre murete y ante casa), con un solo verde; las cañas altas tienen su propia forma. */
+const SETO: Record<string, [number, number]> = { 0.25: [0.37, 0.4], 0.26: [0.4, 0.74], 0.27: [0.46, 0.98] };
 export const matasLetux = (comunes: Traductor): Traductor => (v, t, t2) => {
+  const s = v > 0.2 && v < 0.3 && SETO[v.toFixed(2)];
+  if (s) return { forma: 'zarza', r: s[0] + t * 0.06, h: s[1] + t2 * 0.09, seca: false, tono: '#7d8c52' };
   const m = comunes(v, t, t2);
-  return m.forma === 'cesped' ? { ...m, r: 0.26 + t * 0.14, h: 0.26 + t2 * 0.16 } : m.forma === 'carrizo' && m.h > 1.8 ? { ...m, r: m.h * (0.5 + t * 0.15) } : m;
+  return m.forma === 'cesped' ? { ...m, r: 0.26 + t * 0.14, h: 0.26 + t2 * 0.16 } : m.forma === 'carrizo' && m.h > 1.8 ? { forma: 'cana', r: 1 + m.h * (0.16 + t * 0.16), h: m.h * (0.86 + t2 * 0.24), seca: t2 < 0.12, luz: 1.1 + t * 0.24 } : m;
 };
 const nada: [number, number, number] = [1, 1, 1];
 const ROJIZO: [number, number, number] = [1.35, 0.7, 0.72], AZUL: [number, number, number] = [0.92, 1.08, 1.3];
@@ -21,7 +24,7 @@ const LETUX: Regla[] = [['frutal'], ['generico'], ['chopo'], ['cipres'], ['pino'
 /** Los plátanos podados de la plaza de España no están en `arboles`: iban escritos en Arboles.tsx y quitan lo que haya a menos de 5 m. */
 const PLAZA_L: Fila[] = [[-15, -29.5], [-20.2, -27], [17.2, -4]];
 const sin = (l: Fila[], plaza: Fila[]) => l.filter((a) => !plaza.some(([x, z]) => Math.hypot(a[0] - x, a[1] - z) < 5));
-export const deLetux = (l: Fila[], plaza = PLAZA_L): Arbol[] => [...plaza.map(([x, z]): Arbol => ({ x, z, r: 1.6, h: 3.4, porte: 'podado' })), ...sin(l, plaza).map(([x, z, r, t, h]) => ({ x, z, r, h: h || r * 2.2, porte: LETUX[t][0] }) satisfies Arbol)];
+export const deLetux = (l: Fila[], plaza = PLAZA_L): Arbol[] => [...plaza.map(([x, z]): Arbol => ({ x, z, r: 1.7, h: 3.9, porte: 'podado' })), ...sin(l, plaza).map(([x, z, r, t, h]) => ({ x, z, r, h: h || r * 2.2, porte: LETUX[t][0] }) satisfies Arbol)];
 
 /** Moyuela: [x, z, radio, especie, altura en metros (falta en 135), tono de la copa (0 a 3)]. Sin altura, la que daba el modelo de antes para ese radio. */
 const MOYUELA: Regla[] = [['frutal', 1.8], ['generico', 2.7], ['chopo', 7.5], ['cipres', 7.2], ['encina', 2.8], ['arbusto', 1], ['chopo', 7.4], ['frutal', 2.6]], TONO_M: [number, number, number][] = [nada, [1.02, 1.08, 1.32], [0.76, 0.82, 0.86], [1.14, 1.04, 0.8]];

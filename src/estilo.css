@@ -110,3 +110,34 @@ a.como { display: inline-block; }
 }
 @media (prefers-reduced-motion: reduce) { .ayuda { animation: none; } }
 .foto #root > :not(:first-child) { display: none; }
+/* Mandos a la medida de la pantalla (lo escribe parche.py) */
+.joy { width: var(--joy, 112px); height: var(--joy, 112px); }
+.pomo { width: 45%; height: 45%; left: 27.5%; top: 27.5%; margin: 0; }
+.ayuda { bottom: calc(var(--aba) + var(--joy, 112px) + 56px); }
+.con-dedos .mandos, .con-dedos .mapa, .con-dedos .rotulo { touch-action: none; }
+.con-dedos .mandos button { white-space: nowrap; }
+@media (max-height: 480px) { .ayuda { bottom: calc(var(--aba) + var(--joy, 112px) + 24px); } }
+/* Plegables y ventanas anchas con poca altura: el mapa y los botones no llegan al mando */
+@media (min-width: 641px) and (min-height: 481px) and (max-height: 640px) {
+  .con-dedos .mapa:not(.grande) { width: 110px; height: 110px; }
+  .con-dedos .mandos { top: calc(var(--arr) + 120px); width: 130px; gap: 4px; } .con-dedos .mandos button { min-height: 36px; justify-content: center; padding: 2px 6px; }
+}
+/* Horizontal muy bajo: los botones, en dos columnas */
+@media (max-height: 380px) {
+  .con-dedos .mandos { grid-template-columns: 1fr 1fr; width: 192px; column-gap: 8px; } .con-dedos .rotulo { max-width: calc(100vw - 320px); }
+}
+@media (max-height: 480px) and (max-width: 479px) { .con-dedos .rotulo { max-width: calc(100vw - 216px); } }
+/* Pantalla partida: casi cuadrada y pequeña */
+@media (max-height: 380px) and (max-width: 479px) { .con-dedos .mandos { top: calc(var(--arr) + 80px); right: var(--der); } .con-dedos .rotulo { max-width: calc(100vw - 116px); } .con-dedos .ayuda { display: none; } }
+/* «Sitio de ordenador» en el móvil: mismos tamaños a la vista que en la versión de móvil */
+.ampliada .joy { right: calc(var(--der) + 18px * var(--f)); bottom: calc(var(--aba) + 40px * var(--f)); }
+.ampliada .ayuda { bottom: calc(var(--aba) + var(--joy) + 56px * var(--f)); }
+.ampliada .tarjeta, .ampliada .panel, .ampliada .mapa:not(.grande), .ampliada .mandos, .ampliada .rotulo, .ampliada .ayuda span, .ampliada .creditos, .ampliada .cerrar { zoom: var(--f); }
+.ampliada .tarjeta, .ampliada .panel { zoom: calc(var(--f) * 0.88); }
+.ampliada .mapa:not(.grande) { width: 96px; height: 96px; }
+.ampliada .mandos { top: calc(var(--arr) + 104px); width: 96px; gap: 12px; padding-top: 6px; }
+@media (orientation: landscape) and (max-height: 640px) { .ampliada .mandos { top: var(--arr); right: calc(var(--der) + 104px); width: 200px; grid-template-columns: 1fr 1fr; column-gap: 8px; } .ampliada .rotulo { max-width: calc(100vw / var(--f) - 350px) !important; } }
+.ampliada .mandos button { min-height: 32px; justify-content: center; padding: 2px 4px; font-size: 12px; border-radius: 7px; }
+.ampliada .rotulo { max-width: calc(100vw / var(--f) - 134px); padding: 5px 10px 5px 8px; font-size: 13px; }
+.ampliada .creditos { right: auto; left: var(--izq); align-items: flex-start; max-width: calc(100vw / var(--f) - 24px); } .ampliada .creditos:not(.abierto) > button { font-size: 8px; padding: 2px 5px; }
+/* fin de la medida */

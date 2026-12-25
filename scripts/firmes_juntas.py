@@ -106,6 +106,23 @@ for origen, destino in ((H, [A]), ([A], H)):
 libre = unary_union([casas, tap, cintas, veda, recintos, blando] + list(alta.values())).buffer(.3); firme = unary_union(list(limpio.values()))
 pico = [q for q in trozos(firme.difference(firme.buffer(-1.2, join_style=1, quad_segs=3).buffer(1.2, join_style=1, quad_segs=3))) if .02 < q.area < .9 and not q.intersects(libre)]
 if pico: limpio = {k: g.difference(unary_union(pico).buffer(.02)) for k, g in limpio.items()}
+# 6. Aceras que faltaban, leídas en Street View (enero de 2025) y casadas con la aérea: Camino del Cementerio y Artal del 9 al 29.
+hueco_arbol = lambda x, z, l, dx, dz: Polygon([(x + (a * dx - b * dz) * l, z + (a * dz + b * dx) * l) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+SUR1 = Polygon([(208.4, 288.9), (208.6, 287.9), (209.2, 287.1), (210.2, 286.4), (211.5, 286.4), (216.6, 289.1), (218.9, 290.2), (221.2, 291.6), (224.1, 293.1), (227, 294.5), (231, 296.4), (232.4, 297.1), (231.9, 298.9), (223.9, 297.1), (222.61, 296.57), (220.75, 295.41), (219.1, 293.9), (217.1, 293.04), (216.06, 292.33), (215.1, 291.7), (209.9, 289.4)])
+SUR2 = Polygon([(237.2, 299), (244.2, 302.2), (249.4, 304.7), (262, 310.4), (261.2, 311.5), (253.2, 307.75), (249, 306), (245.8, 304.68), (245.1, 304.3), (237.6, 301.3)])
+NOR1 = Polygon([(225.9, 287.1), (226.2, 287.8), (230.6, 290.4), (234.4, 292.4), (234.8, 291.6), (231.01, 289.7), (229.63, 288.8), (228.17, 288.1)])
+NOR2 = Polygon([(242.6, 293.6), (242.1, 295.4), (244.3, 296.3), (249.7, 298.6), (262, 303.9), (262, 303.1), (244.5, 294.3)])
+CALZADA = Polygon([(236, 297), (232.4, 297.1), (237.2, 299), (244.2, 302.2), (249.4, 304.7), (262, 310.4), (264, 304.6), (262, 303.3), (254.5, 299.4), (250, 297.5)])
+P, U, N = (185.34, -75.48), (.5306, -.8476), (.8476, .5306); pt = lambda s, n: (P[0] + U[0] * s + N[0] * n, P[1] + U[1] * s + N[1] * n)
+ARTAL = Polygon([pt(-16, 3.2), pt(53.2, 3.2), pt(53.2, 0), pt(0, -.05), pt(-2, -2.5), pt(-16, -2.5)])
+arbol = unary_union([hueco_arbol(x, z, .5, .92, .4) for x, z in ((217.6, 290.75), (227.3, 295.7), (245.5, 295.75), (247.2, 304.6))] + [hueco_arbol(x, z, l, *U) for x, z, l in ((200.6, -97.3, .65), (188, -75.8, .5), (183.05, -69.25, .5), (179.95, -63.6, .5))])
+h = max((k for k in limpio if k[0] == 'hormigon'), key=lambda k: limpio[k].intersection(CALZADA.buffer(1)).area); limpio[h] = unary_union([limpio[h], CALZADA.difference(solido)])
+for g, k in ((unary_union([SUR1, SUR2, NOR1, NOR2]), ('hormigon', '#a9a192', .12)), (ARTAL, ('hormigon', '#cbc0ab', .11))):
+    g = g.difference(casas.buffer(-.05, join_style=2)); limpio = {j: q.difference(g) for j, q in limpio.items()}; alta = {j: q.difference(g.buffer(.02)) for j, q in alta.items()}
+    alta[k] = unary_union([alta.get(k, Polygon()), g.difference(arbol)])
+# Suelo de juegos del parque de la ermita: mancha granate de las aéreas de 2021 y 2024. Solo el suelo.
+JUEGOS = Polygon([(137.4, 494.6), (138.6, 492.9), (141.5, 492.6), (146, 493.8), (146.9, 495), (146.5, 504.4), (145.8, 505), (137.6, 504.2), (136.9, 503.4)])
+limpio = {j: q.difference(JUEGOS) for j, q in limpio.items()}; limpio[('enfoscado', '#5f3f44', 0)] = JUEGOS
 print(round(rell, 1), 'm2 de muescas e islas y', round(sum(q.area for q in pico), 1), 'm2 de esquinas')
 sal = []
 for k, g in list(limpio.items()) + list(alta.items()):

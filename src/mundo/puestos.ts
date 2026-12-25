@@ -1,7 +1,7 @@
 // Dónde va cada mata: se calcula al cocer (cocina.ts) y viaja ya hecho.
 import FIRMES from '../../scripts/firmes.json';
 import { azar, caja, dentro, suelosExtra, type Datos } from '../datos';
-import { siembra } from './verde/cesped';
+import { manchas, siembra } from './verde/cesped';
 
 const FUERA = new Set(['cultivo', 'plaza', 'deporte', 'piscina', 'cementerio', 'aparcamiento', 'agua']);
 
@@ -40,7 +40,20 @@ export function puestos(d: Datos): number[][] {
   const out: number[][] = [...(d.matas ?? [])];
   // Zonas verdes leídas en la aérea: césped, prado, ribera, matorral y setos, siempre fuera de firmes, casas, tapias y agua.
   const libre = suelto(d);
-  for (const v of d.verdes ?? []) out.push(...siembra(v.p, v.t, (x, z) => libre(x, z) && !mojado(x, z), v.talla));
+  for (const v of d.verdes ?? []) out.push(...siembra(v.p, v.t, (x, z) => libre(x, z) && !mojado(x, z), v.talla).flatMap((m) => {
+    if (v.t === 'cesped' && m[2] === 0.5) return []; // segado: lo pinta el suelo, sin matas
+    if (v.t !== 'ribera' || (v.talla ?? 0) < 6 || m[2] < 3) return [m];
+    // Cañaveral: alto en el corazón de cada mancha y roto en los bordes, con zarza donde baja.
+    const q = manchas(m[0], m[1], 6) * 0.75 + manchas(m[0] + 40, m[1], 2.2) * 0.4, h = 3 + (m[2] - 3) * (0.35 + 0.8 * q);
+    return q < 0.3 ? [[m[0], m[1], 1.3 + q]] : [[m[0], m[1], h], ...(q > 0.62 ? [[m[0] + 0.7, m[1] - 0.5, 3 + (h - 3) * 0.8]] : [])];
+  }));
+  // Setos recortados: la hoja, tupida, siguiendo el trazo. Los de letras nacen del suelo; los de las tapias, del murete (cuarto valor: metros sobre el suelo).
+  const hileras: [number[], number, number][] = (d.setos ?? []).filter((s) => s.alto <= 0.7).map((s) => [s.p, 0.25, 0]);
+  (d.tapias ?? []).forEach((p, i) => { const t = d.tapiaTipos?.[i]; if (t?.seto) hileras.push(t.seto === 2 ? [p, 0.27, 0] : [p, 0.26, (t.murete ?? 1) + 0.32]); });
+  for (const [p, v, dy] of hileras) for (let k = 0; k + 3 < p.length; k += 2) {
+    const [ax, az, bx, bz] = p.slice(k, k + 4), L = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.round(L / 0.17));
+    for (let i = 0; i <= n; i++) { const o = (azar(i * 7.3 + ax + bz) - 0.5) * 0.1; out.push([ax + ((bx - ax) * i) / n - ((bz - az) / L) * o, az + ((bz - az) * i) / n + ((bx - ax) / L) * o, v, dy]); }
+  }
   const paso = 2.5;
   for (let z = r.z0 + 1; z < r.z0 + (r.nz - 2) * r.paso; z += paso) for (let x = r.x0 + 1; x < r.x0 + (r.nx - 2) * r.paso; x += paso) {
     const jx = x + (azar(x * 7.1 + z) - 0.5) * paso, jz = z + (azar(x + z * 3.3) - 0.5) * paso;

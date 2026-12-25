@@ -30,7 +30,7 @@ export function Arboles({ lista, suelo }: { lista: Arbol[]; suelo: (x: number, z
 const D = new Vector3(), esfera = new Sphere(), cono = new Frustum(), PV = new Matrix4();
 
 function monta(lista: Arbol[], suelo: (x: number, z: number) => number) {
-  const N = lista.length, grupo = new Group(), M = new Float32Array(N * 16), E = new Float32Array(N * 16), C = new Float32Array(N * 3), P = new Float32Array(N * 3), H = new Float32Array(N), T = new Uint8Array(N);
+  const N = lista.length, grupo = new Group(), M = new Float32Array(N * 16), E = new Float32Array(N * 16), C = new Float32Array(N * 3), P = new Float32Array(N * 3), H = new Float32Array(N), L = new Float32Array(N), T = new Uint8Array(N);
   const mt = new Matrix4(), q = new Quaternion(), inc = new Quaternion(), eje = new Vector3(), k = new Color(); grupo.name = 'arboles';
   lista.forEach((a, i) => {
     const t = azar(a.x * 31 + a.z), t2 = azar(a.z * 17 - a.x * 3), t3 = azar(a.x * 7.3 + a.z * 5.1), [r0, h0] = TALLA[a.porte], sx = a.r / r0, sy = a.h / h0, g = 0.3;
@@ -51,7 +51,7 @@ function monta(lista: Arbol[], suelo: (x: number, z: number) => number) {
   };
   const de = new Map(usa.map((t) => {
     const g = modelo(PORTES[t >> 1], t & 1), cap = T.reduce((s, v) => s + +(v === t), 0); modelos.push({ celda: t, geo: g.cerca });
-    const cerca = nueva(g.cerca, mat.m, cap, true), media = nueva(g.media, mat.m, cap, false); cerca.customDepthMaterial = mat.p;
+    const cerca = nueva(g.cerca, mat.m, cap, true), media = nueva(g.media, mat.m, cap, false); cerca.customDepthMaterial = mat.p; media.renderOrder = 0.5;
     return [t, { cerca, media, a: [] as number[], b: [] as number[] }];
   }));
   let est: InstancedMesh | null = null;
@@ -67,11 +67,12 @@ function monta(lista: Arbol[], suelo: (x: number, z: number) => number) {
       const r1 = R1 * nivel, r2 = R2 * nivel, f = FIN * nivel, b0 = r2 * 0.8; comun.uRA.value.set(r1 * 0.5, r1 - PASO); comun.uRB.value.set(b0, r2 - PASO); comun.uFin.value.set(f * 0.86, f);
       for (const v of de.values()) { v.a.length = 0; v.b.length = 0; } for (const l of cubo) l.length = 0;
       for (let i = 0; i < N; i++) {
-        const d = Math.hypot(P[i * 3] - c.x, P[i * 3 + 1] - c.y, P[i * 3 + 2] - c.z);
+        const d = Math.hypot(P[i * 3] - c.x, P[i * 3 + 1] - c.y, P[i * 3 + 2] - c.z); L[i] = d;
         if (d < r1) de.get(T[i])!.a.push(i); else if (d < r2) de.get(T[i])!.b.push(i);
         if (d > b0 - PASO && d < f + PASO) cubo[Math.min(TRAMOS - 1, Math.floor(Math.sqrt(d / f) * TRAMOS))].push(i);
       }
       // De cerca a lejos: lo que tapa se pinta antes y la gráfica se ahorra lo de detrás.
+      for (const v of de.values()) { v.a.sort((i, j) => L[i] - L[j]); v.b.sort((i, j) => L[i] - L[j]); }
       if (est) { const l = cubo.flat(), a = est.geometry.attributes.aCel as InstancedBufferAttribute; llena(est, l, E); l.forEach((i, k) => { a.array[k] = T[i]; }); a.clearUpdateRanges(); a.addUpdateRange(0, l.length); a.needsUpdate = true; }
     },
     /** Fuera de cuadro no se dibujan hojas. Los de al lado se quedan siempre: su sombra sí entra en la vista. */
