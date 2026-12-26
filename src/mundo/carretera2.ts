@@ -124,7 +124,7 @@ export function mallaCarretera2(d: Datos, m: Malla, segs: Seg[]) {
   const puerta = (a: P2, b: P2, alto: number, techo: boolean) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / L, v = (b[1] - a[1]) / L, g = Math.max(suelo(...a), suelo(...b)), cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
     for (const [x, z] of [a, b]) { m.marco = { ox: x, oz: z, ux: u, uz: v, tipo: 4, L: 0.42 }; prisma(m, x, z, u, v, 0.42, 0.42, suelo(x, z) - 0.4, g + alto, LADR); m.marco = null; if (!techo) m.con(MAT.piedra, () => prisma(m, x, z, u, v, 0.5, 0.5, g + alto, g + alto + 0.08, '#cbb79a')); tope(x, z, 0.21); }
     if (!techo) return;
-    m.con(MAT.madera, () => prisma(m, cx, cz, u, v, L + 0.42, 0.16, g + alto, g + alto + 0.14, '#6b4a32'));
+    m.con(MAT.madera, () => prisma(m, cx, cz, u, v, L + 0.42, 0.16, g + alto, g + alto + 0.37, '#6b4a32'));
     const e = (s: number, w: number, y: number): V3 => [cx + u * s - v * w, g + alto + y, cz + v * s + u * w], H = L / 2 + 0.4;
     m.con(MAT.teja, () => { for (const s of [1, -1]) m.quad(e(-H, 0.55 * s, 0.14), e(H, 0.55 * s, 0.14), e(H, 0, 0.44), e(-H, 0, 0.44), '#b9714c', [-v * s * 0.45, 0.9, u * s * 0.45]); });
     m.con(MAT.madera, () => { for (const s of [1, -1]) { m.quad(e(-H, 0.55 * s, 0.13), e(H, 0.55 * s, 0.13), e(H, 0, 0.42), e(-H, 0, 0.42), '#7a5a40', [v * s * 0.3, -0.95, -u * s * 0.3]); m.tri(e(H * s, 0.55, 0.14), e(H * s, -0.55, 0.14), e(H * s, 0, 0.44), '#8a6a4c', [u * s, 0, v * s]); } });

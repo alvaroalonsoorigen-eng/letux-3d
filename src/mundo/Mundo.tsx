@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type DirectionalLight, Group, type Material, Mesh as MeshCls, type Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture, Vector3 } from 'three';
 import { alturaSuelo, caja, dentro, type Datos } from '../datos';
@@ -140,7 +140,7 @@ function AltaDefinicion({ datos }: { datos: Datos }) {
 }
 
 export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales; pueblo: Pueblo }) {
-  const { invalidate, camera, gl } = useThree();
+  const { invalidate, camera, gl } = useThree(), [yerba, setYerba] = useState<Float32Array | null>(null);
   const sol = useRef<DirectionalLight>(null);
   const { fijas, M, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
     const t0 = performance.now();
@@ -163,6 +163,11 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
     const cables = new BufferGeometry(); cables.setAttribute('position', new Float32BufferAttribute(pueblo.cables, 3));
     return { fijas, M, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
   }, [datos, mats, pueblo]);
+  // Las matas alejadas del comienzo, nada más entrar; si falla la red, se vuelve a pedir.
+  useEffect(() => {
+    let fin = false; const pide = () => pueblo.yerba?.().then((l) => { if (!fin) { setYerba(l); invalidate(); } }, () => { if (!fin) setTimeout(pide, 8000); });
+    pide(); return () => { fin = true; };
+  }, [pueblo, invalidate]);
   // El resto del pueblo, por cercanía: primero lo que rodea a quien pasea, después los sitios del menú y al final lo demás. Mientras llega un cuadro se ve su silueta.
   useEffect(() => {
     let fin = false, nitidas = false, turno: Promise<unknown> = Promise.resolve(); const cola = [...pueblo.zonas], bajo = new Map<Lejania, Mesh[]>();
@@ -217,6 +222,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <lineSegments geometry={cables}><lineBasicMaterial color="#2a2623" /></lineSegments>
       <Arboles lista={arboles} suelo={suelo} />
       <Matas lista={pueblo.matas} traduce={matas} suelo={suelo} />
+      {yerba && <Matas lista={yerba} traduce={matas} suelo={suelo} />}
       <Jardin suelo={suelo} />
       <AltaDefinicion datos={datos} />
       <Calidad />

@@ -510,7 +510,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     if (!nave && !ruina && f.ch && (e.plantas ?? 0) >= 1) {
       const rx = -k.tz, rz = k.tx, sh = (rnd('chs') - 0.5) * 3;
       const px = cx - k.tx * dist(cx, cz) + rx * sh, pz = cz - k.tz * dist(cx, cz) + rz * sh;
-      if (dentro(px, pz, e.p)) chimenea(dm, px + k.tx * 0.6, pz + k.tz * 0.6, alto(px + k.tx * 0.6, pz + k.tz * 0.6), rnd('chc') < 0.6 ? ENCALADO : SILLAR_CLARO);
+      const s = dentro(px, pz, e.p) && enTejado(e.p, px, pz, k.tx, k.tz, 0.6, 0.45); if (s) chimenea(dm, s[0], s[1], alto(s[0], s[1]), rnd('chc') < 0.6 ? ENCALADO : SILLAR_CLARO);
     }
 
     const { ancho, dentroDe, clase, lado: ladoDe } = contornoTejado(bordes, fija);
@@ -578,7 +578,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         if (!dentro(x0, z0, anc) || !dentro(x1, z1, anc) || (cu && Math.min(testero(x0, z0), testero(x1, z1)) < 0.97)) continue;
         teja(dm, [x0, ale + sube + 0.0, z0], [x1, ale + sube - 0.01, z1], 0.13, tj.copy(cTeja).multiplyScalar(0.85 + azar(e.id + sv) * 0.35), 5);
       } });
-      if (!ruina && rnd('ant') < 0.4) antena(dm, px + k.tx * 0.5, ale + sube, pz + k.tz * 0.5, rnd('an'));
+      if (!ruina && rnd('ant') < 0.4) { const s = enTejado(e.p, px, pz, k.tx, k.tz, 0.5, 0.05); if (s) { const y = alto(s[0], s[1]); antena(dm, s[0], y < ale + sube - 0.35 ? y : ale + sube, s[1], rnd('an')); } }
     }
   });
   cuelgaFarolas(m);
@@ -1269,6 +1269,17 @@ function aire(m: Malla, P: Pared, y: number) {
     for (const o of [-0.3, 0.3]) P.caja(m, s + o - 0.02, s + o + 0.02, y - 0.05, y, 0, 0.4, '#8d8f90');
     for (let k = 0; k < 7; k++) P.caja(m, s - 0.3, s + 0.18, y + 0.08 + k * 0.065, y + 0.1 + k * 0.065, 0.38, 0.39, '#4b4d4f');
   });
+}
+
+/** Sitio para una chimenea o antena junto a la cumbre con toda la base (semilado `r`) sobre la planta: el de siempre si vale, y si no el más próximo a lo largo de la cumbre. */
+function enTejado(planta: Edificio['p'], x: number, z: number, tx: number, tz: number, sep: number, r: number): P2 | null {
+  const cabe = (a: number, b: number, r: number) => [[r, r], [-r, r], [r, -r], [-r, -r]].every(([i, j]) => dentro(a + i, b + j, planta));
+  for (const q of [r, r * 0.6, 0.05]) {
+    let mejor: P2 | null = null, dm = 1e9;
+    for (let s = -14; s <= 14; s += 0.25) for (let w = -5; w <= 5; w += 0.25) { const d = Math.hypot(s, w > 0 ? w : w - 0.1) + Math.abs(w) * 0.5; if (d >= dm) continue; const a = x + tx * (sep + w) - tz * s, b = z + tz * (sep + w) + tx * s; if (cabe(a, b, q)) { dm = d; mejor = [a, b]; } }
+    if (mejor) return mejor;
+  }
+  return null;
 }
 
 function chimenea(m: Malla, x: number, z: number, y: number, col: string) {

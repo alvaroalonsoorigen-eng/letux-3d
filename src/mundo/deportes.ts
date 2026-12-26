@@ -233,7 +233,7 @@ function recinto(suelo: Suelo, m: Malla, segs: Segmento[]) {
   const cubo = (x: number, z: number, ux: number, uz: number, l: number, i: number) => {
     const g = suelo(x, z);
     if (Math.abs(x - 275.4) < 0.5) {
-      m.con(MAT.metal, () => { for (let k = 0; k < 8; k++) prisma(m, x - 0.45 + k * 0.128, z, ux, uz, 0.03, 0.03, g + 0.5, g + 1.9, '#e9e9e4'); for (const h of [0.5, 1.87]) prisma(m, x, z, ux, uz, 0.95, 0.04, g + h, g + h + 0.05, '#e9e9e4'); });
+      m.con(MAT.metal, () => { for (let k = 0; k < 8; k++) prisma(m, x - 0.45 + k * 0.128, z, ux, uz, 0.03, 0.03, g + 0.5, g + 1.9, '#e9e9e4'); for (const h of [0.5, 1.87]) prisma(m, x, z, ux, uz, 0.95, 0.04, g + h, g + h + 0.05, '#e9e9e4'); for (const s of [-0.46, 0.46]) prisma(m, x + ux * s, z + uz * s, ux, uz, 0.05, 0.05, g - 0.1, g + 1.92, '#e9e9e4'); });
       m.con(MAT.hoja, () => prisma(m, x, z - 0.3, ux, uz, l + 0.02, 0.4, g, g + 2.1, '#3f4427')); return;
     }
     if (x > 280.4 && x < 282.8) { m.con(MAT.tela, () => prisma(m, x, z, ux, uz, l + 0.02, 0.05, g + 0.05, g + 2.05, '#2f5a45')); return; }
@@ -278,7 +278,7 @@ function recinto(suelo: Suelo, m: Malla, segs: Segmento[]) {
     segs.push([x - 0.1, z, x + 0.1, z], [x, z - 0.1, x, z + 0.1]);
   }
   // Dos bancos de madera junto a la pared del bar.
-  for (const [x, z] of [[314.2, -373.1], [318.4, -373.6]] as P2[]) { const g = suelo(x, z); m.con(MAT.madera, () => { prisma(m, x, z, 0.99, -0.1, 1.7, 0.4, g + 0.42, g + 0.47, '#5f4231'); prisma(m, x, z - 0.2, 0.99, -0.1, 1.7, 0.05, g + 0.6, g + 0.85, '#5f4231'); }); m.con(MAT.metal, () => { for (const o of [-0.6, 0.6]) prisma(m, x + o, z, 0.99, -0.1, 0.05, 0.4, g, g + 0.42, '#2c2b2a'); }); }
+  for (const [x, z] of [[314.2, -373.1], [318.4, -373.6]] as P2[]) { const g = suelo(x, z); m.con(MAT.madera, () => { prisma(m, x, z, 0.99, -0.1, 1.7, 0.4, g + 0.42, g + 0.47, '#5f4231'); prisma(m, x, z - 0.2, 0.99, -0.1, 1.7, 0.05, g + 0.6, g + 0.85, '#5f4231'); }); m.con(MAT.metal, () => { for (const o of [-0.6, 0.6]) { prisma(m, x + o, z, 0.99, -0.1, 0.05, 0.4, g, g + 0.42, '#2c2b2a'); prisma(m, x + o, z - 0.24, 0.99, -0.1, 0.05, 0.03, g + 0.38, g + 0.82, '#2c2b2a'); } }); }
 }
 
 /** Lo que falta en la trasera de la casa 17, en la calle Huerta: dintel de tronco, cubos en el ventanuco y canalón. */

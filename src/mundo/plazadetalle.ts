@@ -207,7 +207,7 @@ function casasLado(d: Datos, m: Malla, faroles: Farol[]) {
   { const q = (u: number, h: number, w: number): V3 => [ox - k * u + k * w, gy + 3.42 + h, oz - k * u - k * w]; // u sale de la esquina, w cruza el grueso
     const bloque = (u0: number, u1: number, h0: number, h1: number, w: number, c: string) => { for (const s of [1, -1]) m.quad(q(u0, h0, w * s), q(u1, h0, w * s), q(u1, h1, w * s), q(u0, h1, w * s), c, [k * s, 0, -k * s]); m.quad(q(u1, h0, -w), q(u1, h0, w), q(u1, h1, w), q(u1, h1, -w), c, [-k, 0, -k]); m.quad(q(u0, h0, -w), q(u0, h0, w), q(u0, h1, w), q(u0, h1, -w), c, [k, 0, k]); for (const [h, s] of [[h1, 1], [h0, -1]]) m.quad(q(u0, h, -w), q(u1, h, -w), q(u1, h, w), q(u0, h, w), c, [0, s, 0]); };
     m.con(MAT.plastico, () => { bloque(0.34, 0.54, 0, 0.62, 0.09, '#e6e8e4'); bloque(0.13, 0.75, 0.21, 0.41, 0.09, '#e6e8e4'); bloque(0.365, 0.515, 0.025, 0.595, 0.094, '#2aa748'); bloque(0.155, 0.725, 0.235, 0.385, 0.094, '#2aa748'); });
-    m.con(MAT.metal, () => { for (const h of [0.27, 0.35]) tubo(m, [q(0, h, 0), q(0.14, h, 0)], 0.014, HIERRO, 5); }); }
+    m.con(MAT.metal, () => { for (const h of [0.27, 0.35]) tubo(m, [q(-0.36, h, 0), q(0.14, h, 0)], 0.014, HIERRO, 5); }); }
   farolCorona(m, m, E, E.L / 2, 4.45, 0.4, 0.55);
   // El farol que se colgaba solo en mitad de esta fachada no está en las fotos.
   for (let i = faroles.length - 1; i >= 0; i--) { const { P, s } = faroles[i], x = P.x + P.ux * s, z = P.z + P.uz * s; if (Math.abs(x + 5.35) < 0.9 && z > 5.9 && z < 16.2) faroles.splice(i, 1); }

@@ -5,16 +5,19 @@ import type { Listas } from './codec';
 import { abre, type Abierto, type Ficha, type Zona } from './abre';
 import { avance, baja } from '../baja';
 import SELLO from './sello.json';
+import { monte, tierraLejana } from './monte';
 import Trabajador from './celda.worker?worker&inline';
+import { siHayVersionNueva } from '../version';
 
 export type Pieza = { capa: string; g: BufferGeometry; o: number[]; esc: number; r: number; grande: number; medio: number; total: number };
 /** Trozo que baja cuando ya se puede entrar. `r` son sus cuadros de LADO metros; `silueta`, lo que se ve mientras llega. */
 export type Lejania = { n: string; r: [number, number][]; silueta: Pieza[] };
-export type Pueblo = { datos: Datos; mallas: Pieza[]; segs: Float32Array; cables: Float32Array; matas: Float32Array; celdas: Map<string, string>; zonas: Lejania[] };
+export type Pueblo = { datos: Datos; mallas: Pieza[]; segs: Float32Array; cables: Float32Array; matas: Float32Array; celdas: Map<string, string>; zonas: Lejania[]; /** Matas alejadas del comienzo: llegan justo después de entrar. */ yerba: (() => Promise<Float32Array>) | null };
 
 let hilo: Worker | null = null, sinHilo = false;
 const esperan = new Map<string, { ok: (q: Abierto) => void; mal: (e: Error) => void; avisa?: (parte: number) => void }>();
-async function pide(n: string, avisa?: (parte: number) => void): Promise<Abierto> {
+const pide = (n: string, avisa?: (parte: number) => void) => trae(n, avisa).catch((e) => { void siHayVersionNueva(e); throw e; });
+async function trae(n: string, avisa?: (parte: number) => void): Promise<Abierto> {
   const dentro = document.getElementById('coc-' + n.replace(/\W/g, '-'))?.textContent, url = new URL(`${import.meta.env.BASE_URL}cocido/${n}`, location.href).href;
   // En el archivo de doble clic los trozos van dentro de la página y se leen aquí mismo; también si el navegador no deja abrir el hilo.
   if (dentro) return abre(await baja('data:application/octet-stream;base64,' + dentro));
@@ -56,10 +59,10 @@ export async function cargarPueblo(): Promise<Pueblo> {
     registrarSuelo(datos, { x0: r.x0, z0: r.z0, x1: r.x0 + (r.nx - 1) * r.paso, z1: r.z0 + (r.nz - 1) * r.paso, dentro: (x, z) => en(x, z) > -32768, y: (x, z) => en(x, z) / 200 });
   }
   // Cada mata guarda cuánto se levanta del suelo; su cota se calcula aquí con el mismo suelo que se pisa.
-  const matas = i.matas; for (let k = 0; k < matas.length; k += 4) { matas[k + 1] = matas[k + 1] / 2 + alturaSuelo(datos, matas[k], matas[k + 2]); matas[k + 3] /= 20; }
-  const piezas = q.mallas.map(monta); let s = piezas.length - i.zonas.reduce((a, z) => a + z.s, 0); const mallas = piezas.slice(0, s);
-  const zonas = i.zonas.map((z: Zona) => ({ n: z.n, r: z.r, silueta: piezas.slice(s, s += z.s) }));
-  return { datos, mallas, segs: i.segs, cables: i.cables, matas, celdas: nombres = new Map(Object.entries(i.celdas)), zonas };
+  const enSuelo = (m: Float32Array) => { for (let k = 0; k < m.length; k += 4) { m[k + 1] = m[k + 1] / 2 + alturaSuelo(datos, m[k], m[k + 2]); m[k + 3] /= 20; } return m; }, matas = enSuelo(i.matas);
+  const piezas = q.mallas.map(monta); let s = piezas.length - i.zonas.reduce((a, z) => a + z.s, 0); const mallas = [...piezas.slice(0, s), ...monte(datos)];
+  const zonas = i.zonas.map((z: Zona) => ({ n: z.n, r: z.r, silueta: [...piezas.slice(s, s += z.s), ...(z.t && i.tierra ? tierraLejana(datos, i.tierra, z.t) : [])] }));
+  return { datos, mallas, segs: i.segs, cables: i.cables, matas, celdas: nombres = new Map(Object.entries(i.celdas)), zonas, yerba: i.yerba ? () => pide(i.yerba).then((y) => enSuelo(y.matas!)) : null };
 }
 export const cargarCelda = (k: string): Promise<Pieza> => pide(nombres.get(k)!).then((q) => monta(q.mallas[0]));
 export const cargarZona = (z: Lejania): Promise<Pieza[]> => pide(z.n).then((q) => q.mallas.map(monta));

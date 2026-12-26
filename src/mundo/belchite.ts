@@ -131,7 +131,7 @@ function naveRoja(k: Kit) {
   k.caja(0, 0.35, q(0.2) - 0.4, q(0.2) + 2.15, 0, 0.018, C, MAT.enfoscado, k.mm); for (let u = 1.85; u < L - 0.05; u += 1.7) { const r = Math.min(L, u + 1.7), y = q((u + r) / 2); k.caja(u, r, y - 0.5, y + 1.15 - 0.03 * u, 0, 0.018, C, MAT.enfoscado, k.mm); }
   k.caja(2.1, 2.5, q(2.3) + 1.25, q(2.3) + 1.75, 0, 0.05, C, MAT.enfoscado); k.caja(2.16, 2.44, q(2.3) + 1.31, q(2.3) + 1.6, 0.05, 0.055, '#9d9687', MAT.plastico);
   k.m.con(MAT.plastico, () => { const a = k.P.en(k.s(2.6), 0, 0.2), b = k.P.en(k.s(L - 0.2), 0, 0.2), n = 6; for (let i = 0; i < n; i++) { const f = (t: number): P2 => [a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t], [x0, z0] = f(i / n), [x1, z1] = f((i + 1) / n); tubo(k.m, [x0, k.g + q(2.6 + ((L - 2.8) * i) / n) + 0.14, z0], [x1, k.g + q(2.6 + ((L - 2.8) * (i + 1)) / n) + 0.14, z1], 0.055, '#dcdad4'); } });
-  const y = q(5) + 3.25; k.caja(7.1, 7.45, y + 0.05, y + 0.4, 0.12, 0.34, '#6f7579', MAT.metal); k.caja(7.24, 7.3, y + 0.1, y + 0.2, 0, 0.12, '#6f7579', MAT.metal); k.cable([[2.3, q(2.3) + 1.75], [2.32, y - 0.1], [7.6, y - 0.25], [7.6, y + 0.4]]); k.cable([[7.6, y - 0.25], [7.58, q(7.6) + 1.2]]);
+  const y = Math.min(q(5) + 3.25, k.c.ale - k.g - 0.75); k.caja(7.1, 7.45, y + 0.05, y + 0.4, 0.12, 0.34, '#6f7579', MAT.metal); k.caja(7.24, 7.3, y + 0.1, y + 0.2, 0, 0.12, '#6f7579', MAT.metal); k.cable([[2.3, q(2.3) + 1.75], [2.32, y - 0.1], [7.6, y - 0.25], [7.6, y + 0.4]]); k.cable([[7.6, y - 0.25], [7.58, q(7.6) + 1.2]]);
 }
 
 type Lado = { v: Seg; off: number; f: (k: Kit) => void };
@@ -296,7 +296,7 @@ export function mallaBelchite(d: Datos, m: Malla, segs: Seg[]) {
     // Primer tramo: fábrica vieja de ladrillo y yeso, con albardilla de teja.
     muro(V[0], V[1], [3.0, 3.05], { c: '#b0997c', marco: 3, g: 0.34, cap: [0.1, 0.1, '#a5684c', MAT.barro] });
     { const P = cara([244.7 - 0.093, -98.3 - 0.143], [236.3 - 0.093, -92.9 - 0.143]), g = suelo(240.5, -95.6), K = { m, mm: m, P, g, s: (u: number) => u, c: { cortes: [] } } as unknown as Kit; saltado(K, [[2.2, 1.7, 1.7, 0.9, 0.5], [5.6, 1.7, 1.9, 1.0, 0.45], [8.2, 1.9, 1.5, 0.8, 0.5], [4.0, 2.3, 1.6, 0.5, 0.5]], '#a8806a', 8, 0.05); saltado(K, [[3.8, 1.2, 2.0, 0.7, 0.6], [7.4, 1.0, 2.0, 0.6, 0.6]], '#8f8069', 2, 0.05);
-      m.con(MAT.barro, () => { for (let s = 0.1; s < P.L; s += 0.23) { const a = P.en(s, g + 3.16, 0.1), b = P.en(s, g + 3.2, -0.42); tubo(m, a, b, 0.055, matizHex('#a86a4d', azar('tj' + s))); } }); }
+      m.con(MAT.barro, () => { for (let s = 0.1; s < P.L; s += 0.23) { const e = P.en(s, 0, -0.17), t = suelo(e[0], e[2]) + 3.05 - (0.05 * s) / P.L, a = P.en(s, t + 0.13, 0.1), b = P.en(s, t + 0.17, -0.42); tubo(m, a, b, 0.055, matizHex('#a86a4d', azar('tj' + s))); } }); }
     // El resto, de bloque revocado con machones cada cuatro metros.
     for (const [a, b, h] of [[V[1], V[2], 2.95], [V[2], V[3], 2.95], [V[3], V[4], 3.35]] as [P2, P2, number][]) {
       const q = muro(a, b, [h, h], { c: B, marco: 3, g: 0.22, cap: [0.015, 0.04, '#a69a83', MAT.hormigon] }), n = Math.max(1, Math.round(q.L / 4.1));

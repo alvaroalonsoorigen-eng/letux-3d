@@ -150,3 +150,14 @@ export function recupera(e: Lee, v: unknown): unknown {
   }
   return v;
 }
+
+/** Choques, en milímetros: cada uno se cuenta desde donde acaba el anterior y su final desde su comienzo; por columnas, que se aprietan mejor. */
+export function choques(e: Escribe, v: number[]) {
+  for (let c = 0; c < 4; c++) for (let k = c; k < v.length; k += 4) { const d = v[k] - (c > 1 ? v[k - 2] : k > 3 ? v[k - 2] : 0); if (Math.abs(d) > 8e6) throw new Error('Choque demasiado lejano'); e.z('i', d); }
+}
+export function deChoques(e: Lee, n: number): Float64Array {
+  const v = new Float64Array(n); for (let c = 0; c < 4; c++) for (let k = c; k < n; k += 4) v[k] = e.z('ia', 'ib', 'ic');
+  // El primero parte de cero; desde ahí, cada extremo se apoya en el que ya se conoce.
+  for (let k = 0; k < n; k++) if (k > 1) v[k] += v[k - 2];
+  return v;
+}
