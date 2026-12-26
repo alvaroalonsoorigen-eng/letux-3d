@@ -1,7 +1,7 @@
 /** Piezas exteriores que la ficha no recoge: escaleras de obra, terrazas, porches, una estructura sin cerrar y cubiertas de nave.
  *  Leídas en la foto de fachada del Catastro. u es la distancia a la esquina izquierda vista desde la calle; las medidas son estimadas. */
 import { Color } from 'three';
-import { portonR, puertaR, type Hueco } from '../carpinteria';
+import { placa, portonR, puertaR, type Hueco } from '../carpinteria';
 import { type Malla, MAT, type V3 } from '../malla';
 import type { Pared } from '../pared';
 import type { Kit } from './detalle';
@@ -151,6 +151,7 @@ export function artal56(k: Kit) {
   const pu: P2 = [2.05, 3.1], hp: Hueco = { a: S(pu[1]), b: S(pu[0]), y0: g + Y + 0.02, y1: g + Y + 2.05 };
   pano(mm, P, [a, -F], [pu[0], -F], g + Y, g + T, g + T, 3, BLANCO, [0, 1]); pano(mm, P, [pu[1], -F], [b, -F], g + Y, g + T, g + T, 3, BLANCO, [0, 1]); pano(mm, P, [pu[0], -F], [pu[1], -F], hp.y1, g + T, g + T, 3, BLANCO, [0, 1]);
   puertaR(mm, m, metida(P, -F), hp, 1, new Color('#4a3328'), new Color(BLANCO), 7);
+  placa(m, metida(P, -F), [], 56, g, undefined, { en: 'pared', a: pu[0] - 0.3, b: Y + 1.95, est: 'b' }); // en el fondo del porche, a la izquierda de la puerta
   // Escalinata de baldosa entre dos zancas blancas.
   const n = 5, h = 0.29, l = 0.75, r = 2.0; for (let i = 0; i < n; i++) k.caja(l, r, -0.6, (Y * (n - i)) / (n + 1), 0, h * (i + 1), i % 2 ? TERRA : '#9c5029', MAT.baldosa, mm);
   for (const u of [l, r]) { baranda(m, P, [[u, 0.02, g + Y], [u, h * n, g + 0.16]], 0.78, BLANCO, 0.2, 0.04); for (const [d, y] of [[h * n + 0.08, 0]]) k.caja(u - 0.11, u + 0.11, -0.5, y + 1.02, d - 0.11, d + 0.11, BLANCO, MAT.piedra, mm); }

@@ -1,3 +1,4 @@
+import { ESTILO, type Estilo, type Sitio } from './numeros';
 import { Color } from 'three';
 import { azar } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
@@ -246,20 +247,29 @@ export function antena(m: Malla, x: number, y: number, z: number, t: number) {
 
 // Siete segmentos por cifra: arriba, medio, abajo, izq. alta, der. alta, izq. baja, der. baja (vistos desde la calle).
 const CIFRAS = ['1011111', '0000101', '1110110', '1110101', '0101101', '1111001', '1111011', '1000101', '1111111', '1111101'];
-/** Placa esmaltada con el número de portal, junto a la puerta. */
-export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number, yCable?: number) {
-  const pu = cortes.filter((h) => h.y0 < g + 0.5).sort((x, y) => (y.y1 - y.y0) - (x.y1 - x.y0))[0];
-  if (!pu) return;
-  // El tope de 2,72 m no puede meter la placa debajo del recercado de la puerta.
-  const s = (pu.a + pu.b) / 2, sobre = pu.y1 + 0.26, y0 = sobre - (g + 2.72) < 0.15 ? sobre : g + 2.72, t = String(n), w = 0.065 * t.length + 0.05;
-  // Si el mazo de cables pasa por delante, la placa sube justo por encima.
-  const y = yCable !== undefined && Math.abs(y0 - yCable) < 0.19 ? yCable + 0.19 : y0;
-  if (cortes.some((h) => h.a < s + w && h.b > s - w && h.y0 < y + 0.09 && h.y1 > y - 0.09)) return;
+const PLACAS = { b: ['#23315c', '#edeae2', '#1f2d58'], n: ['#17181b', '#17181b', '#f0eee8'], a: ['#e6e8ea', '#26409a', '#f2f0ea'], h: ['', '', '#1c1c1e'], l: ['', '', '#b08a3c'], v: ['#23324f', '#23324f', '#f2f0ea'] };
+/** Número de portal: donde diga `sitio` o, sin él, sobre la puerta. El estilo es el que se ve en las fotos del pueblo. */
+export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number, yCable?: number, sitio?: Sitio, est: Estilo = sitio?.est ?? ESTILO) {
+  const fijo = sitio?.a !== undefined, puertas = cortes.filter((h) => h.y0 < g + (fijo ? 0.75 : 0.5)), pu = sitio?.cual !== undefined ? puertas.sort((x, y) => y.b - x.b)[sitio.cual] : puertas.sort((x, y) => (y.y1 - y.y0) - (x.y1 - x.y0))[0];
+  const t = String(n), w = 0.065 * t.length + 0.05, sale = sitio?.sale ?? 0; let s: number, y: number;
+  if (fijo && sitio!.en === 'pared') { s = P.L - sitio!.a!; y = g + sitio!.b!; }
+  else if (!pu) return;
+  else if (fijo) { const { en = 'sobre', a = 0, b = 0 } = sitio!; s = en === 'sobre' ? (pu.a + pu.b) / 2 - b : en === 'izq' ? pu.b + a : pu.a - a; y = pu.y1 + (en === 'sobre' ? a : b); }
+  else {
+    // El tope de 2,72 m no puede meter la placa debajo del recercado de la puerta.
+    const sobre = pu.y1 + 0.26, y0 = sobre - (g + 2.72) < 0.15 ? sobre : g + 2.72; s = (pu.a + pu.b) / 2;
+    // Si el mazo de cables pasa por delante, la placa sube justo por encima.
+    y = yCable !== undefined && Math.abs(y0 - yCable) < 0.19 ? yCable + 0.19 : y0;
+    if (cortes.some((h) => h.a < s + w && h.b > s - w && h.y0 < y + 0.09 && h.y1 > y - 0.09)) return;
+  }
+  const [marco, fondo, tinta] = PLACAS[est], filo = est === 'n' ? 0.004 : 0.007;
   m.con(MAT.plastico, () => {
-    P.caja(m, s - w / 2, s + w / 2, y - 0.075, y + 0.075, 0, 0.012, '#23324f');
+    if (marco) P.caja(m, s - w / 2, s + w / 2, y - 0.075, y + 0.075, 0, sale + 0.012, marco);
+    if (est === 'n') P.plano(m, s - w / 2 + 0.01, s + w / 2 - 0.01, y - 0.065, y + 0.065, sale + 0.0135, tinta);
+    if (marco && est !== 'v') P.plano(m, s - w / 2 + filo + (est === 'n' ? 0.01 : 0), s + w / 2 - filo - (est === 'n' ? 0.01 : 0), y - 0.075 + filo + (est === 'n' ? 0.01 : 0), y + 0.075 - filo - (est === 'n' ? 0.01 : 0), sale + 0.015, fondo);
     [...t].forEach((c, i) => {
-      const x = s + ((t.length - 1) / 2 - i) * 0.065, q = CIFRAS[+c], a = 0.02, h = 0.045, r = 0.005, bl = '#f2f0ea';
-      const f = (s0: number, s1: number, y0: number, y1: number) => P.plano(m, s0, s1, y0, y1, 0.016, bl);
+      const x = s + ((t.length - 1) / 2 - i) * 0.065, q = CIFRAS[+c], a = 0.02, h = est === 'n' ? 0.04 : 0.045, r = est === 'v' ? 0.005 : 0.0065;
+      const f = (s0: number, s1: number, y0: number, y1: number) => !marco ? P.caja(m, s0, s1, y0, y1, 0, sale + 0.012, tinta) : P.plano(m, s0, s1, y0, y1, sale + 0.0175, tinta);
       [y + h, y, y - h].forEach((yy, k) => { if (q[k] === '1') f(x - a - r, x + a + r, yy - r, yy + r); });
       if (q[3] === '1') f(x + a - r, x + a + r, y, y + h); if (q[4] === '1') f(x - a - r, x - a + r, y, y + h);
       if (q[5] === '1') f(x + a - r, x + a + r, y - h, y); if (q[6] === '1') f(x - a - r, x - a + r, y - h, y);

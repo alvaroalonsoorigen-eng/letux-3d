@@ -301,7 +301,7 @@ function fueros16(k: Kit) {
   for (const [l, q, y] of [[0, 0.63, 0.97], [0.63, 1.85, 0.68], [1.85, 2.86, 0.97], [3.98, 4.47, 0.97]]) k.aparejo(l, q, 0, y, 4, '#b79a76', 0.018);
   k.ventana(0.63, 1.85, 0.7, 2.14, { persiana: '#5e3828', carp: '#5e3828', jamba: azul, prof: 0.3, alfeizar: '#b79a76' });
   k.baranda(0.59, 1.89, 0.62, 0.14, { alto: 1.52, paso: 0.13, panza: true });
-  const h = k.puerta(2.86, 3.98, 2.14, 1, '#5e3828', '#77777a', azul); placa(k.m, k.P, [h], 16, k.g);
+  const h = k.puerta(2.86, 3.98, 2.14, 1, '#5e3828', '#77777a', azul); placa(k.m, k.P, [h], 16, k.g, undefined, { a: 0.11, sale: 0.02 });
   k.caja(0.14, 0.44, 1.34, 1.7, 0, 0.02, '#b8a98c', MAT.metal); k.caja(0.55, 0.83, 0.05, 0.25, 0.018, 0.024, '#2a2624', MAT.perforada);
   k.ventana(1.72, 2.92, 2.74, 4.68, { persiana: '#5e3828', carp: '#5e3828', jamba: azul, prof: 0.34 });
   k.baranda(0.3, 4.38, 2.74, 0.5, { losa: '#3f55ac', alto: 0.95, paso: 0.13, panza: true });
@@ -329,7 +329,7 @@ function fueros18(k: Kit) {
   k.baranda(1.36, 2.94, 3.32, 0.42, { losa: '#8798cc', alto: 0.98, paso: 0.13 });
   for (let i = 0; i < 6; i++) k.aro(1.5 + i * 0.26, 3.5, 0.055, 0.405, 0.012, HIERRO, 8);
   k.ventana(1.57, 2.7, 7.15, 8.05, { persiana: '#dcd8cc', carp: '#d9d6cc', jamba: azul, prof: 0.3 });
-  k.mazo(0, 4.24, 3.02, 3); placa(m, P, [h], 18, k.g);
+  k.mazo(0, 4.24, 3.02, 3);
 }
 
 /** Fueros de Aragón 6: gris arriba y blanco abajo. */

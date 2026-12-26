@@ -1,5 +1,5 @@
 // Precocina el pueblo: levanta toda la geometría aquí y deja en public/cocido los trozos comprimidos que carga la web.
-import { createServer } from 'vite'; import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'; import { gzipSync } from 'node:zlib'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { existsSync, statSync } from 'node:fs';
+import { createServer } from 'vite'; import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'; import { gunzipSync, gzipSync } from 'node:zlib'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { existsSync, statSync } from 'node:fs';
 const R = process.cwd(), S = R + '/public/cocido/', t0 = Date.now();
 globalThis.location = { search: '', origin: 'http://x', pathname: '/' }; globalThis.addEventListener = () => {}; globalThis.matchMedia = () => ({ matches: false });
 globalThis.document = { getElementById: () => null, addEventListener() {} }; globalThis.localStorage ??= { getItem: () => null };
@@ -10,7 +10,16 @@ const d = await cargarDatos(), { cierra } = cocer(d, console.log);
 mkdirSync(S, { recursive: true }); for (const f of readdirSync(S)) unlinkSync(S + f);
 let total = 0, mayor = 0, archivos = 0;
 // El nombre lleva la huella del contenido: lo que no cambia conserva su nombre y una versión nunca lee trozos de otra.
-const guarda = (n, b) => { const z = gzipSync(b, { level: 9 }), f = `${n}-${createHash('sha1').update(b).digest('hex').slice(0, 8)}.letux`; total += z.length; archivos++; mayor = Math.max(mayor, n === 'inicio' ? 0 : z.length); writeFileSync(S + f, z); if (n === 'inicio') console.log('inicio', (z.length / 1024).toFixed(0), 'KB'); return f; };
+// El de inicio es lo que se espera antes de entrar: se comprime con zopfli, que da el mismo gzip un 7 % más pequeño. Tarda uno o dos minutos y se guarda por si no cambia. Sin red, o si falla, va con la compresión normal.
+const prensa = (b) => {
+  const normal = gzipSync(b, { level: 9 }), C = R + '/node_modules/.cache/', f = `${C}inicio-${createHash('sha1').update(b).digest('hex')}.gz`; mkdirSync(C, { recursive: true });
+  try {
+    if (!existsSync(f)) { writeFileSync(C + 'inicio.crudo', b); execFileSync(process.env.HOME + '/.local/bin/uv', ['run', '--script', '--frozen', R + '/scripts/prensa.py', C + 'inicio.crudo', f], { stdio: 'pipe', timeout: 900000 }); }
+    const z = readFileSync(f); if (z.length < normal.length && gunzipSync(z).equals(Buffer.from(b))) return z;
+  } catch (e) { console.log('OJO: el archivo de inicio va con la compresión normal (scripts/prensa.py):', String(e).slice(0, 200)); }
+  return normal;
+};
+const guarda = (n, b) => { const z = n === 'inicio' ? prensa(b) : gzipSync(b, { level: 9 }), f = `${n}-${createHash('sha1').update(b).digest('hex').slice(0, 8)}.letux`; total += z.length; archivos++; mayor = Math.max(mayor, n === 'inicio' ? 0 : z.length); writeFileSync(S + f, z); if (n === 'inicio') console.log('inicio', (z.length / 1024).toFixed(0), 'KB'); return f; };
 const { casco, entorno, colorCasco, tapias, tapiaTipos, solares, mobiliario, ...web } = d;
 web.edificios = d.edificios.map(({ id, p, plantas, uso, especial }) => ({ id, p, plantas, uso, especial, h0: 0, h1: 0, color: null }));
 // Al plano y a las plazas les basta con diez centímetros.

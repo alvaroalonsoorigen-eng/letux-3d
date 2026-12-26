@@ -4,9 +4,10 @@ import { Color, ShapeUtils, Vector2 } from 'three';
 import { alturaTerreno, azar, type Datos } from '../datos';
 import type { Kit } from './casas/detalle';
 import { hondo } from './casas/artal';
-import { portonR, puertaR } from './carpinteria';
+import { placa, portonR, puertaR } from './carpinteria';
 import LETRAS from './letras.json';
 import { Malla, MAT, type V3 } from './malla';
+import { Pared } from './pared';
 import { bola, poste, prisma } from './piezas';
 
 type P2 = [number, number];
@@ -130,6 +131,8 @@ export function mallaCarretera2(d: Datos, m: Malla, segs: Seg[]) {
     m.con(MAT.madera, () => { for (const s of [1, -1]) { m.quad(e(-H, 0.55 * s, 0.13), e(H, 0.55 * s, 0.13), e(H, 0, 0.42), e(-H, 0, 0.42), '#7a5a40', [v * s * 0.3, -0.95, -u * s * 0.3]); m.tri(e(H * s, 0.55, 0.14), e(H * s, -0.55, 0.14), e(H * s, 0, 0.44), '#8a6a4c', [u * s, 0, v * s]); } });
   };
   puerta([318.7, -270.8], [320.9, -273.7], 2.2, true); puerta([323.9, -277.8], [326.5, -281.2], 2.15, false);
+  // El azulejo del 61, en lo alto del pilar derecho del portón.
+  { const P = new Pared(326.5 + 0.794 * 0.212 + 0.607 * 0.21, -281.2 + 0.607 * 0.212 - 0.794 * 0.21, -0.607, 0.794, 0.42); placa(m, P, [], 61, Math.max(suelo(323.9, -277.8), suelo(326.5, -281.2)), undefined, { en: 'pared', a: 0.21, b: 1.92, est: 'b' }); }
   // Paneles ciegos de chapa sobre el murete.
   m.con(MAT.metal, () => { for (const [a, b, e, f] of [[321.25, -274.2, 323.6, -277.4], [326.8, -281.6, 334.2, -291.6]]) { const L = Math.hypot(e - a, f - b), n = Math.round(L / 2), u = (e - a) / L, v = (f - b) / L; for (let k = 0; k < n; k++) { const x = a + ((e - a) * (k + 0.5)) / n, z = b + ((f - b) * (k + 0.5)) / n, y = suelo(x, z) + 1.12; prisma(m, x, z, u, v, L / n - 0.1, 0.03, y + 0.05, y + 0.8, '#8d9296'); } for (let k = 0; k <= n; k++) { const x = a + ((e - a) * k) / n, z = b + ((f - b) * k) / n, y = suelo(x, z); prisma(m, x, z, u, v, 0.06, 0.06, y + 0.9, y + 1.98, '#7c8186'); } } });
 

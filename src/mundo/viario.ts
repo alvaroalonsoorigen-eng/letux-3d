@@ -5,6 +5,7 @@ import { azar, dentro, type Datos } from '../datos';
 import { anotaCable } from './bordes';
 import { firmeEn } from './calles';
 import { Malla, MAT, matiz, type V3 } from './malla';
+import { placa } from './carpinteria';
 import LETRAS from './letras.json';
 import { Pared } from './pared';
 import { losa, poste, prisma } from './piezas';
@@ -94,7 +95,25 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   // ---- mobiliario ----
   const banco = (x: number, z: number, cam: P2) => { const P = hacia(x, z, cam), g = suelo(x, z) + 0.15, C = '#c9c4b8'; m.con(MAT.madera, () => { for (const q of [0.06, 0.2, 0.34]) P.caja(m, -0.9, 0.9, g + 0.42, g + 0.46, q - 0.055, q + 0.055, C); for (const h of [0.58, 0.74]) P.caja(m, -0.9, 0.9, g + h, g + h + 0.11, -0.07, -0.035, C); }); m.con(MAT.metal, () => { for (const s of [-0.65, 0.65]) { P.caja(m, s - 0.03, s + 0.03, g - 0.1, g + 0.42, 0.3, 0.36, NEGRO); P.caja(m, s - 0.03, s + 0.03, g - 0.1, g + 0.85, -0.1, -0.05, NEGRO); P.caja(m, s - 0.03, s + 0.03, g + 0.38, g + 0.42, -0.1, 0.36, NEGRO); } }); const [a, , b] = P.en(-0.9, 0, 0.1), [c, , e] = P.en(0.9, 0, 0.1); segs.push([a, b, c, e]); };
   /** Azulejo con el nombre de la calle. */
-  const placa = (x: number, z: number, l1: string, l2: string) => { const q = pegada(x, z, 3.4); if (!q) return; const { P } = q, y = q.g + 2.95, w = Math.max(0.36, Math.max(l1.length * 0.85, l2.length) * 0.042), s = Math.max(w + 0.05, Math.min(P.L - w - 0.05, q.s)), g = P.ux * P.nz - P.uz * P.nx > 0 ? 1 : -1; m.con(MAT.baldosa, () => { P.caja(m, s - w, s + w, y, y + 0.36, 0, 0.018, '#3f5c86'); P.plano(m, s - w + 0.02, s + w - 0.02, y + 0.02, y + 0.34, 0.02, '#ebe7dc'); }); texto(P, l1, s, y + 0.21, 0.07, 0.024, '#2b3b58', g); texto(P, l2, s, y + 0.07, 0.085, 0.024, '#2b3b58', g); };
+  /** Rótulo de calle pegado a la fachada: `y` es el centro sobre el suelo. Mosaico blanco con cenefa azul y escudo dorado, chapa azul, plancha municipal de metal satinado con su escudo, o azulejo corrido. */
+  const rotulo = (x: number, z: number, y0: number, tipo: 'mosaico' | 'chapa' | 'plancha' | 'azulejo', l: string[], sale = 0) => { const q = pegada(x, z, y0 + 0.3); if (!q) return; const { P } = q, y = q.g + y0, [w, h] = { mosaico: [0.27, 0.2], chapa: [0.34, 0.14], plancha: [0.25, 0.155], azulejo: [0.42, 0.075] }[tipo], s = Math.max(w + 0.03, Math.min(P.L - w - 0.03, q.s)), g: 1 | -1 = P.ux * P.nz - P.uz * P.nx > 0 ? 1 : -1, d = sale + 0.018, t = (k: string, u: number, v: number, hh: number, c: string) => { const an = [...k].reduce((n, ch) => n + (GLIFOS[ch]?.[0] ?? 0.4), 0), mx = 2 * (w - Math.abs(u) - 0.035); texto(P, k, s + u * g, y + v, Math.min(hh, mx / an), d + 0.005, c, g); };
+    const r = (u0: number, u1: number, v0: number, v1: number, dd: number, c: string) => P.plano(m, s + Math.min(u0 * g, u1 * g), s + Math.max(u0 * g, u1 * g), y + v0, y + v1, dd, c);
+    m.con(tipo === 'plancha' ? MAT.metal : MAT.baldosa, () => {
+      const [canto, fondo] = { mosaico: ['#5b6f96', '#e6e3da'], chapa: ['#d5d8d8', '#54749f'], plancha: ['#8f8b80', '#b9b5a8'], azulejo: ['#3f5a8a', '#e3ebee'] }[tipo]; P.caja(m, s - w, s + w, y - h, y + h, 0, d, canto); const b = tipo === 'mosaico' ? 0.004 : 0.01; r(-w + b, w - b, -h + b, h - b, d + 0.002, fondo);
+      if (tipo === 'mosaico') { for (let k = 0; k < 13; k++) for (const v of [-h + 0.018, h - 0.018]) r(-w + 0.012 + k * 0.0405, -w + 0.032 + k * 0.0405, v - 0.009, v + 0.009, d + 0.0035, '#4a6394'); for (let k = 1; k < 9; k++) for (const u of [-w + 0.018, w - 0.018]) r(u - 0.009, u + 0.009, -h + 0.012 + k * 0.0405, -h + 0.032 + k * 0.0405, d + 0.0035, '#4a6394'); }
+      if (tipo === 'azulejo') for (let k = 0; k < 20; k++) for (const v of [-h + 0.014, h - 0.014]) r(-w + 0.014 + k * 0.0413, -w + 0.034 + k * 0.0413, v - 0.004, v + 0.004, d + 0.0035, '#7d93b5');
+      if (tipo === 'plancha') { r(-w + 0.02, w - 0.02, h - 0.024, h - 0.02, d + 0.0035, '#6d6a61'); r(-w + 0.02, w - 0.02, -h + 0.02, -h + 0.024, d + 0.0035, '#6d6a61'); r(-w + 0.02, -w + 0.024, -h + 0.02, h - 0.02, d + 0.0035, '#6d6a61'); r(w - 0.024, w - 0.02, -h + 0.02, h - 0.02, d + 0.0035, '#6d6a61'); }
+      // Escudo: corona y campo.
+      if (tipo === 'mosaico') { r(-w + 0.055, -w + 0.125, 0.045, 0.11, d + 0.004, '#a98a3e'); r(-w + 0.05, -w + 0.13, 0.115, 0.132, d + 0.004, '#8c6f2e'); for (const u of [0.055, 0.084, 0.113]) r(-w + u, -w + u + 0.012, 0.132, 0.15, d + 0.004, '#8c6f2e'); }
+      if (tipo === 'plancha') { r(-w + 0.04, -w + 0.072, h - 0.085, h - 0.05, d + 0.004, '#4d4a43'); r(-w + 0.044, -w + 0.068, h - 0.046, h - 0.038, d + 0.004, '#4d4a43'); }
+      if (tipo === 'chapa') { r(-0.2, 0.2, -0.085, -0.075, d + 0.004, '#e9ebea'); r(0.2, 0.225, -0.095, -0.065, d + 0.004, '#e9ebea'); }
+    });
+    if (tipo === 'mosaico') { t(l[0], 0.05, 0.06, 0.075, '#2b3b58'); if (l[1]) t(l[1], 0, -0.045, 0.06, '#2b3b58'); if (l[2]) t(l[2], 0, -0.13, 0.05, '#2b3b58'); }
+    else if (tipo === 'chapa') t(l[0], 0, -0.03, 0.1, '#e9ebea'); else if (tipo === 'azulejo') t(l[0], 0, -0.032, 0.085, '#2b3b58');
+    else l.forEach((k, i) => t(k, 0.02, ((l.length - 1) / 2 - i) * 0.075 - 0.022, 0.05, '#3a3832')); };
+  /** Disco de limitación de peso, atornillado a la fachada: borde rojo, fondo blanco y «5 t». */
+  const cincoT = (x: number, z: number, y0: number, r = 0.27) => { const q = pegada(x, z, y0 + 0.3); if (!q) return; const { P } = q, g: 1 | -1 = P.ux * P.nz - P.uz * P.nx > 0 ? 1 : -1, [cx, , cz] = P.en(q.s, 0, 0), Q = new Pared(cx, cz, P.ux, P.uz, 1); Q.nx = P.nx; Q.nz = P.nz; const y = q.g + y0;
+    m.con(MAT.metal, () => { P.caja(m, q.s - 0.03, q.s + 0.03, y - 0.12, y + 0.12, 0, 0.04, '#8d9194'); disco(Q, y, r, 0.045, '#a03a35'); }); m.con(MAT.plastico, () => disco(Q, y, r * 0.76, 0.049, BLANCO)); texto(Q, '5', -0.04 * g, y - 0.1, 0.2, 0.054, NEGRO, g); texto(Q, 't', 0.09 * g, y + 0.01, 0.1, 0.054, NEGRO, g); };
 
   // ==== Lo visto ====
   // Faroles de pared.
@@ -117,7 +136,13 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
     texto(P, 'CONJUNTO SEÑORIAL', 0, g + 1.89, 0.044, 0.03, '#f0ece2', P.ux * P.nz - P.uz * P.nx > 0 ? 1 : -1);
     segs.push([-26.2 - 0.06, 12.3 - 0.46, -26.2 + 0.06, 12.3 + 0.46]); }
   reductor(123.4, 31.2, true); reductor(232.5, -141.8, false); reductor(43.9, -59.8, true, d.calles.filter((c) => /Fueros de Arag/.test(c.nombre ?? '')));
-  placa(120.3, 31.1, 'AVENIDA', 'DE ARAGÓN'); placa(156.7, -11, 'AVENIDA D. GREGORIO', 'ARTAL MOLINOS'); placa(118.8, 21.1, 'CALLE', 'FUEROS DE ARAGÓN');
+  // Esquina de Mínguez, Fueros, Artal y Aragón (Street View de enero de 2025).
+  rotulo(115.3, 27.38, 3.3, 'mosaico', ['CALLE', 'SANTIAGO MINGUEZ', '(ANTES CALLE MAYOR)']); rotulo(115.71, 26.12, 3.3, 'mosaico', ['CALLE', 'FUEROS DE ARAGON']);
+  rotulo(120.09, 22.99, 3.7, 'mosaico', ['AVENIDA', 'GREGORIO ARTAL MOLINOS', '(ANTES CALLE DEL RABAL)']); rotulo(120.13, 22.96, 4.35, 'chapa', ['TELÉFONOS']); rotulo(120.18, 31.62, 3.45, 'mosaico', ['AVENIDA', 'DE ARAGON']);
+  // Planchas municipales y azulejo: fotos del Catastro. La de Artal 1, de cara a Nieves, existe pero no se lee: va sin texto.
+  rotulo(156.7, -11.55, 3.55, 'plancha', []); rotulo(2.83, 41.54, 3.6, 'plancha', ['Calle', 'Tradiciones']); rotulo(43.16, -12.4, 3.9, 'plancha', ['Calle', 'Frontón']);
+  rotulo(203.6, 129.2, 3.9, 'plancha', ['Avenida', 'de', 'Aragón']); rotulo(219.65, 141.4, 3.2, 'plancha', ['Avenida', 'de la', 'Virgen']); rotulo(-37.1, -45.3, 2.78, 'azulejo', ['El Barranco']); { const q = pegada(-37.1, -45.3, 2.6); if (q) placa(m, q.P, [], 21, q.g, undefined, { en: 'pared', a: q.P.L - q.s, b: 2.42, est: 'b' }); }
+  cincoT(150.15, 2.75, 3.5); cincoT(-37.6, 95.38, 2.65);
   // Fueros norte: contenedores al final del muro de piedra (sitio aproximado).
   m.con(MAT.plastico, () => { for (const [x, z, c, t] of [[4.7, -175.6, '#c9a227', '#a98618'], [5.3, -173.6, '#2f6a3c', '#27572f'], [5.9, -171.6, '#2a5d9a', '#244f84']] as [number, number, string, string][]) { const P = hacia(x, z, [x - 9.6, z + 2.6]), g = suelo(x, z);
     P.caja(m, -0.66, 0.66, g + 0.12, g + 1.2, -0.5, 0.5, c); P.caja(m, -0.7, 0.7, g + 1.2, g + 1.32, -0.54, 0.54, t); for (const q of [-0.5, 0.5]) P.caja(m, q - 0.07, q + 0.07, g, g + 0.14, 0.2, 0.36, NEGRO); const [a, , b] = P.en(-0.66, 0, 0), [e, , f] = P.en(0.66, 0, 0); segs.push([a, b, e, f]); } });
