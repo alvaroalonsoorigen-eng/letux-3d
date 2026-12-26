@@ -8,6 +8,7 @@ import { mallaPlaza } from './plaza';
 import { mallaPlazaDetalle } from './plazadetalle';
 import { mallaRibera } from './ribera';
 import { mallaViario, type Pegada } from './viario';
+import { mallaBelchite } from './belchite';
 import { alero, type Segmento } from './edificios';
 import { esMonumento } from './monumentos';
 
@@ -183,6 +184,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   mallaDeportes(d, suelo, m, segmentos);
   mallaPlaza(d, suelo, m, segmentos);
   mallaPlazaDetalle(d, m, ACERAS_PUESTAS, FAROLAS_PARED);
+  mallaBelchite(d, m, segmentos);
 
   return { malla: m, segmentos, cables };
 }

@@ -8,7 +8,7 @@
     "cocer": "node scripts/cocer.mjs",
     "build": "tsc -b && npm run cocer && vite build",
     "preview": "vite preview",
-    "datos": "python3 scripts/fetch.py && python3 scripts/build.py && python3 scripts/direcciones.py && python3 scripts/alturas.py && python3 scripts/retocar.py && python3 scripts/suelos.py && uv run --with shapely --with numpy python scripts/firmes_dibujo.py && uv run --with shapely --with numpy python scripts/firmes_lazan.py && python3 scripts/firmes_lengua.py . && uv run --with shapely python scripts/firmes_juntas.py && python3 -I scripts/arboles_reales.py && python3 scripts/repaso25.py && python3 scripts/repaso26.py && python3 scripts/repaso27.py && python3 scripts/repaso28.py && python3 scripts/repaso29.py && python3 scripts/repaso30.py && python3 scripts/plaza_espana.py && python3 scripts/esquinas.py",
+    "datos": "python3 scripts/fetch.py && python3 scripts/build.py && python3 scripts/direcciones.py && python3 scripts/alturas.py && python3 scripts/retocar.py && python3 scripts/suelos.py && uv run --with shapely --with numpy python scripts/firmes_dibujo.py && uv run --with shapely --with numpy python scripts/firmes_lazan.py && python3 scripts/firmes_lengua.py . && uv run --with shapely python scripts/firmes_juntas.py && python3 -I scripts/arboles_reales.py && python3 scripts/repaso25.py && python3 scripts/repaso26.py && python3 scripts/repaso27.py && python3 scripts/repaso28.py && python3 scripts/repaso29.py && python3 scripts/repaso30.py && python3 scripts/plaza_espana.py && python3 scripts/esquinas.py && python3 scripts/belchite.py",
     "archivo": "npm run build && node scripts/archivo-unico.mjs"
   },
   "dependencies": {

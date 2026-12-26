@@ -47,7 +47,7 @@ function corta(q: P2[], a: number, b: number, c: number): P2[] {
   return o;
 }
 /** Junto a la acera del lado este de la plaza el firme pasa por debajo de su baldosa: con la cota de la acera asomaba en cuñas por encima. */
-const cotaFirme = (d: Datos, x: number, z: number) => ((x > -5 && x < 7 && z > -24.3 && z < 5.7) || (x > -22.6 && x < -19 && z > -22 && z < -17.5) || (x > 217 && x < 243 && z > -128 && z < -98) ? Math.min(alturaSuelo(d, x, z), alturaTerreno(d, x, z)) : alturaSuelo(d, x, z));
+const cotaFirme = (d: Datos, x: number, z: number) => ((x > -5 && x < 7 && z > -24.3 && z < 5.7) || (x > -22.6 && x < -19 && z > -22 && z < -17.5) || (x > 217 && x < 248.5 && z > -128 && z < -98) ? Math.min(alturaSuelo(d, x, z), alturaTerreno(d, x, z)) : alturaSuelo(d, x, z));
 /** Triángulo de un cabo que baja a ras: se parte hasta que siga la rampa. */
 function parte(m: Malla, a: V3, b: V3, c: V3, y: (x: number, z: number) => number, color: string) {
   const l = [Math.hypot(a[0] - b[0], a[2] - b[2]), Math.hypot(b[0] - c[0], b[2] - c[2]), Math.hypot(c[0] - a[0], c[2] - a[2])], k = l.indexOf(Math.max(...l));

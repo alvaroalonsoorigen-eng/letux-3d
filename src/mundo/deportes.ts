@@ -59,14 +59,14 @@ function fronton(d: Datos, m: Malla, segs: Segmento[]) {
   // u: de la calle al frontis; v: de la pared izquierda hacia fuera.
   const o: P2 = [227.1, -126.1], u: P2 = [0.8086, 0.5883], v: P2 = [-u[1], u[0]];
   const p = (s: number, t: number): P2 => [o[0] + u[0] * s + v[0] * t, o[1] + u[1] * s + v[1] * t];
-  const FONDO = 18.4, ANCHO = 10.4, SOBRE = 0.2;
+  const FONDO = 24.6, ANCHO = 11.2, SOBRE = 0.2; // fondo y ancho, comprobados en la aérea de 2024 y en dos vistas del camino
   if (!d.zonas.some((z) => z.nombre === 'Cancha de Frontón')) return;
   const g = suelo(...p(9, 5)), centro = p(9, 5);
   const VERDE = '#4c6a42', FRONTIS = '#41683d', ROJO = '#7f362d', LINEA = '#d9d8cf', NEGRO = '#25282a';
   /** Medianera de la casa 44: va algo sesgada respecto a la cancha. */
   const linde = (s: number) => 15.7 - 0.134 * (s - 2.1);
   // Suelo de paños de hormigón, cada uno de su tono y con sus manchas.
-  const TONOS = ['#8d8377', '#a89c8b', '#7e766b', '#aea392', '#968b7d', '#857c70'], NI = 7, NJ = 5;
+  const TONOS = ['#8d8377', '#a89c8b', '#7e766b', '#aea392', '#968b7d', '#857c70'], NI = 9, NJ = 5;
   const q3 = (s: number, t: number, h: number): V3 => { const [x, z] = p(s, t); return [x, suelo(x, z) + h, z]; };
   m.con(MAT.hormigon, () => {
     for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) {
@@ -80,13 +80,13 @@ function fronton(d: Datos, m: Malla, segs: Segmento[]) {
   const xs = p(0, 0).concat(p(FONDO, 0), p(FONDO, linde(FONDO)), p(0, linde(0)));
   registrarSuelo(d, { x0: Math.min(xs[0], xs[2], xs[4], xs[6]), x1: Math.max(xs[0], xs[2], xs[4], xs[6]), z0: Math.min(xs[1], xs[3], xs[5], xs[7]), z1: Math.max(xs[1], xs[3], xs[5], xs[7]), dentro: (x, z) => dentro(x, z, xs), y: (x, z) => suelo(x, z) + SOBRE });
   const raya = (s: number, t: number, largo: number, ancho: number) => { const q = p(s, t); losa(m, suelo, q[0], q[1], u[0], u[1], largo, ancho, SOBRE + 0.012, () => LINEA, 2); };
-  const PASO = 2.26, falta = FONDO - PASO * 7;
+  const PASO = 3.1, falta = FONDO - PASO * 7;
   raya(FONDO / 2, 8.5, FONDO, 0.06); raya(FONDO / 2, 10.35, FONDO, 0.06); raya(falta, 4.25, 0.06, 8.5);
 
   // Pared izquierda, separada 22 cm para que no asome el alero de la nave de detrás. Baja cuatro metros a nivel y desde el quiebro sube recta hasta el frontis.
   const A = pared(p(0, 0.22), p(FONDO, 0.22), centro), desde = Math.hypot(A.x - o[0], A.z - o[1]) > 3; // el origen puede quedar al revés
-  const k = (s: number) => (desde ? A.L - s : s), QUIEBRO = 4.25, techo = (q: number) => g + SOBRE + (q < QUIEBRO ? 5.05 : 5.2 + (2.75 * (q - QUIEBRO)) / (FONDO - QUIEBRO)), alto = (s: number) => techo(k(s));
-  const cortes = [0, 2.1, QUIEBRO - 0.001, QUIEBRO, 7, 9.8, 12.6, 15.5, FONDO].map((q) => (desde ? A.L - q : q)).sort((a, b) => a - b);
+  const k = (s: number) => (desde ? A.L - s : s), QUIEBRO = 5.5, techo = (q: number) => g + SOBRE + (q < QUIEBRO ? 5.6 : 5.75 + (3.6 * (q - QUIEBRO)) / (FONDO - QUIEBRO)), alto = (s: number) => techo(k(s));
+  const cortes = [0, 2.7, QUIEBRO - 0.001, QUIEBRO, 8.6, 11.8, 15, 18.2, 21.4, FONDO].map((q) => (desde ? A.L - q : q)).sort((a, b) => a - b);
   m.con(MAT.enfoscado, () => {
     for (let i = 0; i + 1 < cortes.length; i++) {
       const s0 = cortes[i], s1 = cortes[i + 1], h0 = alto(s0), h1 = alto(s1), col = matiz(VERDE, azar('fi' + i), 0.04);
@@ -107,7 +107,7 @@ function fronton(d: Datos, m: Malla, segs: Segmento[]) {
     if (q[3]) f(0.022, 0.037, 0, 0.07); if (q[4]) f(-0.037, -0.022, 0, 0.07); if (q[5]) f(0.022, 0.037, -0.07, 0); if (q[6]) f(-0.037, -0.022, -0.07, 0);
   } });
   const pie = (q: number) => (desde ? A.L - q : q);
-  alambrada(m, A, alto, 1.5, -0.04, [0.05, 2.1, QUIEBRO - 0.01].map(pie)); alambrada(m, A, alto, 1.5, -0.04, [QUIEBRO + 0.04, 5.9, 7.6, 9.3, 11.1, 12.9, 14.7, 16.5, FONDO - 0.05].map(pie));
+  alambrada(m, A, alto, 1.5, -0.04, [0.05, 2.1, QUIEBRO - 0.01].map(pie)); alambrada(m, A, alto, 1.5, -0.04, [QUIEBRO + 0.04, 7.6, 9.7, 11.8, 13.9, 16.1, 18.3, 20.4, 22.5, FONDO - 0.05].map(pie));
   // Tornapuntas del arranque y del quiebro.
   m.con(MAT.metal, () => { for (const [q, e] of [[0.05, 0.9], [QUIEBRO, -0.8], [QUIEBRO, 0.8]]) { const a = pie(q), b = pie(q + e), n: V3 = [A.nx, 0, A.nz], ya = techo(q + e * 0.05) + 1.3, yb = techo(q + e); m.quad(A.en(a, ya, -0.02), A.en(b, yb, -0.02), A.en(b, yb + 0.06, -0.02), A.en(a, ya + 0.06, -0.02), '#34423f', n); } });
 
@@ -121,7 +121,7 @@ function fronton(d: Datos, m: Malla, segs: Segmento[]) {
   alambrada(m, F, () => top, 1.2, -0.15, Array.from({ length: 8 }, (_, i) => 0.04 + (i * (F.L - 0.08)) / 7));
 
   // Celosía: cuatro postes verdes con travesaños, tirantes arriba y malla, en diagonal desde el canto del frontis.
-  const T = pared(p(FONDO, ANCHO), p(16.8, 13.75), centro), CEL = '#33503f', H = 9;
+  const T = pared(p(FONDO, ANCHO), [236.25, -99.72], centro), CEL = '#33503f', H = 9;
   alambrada(m, T, () => g, H, -0.03, [0.03, T.L * 0.33, T.L * 0.66, T.L - 0.03], CEL, 0.6);
   m.con(MAT.metal, () => {
     for (const s of [0.03, T.L * 0.33, T.L * 0.66, T.L - 0.03]) T.caja(m, s - 0.045, s + 0.045, g, g + H, -0.045, 0.045, CEL);
@@ -143,7 +143,7 @@ function fronton(d: Datos, m: Malla, segs: Segmento[]) {
     m.con(MAT.enfoscado, () => { for (let i = 0; i < N; i++) { const s = ((i + 0.5) / N) * L, x = a[0] + w[0] * s + f[0] * 0.14, z = a[1] + w[1] * s + f[1] * 0.14; prisma(m, x, z, w[0], w[1], L / N, 0.25, suelo(x, z) - 0.3, suelo(x, z) + 0.92, matiz('#8a3b33', azar('zr' + i), 0.04)); } });
     const c: P2 = [a[0] + w[0] * (L - 2.3), a[1] + w[1] * (L - 2.3)]; hiedra(m, c, [b[0] + w[0] * 0.25, b[1] + w[1] * 0.25], f, suelo(b[0], b[1]) + 1.75, (t) => (0.75 + 0.35 * t + 0.1 * Math.sin(t * 17)) * Math.min(1, 0.3 + t * 3), (t) => 0.14 + 0.5 * t * t, 3000, 0.115); }
   const seg = (a: P2, b: P2) => segs.push([...a, ...b]);
-  seg(p(0, 0.35), p(FONDO, 0.35)); seg(p(FONDO, 0), p(FONDO, ANCHO)); seg(p(FONDO + 0.35, 0), p(FONDO + 0.35, ANCHO)); seg(p(FONDO, ANCHO), p(16.8, 13.75)); seg(p(1, linde(1) - 1.7), p(16.6, linde(16.6) - 1.7)); seg(p(8.8, linde(8.8)), p(17.9, linde(17.9)));
+  seg(p(0, 0.35), p(FONDO, 0.35)); seg(p(FONDO, 0), p(FONDO, ANCHO)); seg(p(FONDO + 0.35, 0), p(FONDO + 0.35, ANCHO)); seg(p(FONDO, ANCHO), [236.25, -99.72]); seg(p(1, linde(1) - 1.7), p(16.6, linde(16.6) - 1.7)); seg(p(8.8, linde(8.8)), p(17.9, linde(17.9)));
 }
 
 function vaso(m: Malla, r: P2[], y: number, segs: Segmento[], calles: number, ancho = 0.5) {

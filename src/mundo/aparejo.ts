@@ -368,7 +368,8 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     float verde = smoothstep(0.0, 0.09, s.c.g - max(s.c.r, s.c.b) * 0.97);
     s.uv = w.xz / 2.;
     float lej = smoothstep(90., 10., distance(w, cameraPosition));
-    s.c *= mix(granoVario(s.uv, 11., 0.75 * lej), granoVario(s.uv, 12., 0.85 * lej), verde);
+    vec3 hebra = granoVario(s.uv, 12., 0.85 * lej); hebra = mix(dot(hebra, vec3(0.3, 0.59, 0.11)) * vec3(1.04, 1.02, 0.74), hebra, 0.3);
+    s.c *= mix(granoVario(s.uv, 11., 0.75 * lej), hebra, verde);
     s.rel = mix(texture(tRelieve, vec3(s.uv, 11.)).rgb, texture(tRelieve, vec3(s.uv, 12.)).rgb, verde);
     s.fuerza = 0.9 * lej; s.rug = 0.95; return s;
   }
