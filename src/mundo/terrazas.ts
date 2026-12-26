@@ -13,7 +13,8 @@ type Terraza = { y: number; p: P2[]; casa?: P2[]; lados: Lado[]; tipo: number; c
 const TERRAZAS: Terraza[] = [
   { y: 2.92, p: [[223.5, 218], [222.9, 216.7], [221.5, 217], [218.4, 218.6], [217.7, 220.9], [215.9, 228.4], [219.1, 229.8]], lados: ['balaustre', 'balaustre', 'balaustre', 'balaustre', 'balaustre', 'alta'], tipo: 6, color: '#b3a88f', losa: '#b5a894', peto: 0, esc: { l: 1, s: 0.16, w: 1.1, verja: true } },
   { y: 2.75, p: [[215.9, 228.4], [214.1, 235.3], [217.05, 235.68]], casa: [[218.7, 229.7]], lados: ['muro', 'nada'], tipo: 2, color: '#b39d76', losa: '#a9a196', peto: 0.15, esc: { l: 0, s: 0.15, w: 1.05 } },
-  { y: 2.88, p: [[217.05, 235.68], [214.1, 235.3], [212.9, 240.2], [216.1, 241.2]], casa: [[216.7, 238.7], [216.3, 238.4]], lados: ['muro', 'hierro', 'hierro'], tipo: 6, color: '#a9aaa2', losa: '#a9a196', peto: 0.1 },
+  { y: 2.88, p: [[217.05, 235.68], [214.1, 235.3], [212.9, 240.2], [216.1, 241.2]], casa: [[216.7, 238.7], [216.3, 238.4]], lados: ['muro', 'hierro', 'nada'], tipo: 6, color: '#a9aaa2', losa: '#a9a196', peto: 0.1 },
+  { y: 2.88, p: [[216.1, 241.2], [212.9, 240.2], [211.7, 245.1], [215, 245.8]], lados: ['nada', 'muro', 'muro'], tipo: 6, color: '#a39c8c', losa: '#a9a196', peto: 0.45, esc: { l: 1, s: 0.3, w: 1.15, verja: true } },
   { y: 2.1, p: [[212.8, 255.2], [207.9, 252.5], [206.2, 262.3], [210.6, 264]], lados: ['hierro', 'barra', 'nada'], tipo: 3, color: '#a69f90', losa: '#a8a298', peto: 0.28, esc: { l: 1, s: 6.2, w: 1.1 } },
   { y: 2.1, p: [[210.6, 264], [206.2, 262.3], [204.2, 272.5], [207.4, 277.2]], lados: ['nada', 'hierro', 'hierro'], tipo: 3, color: '#dcd9d2', losa: '#a8a298', peto: 0.28, pie: true, esc: { l: 1, s: 2.6, w: 1 } },
   // Traseras de La Muela hacia la Ronda: terraza con balaustres de La Muela 35 y 37, y plataforma sobre el muro de piedra de La Muela 19 a 23 (panorámica de Wikimedia Commons, abril de 2026).

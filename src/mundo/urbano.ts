@@ -7,8 +7,13 @@ import { mallaDeportes } from './deportes';
 import { mallaPlaza } from './plaza';
 import { mallaPlazaDetalle } from './plazadetalle';
 import { mallaRibera } from './ribera';
+import { mallaCarretera } from './carretera26';
+import { mallaA1506 } from './a1506';
+import { PUNTAS_LUZ } from './viario';
 import { mallaViario, type Pegada } from './viario';
 import { mallaBelchite } from './belchite';
+import { mallaCarretera2 } from './carretera2';
+import { mallaCarretera26c } from './carretera26c';
 import { alero, type Segmento } from './edificios';
 import { esMonumento } from './monumentos';
 
@@ -159,6 +164,8 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   };
   mallaViario(d, suelo, m, segmentos, pegada, (P, s, g, alto) => { const [fx, , fz] = P.en(s, 0, 0); farola(P, s, g, alto); puestos.push([fx, fz]); });
   mallaRibera(suelo, m, segmentos);
+  mallaCarretera(suelo, m, segmentos, PUNTAS_LUZ);
+  mallaA1506(suelo, m, segmentos);
   for (const c of delCasco) {
     const pts = pares(c.p.filter((_, k) => k % 3 !== 1));
     let acc = azar(c.id) * 20, lado = azar(c.id + 1) < 0.5 ? 1 : -1;
@@ -185,6 +192,8 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
   mallaPlaza(d, suelo, m, segmentos);
   mallaPlazaDetalle(d, m, ACERAS_PUESTAS, FAROLAS_PARED);
   mallaBelchite(d, m, segmentos);
+  mallaCarretera2(d, m, segmentos);
+  mallaCarretera26c(d, m, segmentos);
 
   return { malla: m, segmentos, cables };
 }

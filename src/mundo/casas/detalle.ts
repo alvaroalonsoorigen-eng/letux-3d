@@ -2,6 +2,8 @@
  *  Todo va en metros desde el extremo izquierdo visto desde la calle, y sobre la acera. */
 import { DETALLES_ARTAL } from './artal';
 import { DETALLES_BELCHITE } from '../belchite';
+import { DETALLES_CARRETERA2 } from '../carretera2';
+import { DETALLES_CARRETERA26C } from '../carretera26c';
 import { Color } from 'three';
 import { barra, caja_, lamas, placa, puertaR, reja, ventanaR, type Hueco } from '../carpinteria';
 import { MAT, type Malla } from '../malla';
@@ -420,7 +422,8 @@ type Lado = { v: number[]; off: number; f: (k: Kit) => void };
 /** `v`: arista en planta, de izquierda a derecha vista desde la calle. */
 export const DETALLES: Record<string, Lado[]> = {
   ...DETALLES_ARTAL,
-  ...DETALLES_BELCHITE,
+  ...DETALLES_BELCHITE, ...DETALLES_CARRETERA2,
+  ...DETALLES_CARRETERA26C,
   '4397202XL8649E_part3': [...DETALLES_ARTAL['4397202XL8649E_part3'], ...DETALLES_BELCHITE['4397202XL8649E_part3']],
   '4096811XL8649E_part3': [{ v: [-26.7, 58.1, -28.3, 56.1], off: 0, f: fronton24 }],
   '4096702XL8649E_part1': [{ v: [29.8, -10.2, 34.9, -9], off: 0, f: solarFronton }],

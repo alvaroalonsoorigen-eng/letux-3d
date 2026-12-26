@@ -14,6 +14,8 @@ import { mallaVistas } from './vistas';
 type P2 = [number, number];
 type Suelo = (x: number, z: number) => number;
 export type Pegada = (x: number, z: number, alto: number) => { P: Pared; s: number; g: number; tope: number } | null;
+/** Cabezas de los postes de luz: carretera26.ts enlaza con ellas su tendido. */
+export const PUNTAS_LUZ: V3[] = [];
 const GRIS = '#9aa0a4', NEGRO = '#22252a', ROJO = '#c2262d', BLANCO = '#f2f1ec', HORMIGON = '#a39d92', ARRIBA: V3 = [0, 1, 0];
 
 /** Letras de verdad para las señales: contornos de Inter Bold (licencia libre OFL), con la mayúscula de altura 1. */
@@ -57,8 +59,8 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
     // En el mismo poste, arriba, una triangular que desde aquí se ve de espaldas; vista desde el otro lado es la de resalto.
     m.con(MAT.metal, () => triangulo(P, g + 1.45, 0.42, -0.02, '#a5a9ab')); m.con(MAT.plastico, () => { const Q = reves(P); triangulo(Q, g + 1.45, 0.42, 0.1, ROJO); triangulo(Q, g + 1.45, 0.31, 0.104, BLANCO); poli(Q, [[-0.16, g + 1.34], [0.16, g + 1.34], [0.16, g + 1.38], [0.1, g + 1.38], [0.07, g + 1.45], [-0.07, g + 1.45], [-0.1, g + 1.38], [-0.16, g + 1.38]], 0.108, NEGRO); }); };
   /** Flecha blanca de dirección hacia el pueblo. */
-  const flecha = (x: number, z: number, cam: P2, l: string[]) => { const P = hacia(x, z, cam), b = suelo(x, z) + 1.55, f = (e: number): P2[] => [[-0.55 + e, b + e], [0.32 - e * 0.4, b + e], [0.6 - e, b + 0.25], [0.32 - e * 0.4, b + 0.5 - e], [-0.55 + e, b + 0.5 - e]];
-    { const [a, , c] = P.en(0, 0, -0.06); palo(a, c, 2, 0.08); } m.con(MAT.plastico, () => { poli(P, f(0), 0.045, NEGRO); poli(P, f(0.025), 0.05, BLANCO); }); m.con(MAT.metal, () => { poli(reves(P), f(0), -0.044, '#a5a9ab'); }); l.forEach((t, k) => texto(P, t, -0.1, b + 0.28 - k * 0.19, 0.13, 0.054, NEGRO)); };
+  const flecha = (x: number, z: number, cam: P2, l: string[], dcha = false, k = 1) => { const P = hacia(x, z, cam), b = suelo(x, z) + (l.length > 1 ? 1.4 : 1.2), alto = l.length > 1 ? 0.5 : 0.34, f = (e: number): P2[] => { const q: P2[] = [[-0.55 * k + e, b + e], [0.32 * k - e * 0.4, b + e], [0.6 * k - e, b + alto / 2], [0.32 * k - e * 0.4, b + alto - e], [-0.55 * k + e, b + alto - e]]; return dcha ? q : q.map(([s, y]): P2 => [-s, y]).reverse(); };
+    for (const s of l.length > 1 ? [0] : [-0.4, 0.4]) { const [a, , c] = P.en(s, 0, -0.06); palo(a, c, l.length > 1 ? 1.88 : 1.5, 0.08); } m.con(MAT.plastico, () => { poli(P, f(0), 0.045, NEGRO); poli(P, f(0.025), 0.05, BLANCO); }); m.con(MAT.metal, () => { poli(reves(P), f(0), -0.044, '#a5a9ab'); }); l.forEach((t, i) => texto(P, t, dcha ? -0.06 : 0.06, b + (l.length > 1 ? 0.28 - i * 0.19 : 0.1), 0.13, 0.054, NEGRO)); };
   /** Cartel de entrada al pueblo. */
   const poblado = (x: number, z: number, cam: P2, t: string) => { const P = hacia(x, z, cam), y = suelo(x, z) + 1.75; for (const s of [-0.4, 0.4]) { const [a, , b] = P.en(s, 0, 0); palo(a, b, 2.2, 0.06); }
     m.con(MAT.plastico, () => { P.caja(m, -0.62, 0.62, y, y + 0.4, 0.04, 0.06, NEGRO); P.plano(m, -0.6, 0.6, y + 0.02, y + 0.38, 0.063, BLANCO); }); texto(P, t, 0, y + 0.1, 0.2, 0.066, NEGRO); };
@@ -85,7 +87,7 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   const posteLuz = (x0: number, z0: number, h = 7.6, madera = false, luz = true): V3 => { const [x, z] = alBorde(x0, z0, 0.45), e = eje(x, z), P = hacia(x, z, e.p), g = suelo(x, z), c = madera ? '#6d5643' : HORMIGON;
     m.con(madera ? MAT.madera : MAT.hormigon, () => { const T: [number, number][] = [[-0.5, 0.15], [h * 0.5, 0.115], [h, 0.08]]; for (let i = 0; i < 2; i++) for (let k = 0; k < 4; k++) { const f = (q: number, r: number, y: number) => P.en([-1, 1, 1, -1][q % 4] * r, g + y, [-1, -1, 1, 1][q % 4] * r), n = [[0, -1], [1, 0], [0, 1], [-1, 0]][k]; m.quad(f(k, T[i][1], T[i][0]), f(k + 1, T[i][1], T[i][0]), f(k + 1, T[i + 1][1], T[i + 1][0]), f(k, T[i + 1][1], T[i + 1][0]), c, [P.ux * n[0] + P.nx * n[1], 0, P.uz * n[0] + P.nz * n[1]]); } });
     if (luz) m.con(MAT.metal, () => { const y = g + h - 1.1; P.caja(m, -0.12, 0.12, y - 0.05, y + 0.05, 0.05, 0.13, '#6d7478'); P.caja(m, -0.025, 0.025, y - 0.02, y + 0.03, 0.1, 1.2, GRIS); P.caja(m, -0.12, 0.12, y - 0.01, y + 0.07, 1.1, 1.7, '#4c5155'); P.caja(m, -0.09, 0.09, y - 0.02, y - 0.01, 1.15, 1.65, '#f4efda'); });
-    segs.push([x - 0.15, z, x + 0.15, z], [x, z - 0.15, x, z + 0.15]); return [x, g + h - 0.15, z]; };
+    segs.push([x - 0.15, z, x + 0.15, z], [x, z - 0.15, x, z + 0.15]); PUNTAS_LUZ.push([x, g + h - 0.15, z]); return [x, g + h - 0.15, z]; };
   /** Cruce de calle, de alero a alero. */
   const cruce = (a: P2, b: P2, alto: number, f = 0.25, dos = false) => { const A = pegada(...a, alto + 0.2), B = pegada(...b, alto + 0.2); if (!A || !B) return; const h = (q: NonNullable<ReturnType<Pegada>>, k: number) => q.P.en(q.s, q.g + alto - k, 0.05), n = dos ? 2 : 1; for (let k = 0; k < n; k++) cable(h(A, k * 0.18), h(B, k * 0.18), f + k * 0.06); for (const q of [A, B]) m.con(MAT.metal, () => q.P.caja(m, q.s - 0.04, q.s + 0.04, q.g + alto - (n - 1) * 0.18 - 0.06, q.g + alto + 0.06, 0, 0.06, '#4a4c50')); };
 
@@ -120,7 +122,7 @@ export function mallaViario(d: Datos, suelo: Suelo, m: Malla, segs: Segmento[], 
   m.con(MAT.plastico, () => { for (const [x, z, c, t] of [[4.7, -175.6, '#c9a227', '#a98618'], [5.3, -173.6, '#2f6a3c', '#27572f'], [5.9, -171.6, '#2a5d9a', '#244f84']] as [number, number, string, string][]) { const P = hacia(x, z, [x - 9.6, z + 2.6]), g = suelo(x, z);
     P.caja(m, -0.66, 0.66, g + 0.12, g + 1.2, -0.5, 0.5, c); P.caja(m, -0.7, 0.7, g + 1.2, g + 1.32, -0.54, 0.54, t); for (const q of [-0.5, 0.5]) P.caja(m, q - 0.07, q + 0.07, g, g + 0.14, 0.2, 0.36, NEGRO); const [a, , b] = P.en(-0.66, 0, 0), [e, , f] = P.en(0.66, 0, 0); segs.push([a, b, e, f]); } });
   // Entradas del pueblo.
-  { const p = alBorde(332.7, -354.6, 1.2); flecha(p[0], p[1], [p[0] - 2.7, p[1] - 3.4], ['LETUX', 'SAMPER']); } { const p = alBorde(370.6, -335.8, 0.8), e = eje(...p); poblado(p[0], p[1], [p[0] + e.u[0] * 9, p[1] + e.u[1] * 9], 'LETUX'); }
+  { const p = [392.05, -370.7]; flecha(p[0], p[1], [399.9, -363.7], ['LETUX', 'SAMPER']); flecha(402.05, -370.95, [401.95, -363.7], ['6  AZUARA'], false, 1.2); flecha(403.45, -370.92, [403.35, -363.7], ['BELCHITE  9'], true, 1.2); } { const p = alBorde(370.6, -335.8, 0.8), e = eje(...p); poblado(p[0], p[1], [p[0] + e.u[0] * 9, p[1] + e.u[1] * 9], 'LETUX'); }
   // Postes de hormigón con luz y su tendido.
   const virgen = [[177.9, 356.4], [171.6, 388], [166.3, 416.3], [147.9, 454.5]].map(([x, z]) => posteLuz(x, z)); for (let k = 0; k + 1 < virgen.length; k++) cable(virgen[k], virgen[k + 1], 0.55);
   posteLuz(180.2, 351.4, 7, true, false); posteLuz(106.1, 223.9, 7, true, false);

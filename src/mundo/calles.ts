@@ -1,5 +1,7 @@
 import { Color, ShapeUtils, SRGBColorSpace, Vector2 } from 'three';
 import FIRMES from '../../scripts/firmes.json';
+import { ACERAS_CARRETERA } from './carretera26';
+import { FIRMES_A1506, sinBorde } from './a1506';
 import { altoEn, PINTURA, remataAceras, type PiezaFirme } from './aceras';
 export type { PiezaFirme };
 import RELLENOS from './rellenos.json';
@@ -27,7 +29,7 @@ function firme(c: Calle): { color: string; sobre: number; mat: number } {
 }
 
 /** Suelo de las calles del casco: piezas que encajan sin solaparse, de pared a pared según el Catastro (scripts/firmes_dibujo.py). */
-const PIEZAS = remataAceras(FIRMES.firmes as PiezaFirme[]);
+const PIEZAS = remataAceras([...FIRMES_A1506, ...ACERAS_CARRETERA, ...(FIRMES.firmes as PiezaFirme[])]);
 export const COTA_FIRME = 0.13;
 type P2 = [number, number];
 const C_FIRME = 16;
@@ -262,7 +264,7 @@ function trazaCalles(d: Datos): Malla {
           const p = (x: number, z: number, f: number, n: P2): V3 => { const px = x + n[0] * (o + f * w), pz = z + n[1] * (o + f * w); return [px, alturaSuelo(d, px, pz) + sobre + 0.015, pz]; };
           m.quad(p(ax, az, -0.5, na), p(ax, az, 0.5, na), p(bx, bz, 0.5, nb), p(bx, bz, -0.5, nb), '#d5d2c8', [0, 1, 0]);
         };
-        tira(semi - 0.35, 0.12); tira(-(semi - 0.35), 0.12);
+        for (const o of [semi - 0.35, 0.35 - semi]) if (!sinBorde(ax + na[0] * o, az + na[1] * o)) tira(o, 0.12);
         if (c.tipo === 'secondary') continue;
         if (pasos[k] === 1) { if (acc % 7.5 < 3.5) tira(0, 0.12); continue; }
         // Tramo unido: el trazo discontinuo se reparte igual que si siguieran las filas de antes.

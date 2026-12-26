@@ -8,12 +8,12 @@ import type { Kit } from './detalle';
 import { choca, metida, pano } from './fuera';
 
 type P2 = [number, number];
-const OCRE = '#cfa23c', HUESO = '#dccfae', PERSIANA = '#43352c', CARP = '#3a2c24', NEGRO = '#242325';
+const OCRE = '#c0925e', HUESO = '#dccfae', PERSIANA = '#43352c', CARP = '#3a2c24', NEGRO = '#242325';
 /** Ventanas con su dintel y su vierteaguas de piedra clara, que asoman un dedo. */
 const conDintel = (k: Kit, v: [number, number, number, number, number][]) => { for (const [c, w, y0, y1, baja] of v) { k.ventana(c - w / 2, c + w / 2, y0, y1, { persiana: PERSIANA, baja, carp: CARP, alfeizar: HUESO }); k.caja(c - w / 2 - 0.13, c + w / 2 + 0.13, y1, y1 + 0.05, 0, 0.035, HUESO, MAT.piedra); } };
 /** Zócalo pintado, a nivel aunque la calle caiga, con su moldura arriba. `libre`: tramos sin pintar. */
 function zocalo(k: Kit, y1: number, libre: [number, number, number, number][]) {
-  let u = 0; for (const [a, b, h0, h1] of [...libre, [k.P.L, k.P.L, 0, 0]]) { k.aparejo(u, a, -1.2, y1, 3, OCRE, 0.02); k.caja(u, a, y1 - 0.05, y1, 0, 0.035, '#d9b04e', MAT.enfoscado, k.mm); if (h1 > h0) { k.aparejo(a, b, -1.2, h0, 3, OCRE, 0.02); k.aparejo(a, b, h1, y1, 3, OCRE, 0.02); k.caja(a, b, y1 - 0.05, y1, 0, 0.035, '#d9b04e', MAT.enfoscado, k.mm); } u = b; }
+  let u = 0; for (const [a, b, h0, h1] of [...libre, [k.P.L, k.P.L, 0, 0]]) { k.aparejo(u, a, -1.2, y1, 3, OCRE, 0.02); k.caja(u, a, y1 - 0.05, y1, 0, 0.035, '#c9a274', MAT.enfoscado, k.mm); if (h1 > h0) { k.aparejo(a, b, -1.2, h0, 3, OCRE, 0.02); k.aparejo(a, b, h1, y1, 3, OCRE, 0.02); k.caja(a, b, y1 - 0.05, y1, 0, 0.035, '#c9a274', MAT.enfoscado, k.mm); } u = b; }
 }
 /** Hilada de ladrillo puesto de canto. */
 const sardinel = (k: Kit, l: number, r: number, y0: number, y1: number) => k.mm.con(MAT.enfoscado, () => { k.P.plano(k.mm, k.s(r), k.s(l), k.g + y0, k.g + y1, 0.004, '#a87a3a'); const n = Math.round((r - l) / 0.085); for (let i = 0; i < n; i++) { const a = l + ((r - l) * i) / n; k.P.plano(k.mm, k.s(a + (r - l) / n - 0.012), k.s(a), k.g + y0 + 0.01, k.g + y1 - 0.01, 0.008, matiz('#cf9544', azar(i * 3.1 + y0), 0.1)); } });

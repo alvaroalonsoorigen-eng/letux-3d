@@ -3,6 +3,7 @@ import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../dato
 import { ShapeUtils, Vector2 } from 'three';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
+import { mata } from './maceteros';
 import { bola, hojas, prisma, type Suelo } from './piezas';
 
 type P2 = [number, number];
@@ -157,6 +158,16 @@ const LINEA0: P2[] = [[0.25, 5.05], [2, 4.9], [5, 4.45], [8, 3.9], [12, 3.1], [1
 const LINEA1: P2[] = [[0.55, 0], [0.7, 1.2], [1.05, 2.1], [1.6, 2.75], [2.4, 3.12], [3.4, 3.2], [5, 3.08], [8, 2.72], [12, 2.1], [15.6, 1.65]];
 const LINEA2: P2[] = [[1.4, 0], [1.5, 0.95], [1.8, 1.65], [2.3, 2.2], [3, 2.52], [3.9, 2.62], [5.2, 2.5], [8, 2.16], [12, 1.6], [15.6, 1.25]];
 export const ACERA_IGLESIA: P2[] = [[-0.1, 0] as P2, ...LINEA0, [25.4, 0] as P2].map(([s, v]) => FI(s, v));
+/** Macetón de la iglesia (Street View de enero de 2025): cuenco de piedra parda con borde, sobre tres bolas, y mata baja que rebosa. */
+function cuenco(m: Malla, x: number, g: number, z: number, sem: number) {
+  const C = '#7d6e5b';
+  m.con(MAT.piedra, () => {
+    for (let i = 0; i < 3; i++) { const a = 0.5 + i * 2.0944; bola(m, x + Math.cos(a) * 0.17, g + 0.05, z + Math.sin(a) * 0.17, 0.052, C); }
+    torno(m, x, z, g, [[0.075, 0.01], [0.075, 0.13], [0.1, 0.19], [0.15, 0.235], [0.22, 0.272], [0.3, 0.295], [0.325, 0.3], [0.33, 0.325], [0.355, 0.328], [0.365, 0.318], [0.365, 0.29], [0.33, 0.28]], C, 20);
+  });
+  m.con(MAT.tierra, () => torno(m, x, z, g, [[0.338, 0.285], [0.35, 0.01]], '#4a3b2c', 20));
+  mata(m, m, [x, g + 0.335, z], [1, 0], 0.29, 0.29, { planta: 'arbusto', porte: 0.15, densidad: 1.3, flor: [], verde: ['#5b5f31', '#6f6d38', '#7a6a3f', '#4b542b'], sem });
+}
 function aceraIglesia(d: Datos, m: Malla) {
   const de = (x: number) => Math.min(1, Math.max(0, x)), sDe = (x: number, z: number) => (x + 26.7) * 0.214 - (z - 4.2) * 0.977;
   const P1 = [...LINEA1, [15.6, 0] as P2].map(([s, v]) => FI(s, v)), P2_ = [...LINEA2, [15.6, 0] as P2].map(([s, v]) => FI(s, v));
@@ -169,7 +180,7 @@ function aceraIglesia(d: Datos, m: Malla) {
   const a0 = ACERA_IGLESIA.flat(), a1 = P1.flat(), a2 = P2_.flat(), y: Suelo = (x, z) => h(dentro(x, z, a2) ? 2 : dentro(x, z, a1) ? 1 : 0)(x, z), xs = ACERA_IGLESIA.map((p) => p[0]), zs = ACERA_IGLESIA.map((p) => p[1]);
   registrarSuelo(d, { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), dentro: (x, z) => dentro(x, z, a0), y });
   // Dos macetones de piedra y la papelera, a los lados de la puerta.
-  for (const s of [5.1, 11.5]) { const [x, z] = FI(s, 0.45), g = y(x, z); m.con(MAT.piedra, () => torno(m, x, z, g, [[0, 0.17], [0.04, 0.17], [0.07, 0.11], [0.12, 0.13], [0.28, 0.33], [0.31, 0.34], [0.31, 0.29], [0.27, 0.28], [0.27, 0.01]], '#8d7d68', 14)); m.con(MAT.hoja, () => hojas(m, 260, s * 31, 0.045, ['#4f5a2c', '#646b35', '#75703a'], (a, b) => ({ p: [x + Math.cos(a * 6.28) * 0.27 * Math.sqrt(b), g + 0.29 + 0.05 * (1 - b), z + Math.sin(a * 6.28) * 0.27 * Math.sqrt(b)], n: [Math.cos(a * 6.28) * b * 0.6, 1, Math.sin(a * 6.28) * b * 0.6] }))); }
+  for (const s of [5.1, 11.5]) { const [x, z] = FI(s, 0.45), g = y(x, z); cuenco(m, x, g, z, s); }
   { const [x, z] = FI(10.5, 0.35); papelera(m, x, z, y(x, z), 0.214, -0.977); }
 }
 

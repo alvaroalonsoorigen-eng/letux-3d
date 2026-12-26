@@ -48,32 +48,24 @@ function pabellonPatio(k: Kit) {
     for (const [a, b] of [[post[0] - 0.05, post[0]], [post[1], post[1] + 0.05]]) P.caja(m, k.s(b), k.s(a), k.g + q + 0.05, k.g + q + 2.08, -0.15, -0.09, '#565b60');
     P.caja(m, k.s(post[1] + 0.05), k.s(post[0] - 0.05), k.g + q + 2.03, k.g + q + 2.08, -0.15, -0.09, '#565b60');
   });
-  // El postigo está abierto en la foto: detrás no se ve más que sombra.
-  m.con(MAT.liso, () => P.plano(m, k.s(post[1]), k.s(post[0]), k.g + q + 0.06, k.g + q + 2.03, -0.12, '#141416'));
+  // Hoja del postigo, cerrada: chapa del mismo gris, con sus nervios, el refuerzo del centro y la manilla.
+  m.con(MAT.metal, () => { const a = post[0], z = post[1], n = Math.round((z - a) / 0.105), w = (z - a) / n; P.caja(m, k.s(z), k.s(a), k.g + q + 0.06, k.g + q + 2.03, -0.155, -0.135, '#6b7075'); for (let i = 0; i < n; i += 2) P.caja(m, k.s(a + (i + 0.9) * w), k.s(a + (i + 0.1) * w), k.g + q + 0.09, k.g + q + 2.0, -0.135, -0.122, '#747a7f', false);
+    P.caja(m, k.s(z - 0.02), k.s(a + 0.02), k.g + q + 1.0, k.g + q + 1.06, -0.135, -0.114, '#5b6065'); P.caja(m, k.s(z - 0.07), k.s(z - 0.11), k.g + q + 1.1, k.g + q + 1.24, -0.135, -0.075, '#26272a'); });
   k.caja(l - 0.18, l, q - 0.4, Y + 0.18, 0, 0.06, GRANATE, MAT.metal); k.caja(l, r, Y, Y + 0.18, 0, 0.06, GRANATE, MAT.metal); k.caja(r, r + 0.18, q - 0.4, A - 0.02, 0, 0.06, GRANATE, MAT.metal);
   const w = terreno(k, 30.8); k.caja(r + 0.18, P.L - 0.02, w - 0.5, w + 1.15, 0, 0.022, GRANATE, MAT.enfoscado, mm);
   k.caja(30.32, 30.78, w + 1.35, w + 1.84, 0, 0.03, '#8e3330', MAT.metal); k.caja(30.38, 30.72, w + 1.41, w + 1.78, 0.03, 0.036, '#3b1c1c', MAT.metal);
   canalon(k, 25, P.L); m.con(MAT.metal, () => P.caja(m, k.s(P.L - 0.06), k.s(P.L - 0.15), k.g + w + 0.05, k.c.ale - 0.1, 0.03, 0.11, '#5d6063'));
 }
 
-/** Pieza de grafiti: letras rotas de un solo color con sombra. No se copia ninguna firma. */
+/** Pintura de grafiti: manchas y brochazos sin ninguna letra, porque en las fotos no se lee lo que pone. */
 function letras(m: Malla, L: Pared, g: number, u0: number, u1: number, y0: number, y1: number, n: number, c: string, borde: string, sem: number) {
-  const w = (u1 - u0) / n, H = y1 - y0;
-  // Cinco trazos quebrados, en una caja de 1 x 1: no dicen nada, como las letras cerradas de la foto.
-  const T: P2[][] = [
-    [[0.05, 0.02], [0.35, 0], [0.4, 0.55], [0.62, 0.38], [0.7, 0], [1, 0.05], [0.96, 0.9], [0.68, 1], [0.6, 0.7], [0.3, 0.98], [0, 0.9]],
-    [[0.1, 0.1], [0.55, 0], [0.98, 0.16], [0.9, 0.4], [0.5, 0.3], [0.42, 0.45], [0.86, 0.6], [0.94, 0.9], [0.5, 1], [0.04, 0.86], [0.1, 0.62], [0.52, 0.74], [0.5, 0.64], [0.06, 0.46]],
-    [[0.3, 0], [0.64, 0.02], [0.66, 0.62], [1, 0.68], [0.95, 1], [0.02, 0.94], [0, 0.66], [0.32, 0.6]],
-    [[0.02, 0.2], [0.3, 0], [0.8, 0.04], [1, 0.3], [0.78, 0.4], [0.6, 0.24], [0.36, 0.3], [0.34, 0.7], [0.62, 0.76], [0.8, 0.6], [1, 0.72], [0.78, 1], [0.24, 0.96], [0, 0.74]],
-    [[0, 0.06], [0.3, 0], [0.36, 0.3], [0.66, 0.32], [0.7, 0.02], [1, 0], [0.8, 0.96], [0.36, 1]],
-  ];
-  for (let i = 0; i < n; i++) {
-    const r = (k: number) => azar(sem + i * 11.3 + k * 2.9), a = u0 + w * i, b = y0 + r(1) * 0.1 * H, h = H * (0.86 + r(2) * 0.14), s = (r(3) - 0.5) * 0.24, q = T[(i * 2 + Math.floor(sem)) % 5];
-    const f = (e: number, dx: number, dy: number): P2[] => q.map(([x, y]) => [a + dx + (x + (x - 0.5) * e + s * y) * w * 1.04, b + dy + (y + (y - 0.5) * e * 0.5) * h]);
-    forma(m, L, g, f(0.16, 0.05, -0.04), 0.016 + (i % 2) * 0.004, borde); forma(m, L, g, f(0, 0, 0), 0.026 + (i % 2) * 0.004, matizHex(c, r(5)));
-    // Brillo a brochazos, más claro.
-    forma(m, L, g, [[a + w * (0.42 + s * 0.8), b + h * 0.78], [a + w * (0.6 + s * 0.8), b + h * 0.8], [a + w * (0.56 + s * 0.7), b + h * 0.68], [a + w * (0.44 + s * 0.7), b + h * 0.69]], 0.036, '#e6cfa4');
-  }
+  const W = u1 - u0, H = y1 - y0, N = Math.round(n * 2.2), r = (i: number, k: number) => azar(sem + i * 11.3 + k * 2.9);
+  // Brochazo curvo que engorda en el centro.
+  const brocha = (x: number, y: number, a: number, l: number, w: number, cu: number): P2[] => { const A: P2[] = [], B: P2[] = []; for (let i = 0; i <= 7; i++) { const t = i / 7, s = (t - 0.5) * l, e = cu * (1 - (2 * t - 1) ** 2), k = w * (0.35 + 0.65 * Math.sin(Math.PI * (0.12 + t * 0.76))), X = x + Math.cos(a) * s - Math.sin(a) * e, Y = y + Math.sin(a) * s + Math.cos(a) * e; A.push([X - Math.sin(a) * k, Y + Math.cos(a) * k]); B.push([X + Math.sin(a) * k, Y - Math.cos(a) * k]); } return [...A, ...B.reverse()]; };
+  const M = Array.from({ length: N }, (_, i) => ({ x: u0 + (W * (i + 0.5)) / N, y: y0 + H * (0.42 + 0.16 * r(i, 1)), rx: (W / N) * (0.72 + 0.3 * r(i, 2)), ry: H * (0.33 + 0.12 * r(i, 3)) }));
+  M.forEach((q, i) => forma(m, L, g, lobulos(q.x, q.y - 0.02, q.rx + 0.07, q.ry + 0.08, sem + i * 5.3, 28, 0.11), 0.016 + (i % 2) * 0.004, borde));
+  M.forEach((q, i) => forma(m, L, g, lobulos(q.x, q.y, q.rx, q.ry, sem + i * 7.9, 28, 0.13), 0.026 + (i % 2) * 0.004, matizHex(c, r(i, 5))));
+  for (let i = 0; i < N * 3; i++) { const q = M[i % N]; forma(m, L, g, brocha(q.x + (r(i, 6) - 0.5) * q.rx, q.y + (r(i, 7) - 0.5) * q.ry * 1.3, 0.9 + r(i, 8) * 0.9, q.ry * (0.5 + 0.5 * r(i, 9)), 0.018 + 0.03 * r(i, 10), (r(i, 11) - 0.5) * 0.16), 0.035 + (i % 3) * 0.004, i % 3 === 0 ? borde : matizHex(c, i % 3 === 1 ? 0.95 : 0.05)); }
 }
 const matizHex = (c: string, t: number) => '#' + matiz(c, t, 0.07).getHexString();
 
@@ -256,14 +248,18 @@ export function mallaBelchite(d: Datos, m: Malla, segs: Seg[]) {
     const [x, z] = [275.6, -118.6], disco = (r: number, y: number, c: string, mat: number) => m.con(mat, () => { for (let i = 0; i < 20; i++) { const f = (k: number): V3 => { const t = (k * 6.2832) / 20, X = x + Math.cos(t) * r, Z = z + Math.sin(t) * r; return [X, suelo(X, Z) + y, Z]; }; m.tri([x, suelo(x, z) + y, z], f(i), f(i + 1), c, ARRIBA); } }); disco(0.52, 0.142, '#b3aca0', MAT.hormigon); disco(0.33, 0.149, '#54524f', MAT.metal);
   }
   // Acera de hormigón al pie del hastial y de las tapias de las escuelas.
-  acera([[252.95, -107.3], [265.2, -114.35], [272, -119.2], [272.45, -118.2], [265.65, -113.35], [253.4, -106.45]], [[252.95, -107.3], [253.4, -106.45], [265.65, -113.35], [272.45, -118.2]], '#b7b2a7', MAT.hormigon);
-  acera([[275.3, -121.2], [279.9, -123.75], [280.35, -122.85], [275.8, -120.25]], [[275.3, -121.2], [275.8, -120.25], [280.35, -122.85]], '#b7b2a7', MAT.hormigon);
+  // Rebaje: el extremo de la acera baja hasta la calzada en vez de acabar en esquina.
+  const rebaje = (a: P2, c: P2, l: number) => { const L = Math.hypot(c[0] - a[0], c[1] - a[1]), b: P2 = [c[0] + ((c[0] - a[0]) / L) * 0.145, c[1] + ((c[1] - a[1]) / L) * 0.145], n: P2 = [((c[1] - a[1]) / L) * l, (-(c[0] - a[0]) / L) * l], v = (q: P2, k: number, e: number): V3 => { const x = q[0] + n[0] * k, z = q[1] + n[1] * k; return [x, suelo(x, z) + e, z]; }, C = '#b7b2a7';
+    m.con(MAT.hormigon, () => { m.quad(v(a, 0, 0.225), v(b, 0, 0.243), v(b, 1, 0.153), v(a, 1, 0.153), C, ARRIBA); for (const [q, r] of [[a, b], [b, a]]) m.quad(v(q, 0, 0.1), v(q, 0, q === b ? 0.243 : 0.225), v(q, 1, 0.153), v(q, 1, 0.1), C, [q[0] - r[0], 0, q[1] - r[1]]); }); };
+  acera([[252.95, -107.3], [265.2, -114.35], [271.85, -119.1], [272.36, -118.15], [265.65, -113.35], [253.4, -106.45]], [[253.4, -106.45], [265.65, -113.35], [272.36, -118.15]], '#b7b2a7', MAT.hormigon);
+  rebaje([252.95, -107.3], [253.4, -106.45], -0.8); rebaje([271.85, -119.1], [272.36, -118.15], 0.8);
+  acera([[275.3, -121.2], [279.9, -123.75], [280.35, -122.85], [275.8, -120.25]], [[275.8, -120.25], [280.35, -122.85]], '#b7b2a7', MAT.hormigon); rebaje([275.3, -121.2], [275.8, -120.25], -0.8); rebaje([279.9, -123.75], [280.35, -122.85], 0.8);
 
   // ==== Cierre del patio de las escuelas ====
   const BL = '#e6e4dc', CAP: [number, number, string, number] = [0.03, 0.06, '#d9d6cc', MAT.enfoscado];
   muro([265.35, -115.25], [271.75, -119.25], [1.75, 1.8], { c: BL, marco: 3, g: 0.22, cap: CAP }); muro([271.75, -119.25], [272.1, -119.45], [1.98, 1.98], { c: BL, g: 0.36, cap: CAP });
   muro([275.2, -121.25], [275.55, -121.45], [2.0, 2.0], { c: '#e2dac6', g: 0.36, cap: CAP }); muro([275.55, -121.45], [282.55, -125.5], [1.95, 1.95], { c: '#e2dac6', marco: 3, g: 0.22 });
-  for (const [a, b] of [[[282.55, -125.5], [282.3, -127.4]], [[282.3, -127.4], [263.3, -153.2]]] as [P2, P2][]) muro(a, b, [1.5, 1.5], { c: BL, marco: 3, g: 0.2, cap: [0.025, 0.05, '#cfcac0', MAT.hormigon] });
+  // El cierre de la pista es de malla con postes blancos: va en las tapias de pueblo.json.
   { // Letras azules en el murete, junto al pabellón.
     const P = cara([265.44, -115.16], [271.8, -119.14]), g = suelo(267.3, -116.3); letras(m, P, g, 0.5, 1.9, 0.55, 1.45, 3, '#5a6fae', '#c9cfe2', 31); forma(m, P, g, [[2.2, 0.8], [2.9, 0.85], [2.86, 0.98], [2.25, 0.93]], 0.02, '#5a6fae'); }
   { // Verja de dos hojas, con su zuncho de hormigón al pie.
@@ -296,21 +292,27 @@ export function mallaBelchite(d: Datos, m: Malla, segs: Seg[]) {
 
   // ==== Tapia larga del lado sur ====
   {
-    const V: P2[] = [[236.3, -92.9], [244.7, -98.3], [254, -103.45], [279.6, -117.85], [282.4, -119.45]], B = '#a99c86';
+    const V: P2[] = [[236.3, -92.9], [244.7, -98.3], [254, -103.45], [279.6, -117.85], [282.4, -119.45]], B = '#a3967f';
     // Primer tramo: fábrica vieja de ladrillo y yeso, con albardilla de teja.
     muro(V[0], V[1], [3.0, 3.05], { c: '#b0997c', marco: 3, g: 0.34, cap: [0.1, 0.1, '#a5684c', MAT.barro] });
     { const P = cara([244.7 - 0.093, -98.3 - 0.143], [236.3 - 0.093, -92.9 - 0.143]), g = suelo(240.5, -95.6), K = { m, mm: m, P, g, s: (u: number) => u, c: { cortes: [] } } as unknown as Kit; saltado(K, [[2.2, 1.7, 1.7, 0.9, 0.5], [5.6, 1.7, 1.9, 1.0, 0.45], [8.2, 1.9, 1.5, 0.8, 0.5], [4.0, 2.3, 1.6, 0.5, 0.5]], '#a8806a', 8, 0.05); saltado(K, [[3.8, 1.2, 2.0, 0.7, 0.6], [7.4, 1.0, 2.0, 0.6, 0.6]], '#8f8069', 2, 0.05);
       m.con(MAT.barro, () => { for (let s = 0.1; s < P.L; s += 0.23) { const a = P.en(s, g + 3.16, 0.1), b = P.en(s, g + 3.2, -0.42); tubo(m, a, b, 0.055, matizHex('#a86a4d', azar('tj' + s))); } }); }
     // El resto, de bloque revocado con machones cada cuatro metros.
     for (const [a, b, h] of [[V[1], V[2], 2.95], [V[2], V[3], 2.95], [V[3], V[4], 3.35]] as [P2, P2, number][]) {
-      const q = muro(a, b, [h, h], { c: B, marco: 5, g: 0.22, cap: [0.015, 0.04, '#a69a83', MAT.hormigon] }), n = Math.max(1, Math.round(q.L / 4.1));
+      const q = muro(a, b, [h, h], { c: B, marco: 3, g: 0.22, cap: [0.015, 0.04, '#a69a83', MAT.hormigon] }), n = Math.max(1, Math.round(q.L / 4.1));
+      // Hiladas de bloque menudo que se adivinan bajo el revoco.
+      m.con(MAT.enfoscado, () => { const F = 0.116, t = (s: number, e: number): V3 => { const c = q.p(s, -F); return [c[0], suelo(...c) + e, c[1]]; }, hacia: V3 = [q.u[1], 0, -q.u[0]], T = Math.ceil(q.L / 2); for (let e = 1.1, j = 0; e < h - 0.1; e += 0.2, j++) { for (let i = 0; i < T; i++) { const s0 = (q.L * i) / T, s1 = (q.L * (i + 1)) / T; m.quad(t(s0, e), t(s1, e), t(s1, e + 0.011), t(s0, e + 0.011), '#968a74', hacia); } if (e + 0.2 < h - 0.1) for (let s = 0.3 + (j % 2) * 0.2; s < q.L - 0.2; s += 0.4) m.quad(t(s, e), t(s + 0.01, e), t(s + 0.01, e + 0.2), t(s, e + 0.2), '#988c76', hacia); } });
       for (let i = 0; i <= n; i++) { const c = q.p(Math.min(q.L - 0.17, Math.max(0.17, (q.L * i) / n)), 0), g = suelo(...c); m.con(MAT.enfoscado, () => prisma(m, ...c, ...q.u, 0.34, 0.34, g - 0.4, g + h + 0.1, i % 3 === 1 ? '#c4baa6' : i % 3 ? '#ab9480' : '#b5a993')); }
     }
-    // Zócalo de cemento y cascote: sale un palmo y se rompe por arriba.
-    const pie = [V[0], V[1], V[2], V[3], V[4]]; for (let i = 0; i + 1 < pie.length; i++) { const a = pie[i], b = pie[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n: P2 = [u[1], -u[0]], N = Math.ceil(l / 1.1);
-      for (let k = 0; k < N; k++) { const s = ((k + 0.5) * l) / N, x = a[0] + u[0] * s + n[0] * 0.21, z = a[1] + u[1] * s + n[1] * 0.21, h = 0.85 + azar('zc' + i + k) * 0.22; m.con(MAT.hormigon, () => prisma(m, x, z, ...u, l / N + 0.004, 0.2, suelo(x, z) - 0.4, suelo(x, z) + h, matizHex('#9b8f7b', azar('zd' + i + k))));
-        if (i < 3) m.con(MAT.piedra, () => { for (let c = 0; c < 9; c++) { const r = (e: number) => azar('ct' + i + k + c + e), t = s + (r(1) - 0.5) * 1.0, X = a[0] + u[0] * t + n[0] * (0.17 + r(2) * 0.1), Z = a[1] + u[1] * t + n[1] * (0.17 + r(2) * 0.1), w = 0.05 + r(3) * 0.08; prisma(m, X, Z, Math.cos(r(4) * 3), Math.sin(r(4) * 3), w * 1.4, w, suelo(X, Z) + h - 0.05, suelo(X, Z) + h + 0.015 + r(5) * 0.05, matizHex('#b1a996', r(6))); } }); }
-      const f = (q: P2): P2 => [q[0] + n[0] * 0.5, q[1] + n[1] * 0.5]; hierba(f(a), f(b), 0.36, Math.round(l * 26), 400 + i * 31); }
+    // Zócalo de cemento: corrido, con el canto de arriba roto y comido hacia el muro.
+    const pie = [V[0], V[1], V[2], V[3], V[4]]; for (let i = 0; i + 1 < pie.length; i++) { const a = pie[i], b = pie[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n: P2 = [u[1], -u[0]], N = Math.ceil(l / 0.28);
+      const alto = (k: number) => 0.9 + 0.13 * Math.sin((i * 9 + k) * 0.31) * Math.sin((i * 9 + k) * 0.083 + 1) + (azar('zc' + i + '.' + k) - 0.5) * 0.07, v = (k: number, f: number, e: number): V3 => { const s = (l * k) / N, x = a[0] + u[0] * s + n[0] * f, z = a[1] + u[1] * s + n[1] * f; return [x, suelo(x, z) + e, z]; };
+      m.con(MAT.hormigon, () => { for (let k = 0; k < N; k++) { const h0 = alto(k), h1 = alto(k + 1), c = matizHex('#93886f', 0.5 + 0.3 * Math.sin(k * 0.4 + i)); m.quad(v(k, 0.31, -0.4), v(k + 1, 0.31, -0.4), v(k + 1, 0.31, h1 - 0.05), v(k, 0.31, h0 - 0.05), c, [n[0], 0, n[1]]); m.quad(v(k, 0.31, h0 - 0.05), v(k + 1, 0.31, h1 - 0.05), v(k + 1, 0.1, h1 + 0.05), v(k, 0.1, h0 + 0.05), '#b9ae97', [n[0] * 0.5, 1, n[1] * 0.5]); }
+        for (const k of [0, N]) m.quad(v(k, 0.1, -0.4), v(k, 0.31, -0.4), v(k, 0.31, alto(k) - 0.05), v(k, 0.1, alto(k) + 0.05), '#93886f', [u[0] * (k ? 1 : -1), 0, u[1] * (k ? 1 : -1)]); });
+      // Cascote y mortero suelto, menudo, embebido en el canto.
+      if (i < 3) m.con(MAT.piedra, () => { for (let c = 0; c < l * 22; c++) { const r = (e: number) => azar('ct' + i + '.' + c + '.' + e), t = 0.1 + r(1) * (l - 0.2), h = alto((t / l) * N), f = 0.15 + r(2) * 0.13, w = 0.018 + r(3) * 0.034, X = a[0] + u[0] * t + n[0] * f, Z = a[1] + u[1] * t + n[1] * f, y = suelo(X, Z) + h + 0.05 - (f - 0.1) * 0.48; prisma(m, X, Z, Math.cos(r(4) * 3), Math.sin(r(4) * 3), w * 1.5, w, y - 0.05, y + 0.012 + r(5) * 0.03, matizHex(c % 4 ? '#8f8570' : '#a39985', r(6))); } });
+      // Verdín al pie: una mancha baja y desigual, sin hojas sueltas.
+      m.con(MAT.tierra, () => { const w = (k: number) => 0.36 + 0.07 * Math.abs(Math.sin(k * 0.23 + i)) + azar('vd' + i + '.' + k) * 0.05; for (let k = 0; k < N; k++) m.quad(v(k, 0.3, 0.152), v(k + 1, 0.3, 0.152), v(k + 1, w(k + 1), 0.147), v(k, w(k), 0.147), '#a39f84', ARRIBA); }); }
     const p1 = posteMadera(256.2, -105.5, 7.4), p2 = posteMadera(276.3, -116.8, 7.4), cruce: V3 = [297, suelo(297, -133.1) + 7.45, -133.1], casa: V3 = [236.3, suelo(236.3, -92.8) + 4.7, -92.62];
     cable(casa, p1, 0.55); cable(p1, p2, 0.35); cable(p2, cruce, 0.4); cable(p1, [252.95, suelo(252.8, -107.4) + 4.05, -107.35], 0.12, 0.012, 1);
   }

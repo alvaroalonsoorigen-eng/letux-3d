@@ -6,6 +6,7 @@ import { mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
 import { mallaRio } from './rio';
 import { mallaCementerio } from './cementerio';
+import { mallaMacetas } from './macetas';
 import { mallaPuentes, registrarPuentes } from './puentes';
 import { mallaTapias } from './tapias';
 import { mallaCobertizos } from './cobertizos';
@@ -54,8 +55,9 @@ export function cocer(d: Datos, aviso: (t: string) => void, soloParedes?: (s: Fl
   };
   const g = (m: Malla, suave = false) => m.geometria(suave);
   echa(recorta(g(mallaCasco(d), true)), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400);
-  echa(recorta(g(mallaCalles(d))), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte'); echa(g(cob.malla), 'muros', 'reparte');
-  echa(g(urb.malla), 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
+  const calle = recorta(g(mallaCalles(d))), firme = g(urb.malla); if (d.origen.lat === 41.2551) mallaMacetas(suelo, [calle, firme], mob.malla);
+  echa(calle, 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte'); echa(g(cob.malla), 'muros', 'reparte');
+  echa(firme, 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
   ed.detalles.forEach((q) => echa(g(q.malla), 'fino', 'fino'));
   registrarRampas(d);
   // Los suelos especiales (plaza, aceras, vasos) se guardan como una rejilla de alturas de 12 cm.

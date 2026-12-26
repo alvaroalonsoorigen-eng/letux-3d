@@ -695,7 +695,7 @@ function celosia(m: Malla, P: Pared, y: number, c: string, forma?: Fachada['pm']
 }
 
 /** Balcones dibujados: la barandilla sobresale por los lados y las farolas no pueden tocarla. */
-const BALCONES: { x: number; z: number; nx: number; nz: number; y: number; w: number }[] = [];
+export const BALCONES: { x: number; z: number; nx: number; nz: number; y: number; w: number }[] = [];
 
 /** Cada farola va en el paño libre más cercano: nunca encima de una ventana ni de un balcón. */
 function cuelgaFarolas(m: Malla) {
