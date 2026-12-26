@@ -1,4 +1,5 @@
 // Reparte lo que levanta cocina.ts en archivos: uno de inicio, con lo justo para entrar, y el resto por cuadros que bajan por cercanía.
+import { comunes, siluetaFirme, siluetaMuros } from './silueta';
 import { Escribe, choques, cifra, guarda, numeros, rejilla, type Traza } from './codec';
 import type { Cabecera, Ficha, Rejas, Tierra, Zona } from './abre';
 import { SALTO_ENTORNO, type Datos } from '../datos';
@@ -61,7 +62,7 @@ class Archivo {
   }
 }
 
-/** Lo que se ve de un cuadro mientras llega: sus mismos muros, tejados y firmes con los vértices juntados de dos en dos metros. */
+/** Lo que se ve de un cuadro mientras llega: el firme lejano con los vértices juntados de dos en dos metros. */
 function silueta(s: Saco): Saco {
   // Es provisional y queda a decenas de metros: a los muros les basta con cinco centímetros. Los firmes, a uno, para que no se hundan en la tierra.
   const paso = s.capa === 'calle' ? 1 / 100 : 1 / 20, D = s.capa === 'calle' ? 3 : 1.8, H = s.capa === 'calle' ? 1e3 : 1.8, G = new Map<string, number[]>(), r: Saco = { capa: s.capa, i: s.i, j: s.j, p: [], n: [], c: [], t: [], g: [], m: [], muro: false, paso };
@@ -135,10 +136,10 @@ export function empaqueta(q: Todo, web: Record<string, unknown>, escribe: (nombr
     const lejano = s.capa === 'calle' && sitios.every((p) => lejos(p, s.i, s.j) > LEJOS), k = lejano ? `l_${Math.floor(s.i / GRUPO)}_${Math.floor(s.j / GRUPO)}` : `z_${s.i}_${s.j}`;
     const l = cuadros.get(k); if (l) l.push(s); else cuadros.set(k, [s]);
   }
-  const propias = I.mallas.length, zonas: Zona[] = [];
+  const fijos = comunes([...q.sacos].filter((s) => s.capa === 'calle')), propias = I.mallas.length, zonas: Zona[] = [];
   for (const [k, l] of cuadros) {
     const A = new Archivo(), r = [...new Set(l.map((s) => `${s.i},${s.j}`))].map((t) => t.split(',').map(Number) as [number, number]); l.forEach((s) => A.mete(s)); if (!A.mallas.length) continue;
-    const antes = I.mallas.length; if (k[0] === 'z') for (const s of l) if (s.capa !== 'urbano') I.mete(silueta(s));
+    const antes = I.mallas.length; if (k[0] === 'z') for (const s of l) { const cerca = lejos(q.inicio, s.i, s.j) < 200; if (s.capa === 'calle' && !cerca) I.mete(silueta(s)); else if (s.capa === 'calle') I.mete(siluetaFirme(s, fijos, cerca ? 0.25 : 1, cerca ? 0.05 : 0.12)); else if (cerca || s.capa === 'muros') I.mete(siluetaMuros(s)); }
     zonas.push({ n: escribe(k, A.cierra()), r, s: I.mallas.length - antes });
   }
   for (const [k, l] of tierras) {

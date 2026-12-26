@@ -60,6 +60,11 @@ const CERCA = TACTIL ? 60 : 100, MEDIO = TACTIL ? 14 : 26, POCO = TACTIL ? 32 : 
 
 /** Hay un aviso «Llegando…» en pantalla: la línea entera, para las casas que faltan. */
 let llegando = false;
+/** Metros hasta la casa más próxima que aún no ha bajado. Mientras quede alguna cerca, el detalle, las matas lejanas y las fotos le ceden la línea. */
+let pendiente = 0;
+const CEDE = 40;
+/** Trozos de detalle cercano que faltan: las fotos nítidas, que pesan mucho, van después (como mucho 25 s). */
+let detalle = 0;
 
 /** Ventanas, rejas, tejas sueltas...: se bajan al acercarse y se sueltan al alejarse. */
 function Detalles({ pueblo, mat }: { pueblo: Pueblo; mat: Material }) {
@@ -79,7 +84,7 @@ function Detalles({ pueblo, mat }: { pueblo: Pueblo; mat: Material }) {
       const faltan: [number, string][] = [], R = Math.ceil(CERCA / FINO), ci = Math.floor(x / FINO), cj = Math.floor(z / FINO);
       let bajando = 0; for (const v of q.puestas.values()) if (!v) bajando++;
       for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) { const k = i + ',' + j; for (let n = 0, p = k; pueblo.celdas.has(p); p = `${k},${++n}`) if (!q.puestas.has(p) && d(p) < CERCA) faltan.push([d(p), p]); }
-      faltan.sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, 5 - bajando)).forEach(([, k]) => {
+      detalle = faltan.length + bajando; faltan.sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, (pendiente < CEDE ? 1 : 5) - bajando)).filter(([l]) => pendiente >= CEDE || l < 12).forEach(([, k]) => {
         q.puestas.set(k, null);
         cargarCelda(k).then((p) => { q.listas.push([k, p]); invalidate(); }, () => setTimeout(() => q.puestas.delete(k), 3000));
       });
@@ -134,7 +139,7 @@ function AltaDefinicion({ datos }: { datos: Datos }) {
     comunes.uT.value = (comunes.uT.value + Math.min(dt, 0.1)) % 600;
     if ((t.current += dt) < 1.5 || !getUi().dentro) return;
     t.current = 0;
-    if (puntos.some(([x, z]) => Math.hypot(x - camera.position.x, z - camera.position.z) < 90)) cargarFina(gl, quieto);
+    if (puntos.some(([x, z]) => Math.hypot(x - camera.position.x, z - camera.position.z) < 90) && pendiente >= CEDE && (!detalle || performance.now() > 40000)) cargarFina(gl, quieto);
   });
   return null;
 }
@@ -165,7 +170,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
   }, [datos, mats, pueblo]);
   // Las matas alejadas del comienzo, nada más entrar; si falla la red, se vuelve a pedir.
   useEffect(() => {
-    let fin = false; const pide = () => pueblo.yerba?.().then((l) => { if (!fin) { setYerba(l); invalidate(); } }, () => { if (!fin) setTimeout(pide, 8000); });
+    let fin = false; const pide = (): unknown => fin ? 0 : pendiente < CEDE ? setTimeout(pide, 400) : pueblo.yerba?.().then((l) => { if (!fin) { setYerba(l); invalidate(); } }, () => { if (!fin) setTimeout(pide, 8000); });
     pide(); return () => { fin = true; };
   }, [pueblo, invalidate]);
   // El resto del pueblo, por cercanía: primero lo que rodea a quien pasea, después los sitios del menú y al final lo demás. Mientras llega un cuadro se ve su silueta.
@@ -176,23 +181,25 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
     const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms)), cuadro = () => Promise.race([new Promise(requestAnimationFrame), espera(250)]);
     const lejos = (z: Lejania, x: number, y: number) => Math.min(...z.r.map(([i, j]) => Math.hypot(Math.max(0, Math.abs(x - (i + 0.5) * LADO) - LADO / 2), Math.max(0, Math.abs(y - (j + 0.5) * LADO) - LADO / 2))));
     const mira = new Vector3(), prisa = (z: Lejania) => {
-      const { x, z: y } = camera.position, d = lejos(z, x, y); camera.getWorldDirection(mira);
+      const { x, z: y } = camera.position; camera.getWorldDirection(mira);
+      // Cuenta también dónde estará dentro de unos pasos: lo de delante llega antes que lo que se deja atrás.
+      const d = Math.min(lejos(z, x, y), 4 + lejos(z, x + mira.x * 25, y + mira.z * 25));
       const [i, j] = z.r[0], a = ((i + 0.5) * LADO - x) * mira.x + ((j + 0.5) * LADO - y) * mira.z;
-      return Math.min(d * (d > 25 && a < 0 ? 1.6 : 1), ...LUGARES.map((l, k) => (lejos(z, l.x, l.z) < 40 ? 130 + k : 1e9)));
+      return Math.min(d * (d > 8 && a < 0 ? 2 : 1), ...LUGARES.map((l, k) => (lejos(z, l.x, l.z) < 40 ? 130 + k : 1e9)));
     };
     const quieto = () => performance.now() - entrada.movido > 250;
     // Al saltar a un sitio que aún no ha bajado, un aviso tapa la vista hasta que llega lo que lo rodea (como mucho 8 s). Si ya está, no sale.
     const faltan = new Set(cola), aviso = document.createElement('div'); aviso.className = 'llegando'; aviso.setAttribute('role', 'status'); let ax = camera.position.x, az = camera.position.z, desde = 0;
     const vigila = setInterval(() => {
-      const { x, z: y } = camera.position, salto = Math.hypot(x - ax, y - az) > 25; ax = x; az = y;
+      const { x, z: y } = camera.position, salto = Math.hypot(x - ax, y - az) > 25; ax = x; az = y; pendiente = Math.min(1e9, ...[...faltan].map((z) => lejos(z, x, y)));
       const falta = getUi().dentro && !entrada.aereo && [...faltan].some((z) => lejos(z, x, y) < 30);
       if (salto && falta) { llegando = true; desde = performance.now(); aviso.textContent = 'Llegando…'; if (!aviso.isConnected) document.body.append(aviso); aviso.style.opacity = '1'; }
       else if (desde && (!falta || performance.now() - desde > 8000)) { llegando = false; desde = 0; aviso.style.opacity = '0'; setTimeout(() => { if (!desde) aviso.remove(); }, 300); }
     }, 60);
-    const tira = async () => {
+    const tope = performance.now() + 25000, tira = async () => {
       while (!fin && cola.length) {
         let k = 0, mejor = 1e12; cola.forEach((z, i) => { const v = prisa(z); if (v < mejor) { mejor = v; k = i; } });
-        if (mejor > 100 && !nitidas && !llegando) { nitidas = true; await cargarNitidas(gl, quieto, invalidate); continue; }
+        if (mejor > 100 && !nitidas && !llegando && (!detalle || performance.now() > tope)) { nitidas = true; await cargarNitidas(gl, quieto, invalidate); continue; }
         const [z] = cola.splice(k, 1);
         try {
           const piezas = await cargarZona(z);
@@ -202,7 +209,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       }
       if (!fin && !nitidas) { nitidas = true; await cargarNitidas(gl, quieto, invalidate); }
     };
-    tira(); tira(); return () => { fin = true; clearInterval(vigila); llegando = false; aviso.remove(); };
+    tira(); tira(); return () => { fin = true; clearInterval(vigila); llegando = false; pendiente = 0; aviso.remove(); };
   }, [fijas, M, pueblo, invalidate, camera, gl]);
 
   // Los de la plaza ya van en los datos (repaso30), en el sitio que enseña la foto.
