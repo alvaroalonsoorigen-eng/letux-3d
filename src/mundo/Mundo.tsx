@@ -189,9 +189,11 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
     };
     const quieto = () => performance.now() - entrada.movido > 250;
     // Al saltar a un sitio que aún no ha bajado, un aviso tapa la vista hasta que llega lo que lo rodea (como mucho 8 s). Si ya está, no sale.
-    const faltan = new Set(cola), aviso = document.createElement('div'); aviso.className = 'llegando'; aviso.setAttribute('role', 'status'); let ax = camera.position.x, az = camera.position.z, desde = 0;
+    const faltan = new Set(cola), aviso = document.createElement('div'); aviso.className = 'llegando'; aviso.setAttribute('role', 'status'); let ax = camera.position.x, az = camera.position.z, desde = 0, situado = false;
     const vigila = setInterval(() => {
-      const { x, z: y } = camera.position, salto = Math.hypot(x - ax, y - az) > 25; ax = x; az = y; pendiente = Math.min(1e9, ...[...faltan].map((z) => lejos(z, x, y)));
+      const { x, z: y } = camera.position, salto = Math.hypot(x - ax, y - az) > 25 && (situado || URL_.has('pos') || LUGARES.some((l, k) => k > 0 && Math.hypot(x - l.x, y - l.z) < 3));
+      // Colocarse en el punto de partida no es un salto: pasaba al pulsar «Entrar» antes del primer fotograma.
+      if (x !== ax || y !== az) situado = true; ax = x; az = y; pendiente = Math.min(1e9, ...[...faltan].map((z) => lejos(z, x, y)));
       const falta = getUi().dentro && !entrada.aereo && [...faltan].some((z) => lejos(z, x, y) < 30);
       if (salto && falta) { llegando = true; desde = performance.now(); aviso.textContent = 'Llegando…'; if (!aviso.isConnected) document.body.append(aviso); aviso.style.opacity = '1'; }
       else if (desde && (!falta || performance.now() - desde > 8000)) { llegando = false; desde = 0; aviso.style.opacity = '0'; setTimeout(() => { if (!desde) aviso.remove(); }, 300); }
