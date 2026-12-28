@@ -5,6 +5,9 @@ import type { Segmento } from './edificios';
 import { iglesia } from './iglesia';
 import { palacio } from './palacio';
 import { ermita } from './ermita';
+import { mural } from './paredmural';
+import { ruina } from './ruina';
+import type { Datos } from '../datos';
 
 // Parcelas del Catastro que se sustituyen por el modelo hecho a mano.
 const SUSTITUIDAS = new Set([
@@ -16,8 +19,8 @@ const SUSTITUIDAS = new Set([
 export const esMonumento = (id: string) => SUSTITUIDAS.has(id.split('_')[0]);
 
 /** `m` es la malla que siempre se ve y `d` la de detalle, que se carga al acercarse. */
-export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number) => number): Segmento[] {
+export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number) => number, datos: Datos): Segmento[] {
   const segmentos: Segmento[] = [];
-  iglesia(m, d, suelo, segmentos); palacio(m, d, suelo, segmentos); ermita(m, d, suelo, segmentos);
+  iglesia(m, d, suelo, segmentos); palacio(m, d, suelo, segmentos); ermita(m, d, suelo, segmentos); ruina(m, d, datos, segmentos); mural(m, d, suelo, segmentos);
   return segmentos;
 }

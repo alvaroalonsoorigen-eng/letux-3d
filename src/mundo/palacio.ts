@@ -111,32 +111,15 @@ export function palacio(m: Malla, d: Malla, suelo: (x: number, z: number) => num
           const a = x0 + (mitad * w) / 2, b = a + w / 2 - 0.004, p = 0.13, ss = sube * (mitad ? -1 : 1), hA = y0 + i * p, hB = hA + ss * (w / 2) * 0.9, r = (v: number) => Math.max(y0, Math.min(y0 + hh, v)), t = p - 0.008; if (Math.max(hA, hB) + t < y0 || Math.min(hA, hB) > y0 + hh) continue; m.quad(P.en(a, r(hA), -0.27), P.en(b, r(hB), -0.27), P.en(b, r(hB + t), -0.27), P.en(a, r(hA + t), -0.27), tono(['#80756a', '#6f655b', '#8d8274'][(i + n) % 3], al(i * 3 + f * 7 + g), 0.14), P.n); } } P.caja(m, c - 0.03, c + 0.03, 0, T, -0.29, -0.23, '#4c4239'); });
   }
 
-  // ---------- parte trasera en ruina ----------
-  /** Muro sin cubierta: remate roto en escalones menudos, hecho de la misma fábrica, con sus huecos abiertos de verdad. */
-  const ruina = (r0: P2, r1: P2, h0: number, h1: number, c: string, tipo: number, huecos: [number, number, number, number][] = [], g = 0.45) => {
-    const A = new Plano(r0, r1, y, y - 2), L = A.L, n = Math.max(3, Math.round(L / 0.42)), H = (k: number) => h0 + ((h1 - h0) * k) / n + (azar(r0[0] * 3 + r1[1] * 7 + Math.floor(k / 3)) - 0.55) * 1 + (azar(k * 5.3 + r0[1]) - 0.5) * 0.28;
-    const borde: P2[] = [[0, -9], [L, -9]]; for (let k = n - 1; k >= 0; k--) { const h = H(k); borde.push([(L * (k + 1)) / n, h], [(L * k) / n, h - 0.02]); }
-    const q = huecos.map(([s, w, a, b]) => cuadro(s - w / 2, s + w / 2, a, b)), B = new Plano(r1, r0, y, y - 2);
-    const inv = (l: P2[]) => l.map(([s, h]): P2 => [L - s, h]);
-    A.con(m, tipo, () => { A.pano(m, borde, q, g / 2, c, g); }); B.con(m, tipo, () => { B.pano(m, inv(borde), q.map(inv), g / 2, c); });
-    A.con(m, LABRADA, () => { for (let k = 0; k < n; k++) { const h = H(k), s0 = (L * k) / n, s1 = (L * (k + 1)) / n; m.quad(A.en(s0, h - 0.02, g / 2), A.en(s1, h, g / 2), A.en(s1, h, -g / 2), A.en(s0, h - 0.02, -g / 2), c, [0, 1, 0]); if (k + 1 < n) { const t = H(k + 1) - 0.02; m.quad(A.en(s1, h, g / 2), A.en(s1, t, g / 2), A.en(s1, t, -g / 2), A.en(s1, h, -g / 2), c, A.dir(t > h ? -1 : 1, 0, 0)); } } for (const [s, h, z] of [[0, H(0) - 0.02, -1], [L, H(n - 1), 1]]) m.quad(A.en(s, -9, g / 2), A.en(s, h, g / 2), A.en(s, h, -g / 2), A.en(s, -9, -g / 2), c, A.dir(z, 0, 0)); });
-    for (const v of [g / 2, -g / 2]) { const a = A.en(0, 0, v), b = A.en(L, 0, v); segs.push([a[0], a[2], b[0], b[2]]); }
-  };
-  const REV = '#bda98d', MIN = '#ae9675';
-  ruina([-53.2, 3], [-55.7, 16.3], 10.2, 9.3, REV, 7, [[2.6, 0.9, 5.2, 6.8], [6.5, 0.9, 5.2, 6.8], [10.5, 0.9, 5.2, 6.8]]); ruina([-55.7, 16.3], [-57, 27.6], 8, 5.2, MIN, MAMPUESTO, [[3, 0.9, 3, 4.6], [7, 0.9, 2.6, 3.9]]);
-  ruina([-53.2, 3], [-35, 5], 9.6, 10, MIN, MAMPUESTO, [[4.5, 0.8, 5.4, 6.8], [9.5, 0.8, 5.4, 6.8]]); ruina([-45.9, 4.2], [-47.6, 28], 8.6, 5.4, MIN, MAMPUESTO, [[5, 0.9, 4.2, 5.8], [11, 0.9, 4, 5.6], [17, 0.9, 3, 4.4]]);
-  ruina([-55.7, 16.3], [-34.4, 16], 7.6, 8.4, '#bd9a70', MAMPUESTO, [[5, 0.9, 4, 5.5], [14, 0.9, 4, 5.5]]); ruina([-57, 27.6], [-47.6, 28], 4.9, 4.6, MIN, MAMPUESTO, [[3, 0.8, 2, 3.2]]);
-  ruina([-51, 29.5], [-51.6, 44.5], 4.6, 7, MIN, MAMPUESTO, [[11.6, 0.8, 1.6, 2.4], [11.6, 0.8, 3.6, 4.4]]); ruina([-57.6, 29], [-60.5, 42.5], 1.6, 3.4, MIN, MAMPUESTO);
-  // Tres tornapuntas de acero oscuro que sujetan el muro del oeste.
-  { const W = new Plano([-55.7, 16.3], [-53.2, 3], y), oeste = W.n[0] < 0 ? W : new Plano([-53.2, 3], [-55.7, 16.3], y), pie = suelo(-58.5, 10) - y; m.con(MAT.metal, () => { for (const s of [3, 6.4, 9.8]) { tubo(m, [oeste.en(s, pie - 0.3, 4.6), oeste.en(s, 8.2, 0.25)], 0.11, '#3a2a27', 4); tubo(m, [oeste.en(s, pie - 0.3, 2.6), oeste.en(s, 4.8, 0.25)], 0.09, '#3a2a27', 4); oeste.caja(m, s - 0.08, s + 0.08, 2, 9, 0.225, 0.3, '#3a2a27'); } }); }
+  // La parte trasera, en ruina, y la ladera del torreón van en ruina.ts.
 
   // ---------- torreón ----------
-  { const cx = -59.3, cz = 46.3, gi = Math.atan2(-9, 31), base = Math.max(suelo(cx, cz), suelo(cx + 3, cz - 3));
+  { const cx = -59.3, cz = 46.3, gi = -0.21, base = Math.max(suelo(cx, cz), suelo(cx + 3, cz - 3));
     const c4 = (r: number): P2[] => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => [cx + (Math.cos(gi) * a - Math.sin(gi) * b) * r, cz + (Math.sin(gi) * a + Math.cos(gi) * b) * r]);
-    const R = 2.85, alta = c4(R), talud = (r0: number, r1: number, h0: number, h1: number, c: string) => corre(m, c4(r1), [[r0 - r1, h0], [0, h1]], base, c, MAMPUESTO, base - 1);
-    talud(3.95, 3.15, -4, 7.3, '#a18b6f'); talud(3.12, R, 7.3, 9.3, '#ae9b83');
-    c4(3.9).forEach((a, k, t) => { const b = t[(k + 1) % 4]; segs.push([a[0], a[1], b[0], b[1]]); });
-    corre(m, c4(3.15), [[0, 7.2], [0.09, 7.2], [0.09, 7.34], [0, 7.34]], base, '#6e2f2c', MAT.metal); corre(m, alta, [[0, 9.2], [0.09, 9.2], [0.09, 9.34], [0, 9.34]], base, '#6e2f2c', MAT.metal);
+    const R = 2.35, alta = c4(R), talud = (r0: number, r1: number, h0: number, h1: number, c: string) => corre(m, c4(r1), [[r0 - r1, h0], [0, h1]], base, c, MAMPUESTO, base - 1);
+    talud(3.45, 2.65, -4, 7.3, '#a18b6f'); talud(2.62, R, 7.3, 9.3, '#ae9b83');
+    c4(3.35).forEach((a, k, t) => { const b = t[(k + 1) % 4]; segs.push([a[0], a[1], b[0], b[1]]); });
+    corre(m, c4(2.65), [[0, 7.2], [0.09, 7.2], [0.09, 7.34], [0, 7.34]], base, '#6e2f2c', MAT.metal); corre(m, alta, [[0, 9.2], [0.09, 9.2], [0.09, 9.34], [0, 9.34]], base, '#6e2f2c', MAT.metal);
     lados(alta, base, base - 9).forEach((Q, i) => {
       const e = Q.L / 2; O.paño(Q, LADRILLO, cuadro(0, Q.L, 9.3, 14.5), [cuadro(e + 0.7, e + 0.82, 11, 11.5)], '#a5764a', 0.25); Q.con(m, MAT.liso, () => Q.rect(m, e + 0.7, e + 0.82, 11, 11.5, -0.24, HUECO));
       // Frisos de esquinillas: dos abajo y dos arriba, entre hiladas salientes.
@@ -145,7 +128,7 @@ export function palacio(m: Malla, d: Malla, suelo: (x: number, z: number) => num
     });
     corre(m, alta, [[0, 0], [0.08, 0.04], [0.08, 0.12], [0.18, 0.16], [0.18, 0.24]], base + 14.3, '#a97a4f', LADRILLO); lados(alta, base).forEach((Q) => O.tejas(Q, -0.2, Q.L + 0.2, 14.55, 0.3, 0.27, TEJAS));
     // Cubierta de chapa a dos aguas, más ancha que la torre, sobre pies derechos.
-    { const Q = lados(alta, base)[0], V = 0.75, L = Q.L, h = 15.05, s0 = -V, s1 = L + V; m.con(MAT.metal, () => { for (const v of [0.02, -L - 0.02]) for (const s of [0.3, L - 0.3]) Q.caja(m, s - 0.05, s + 0.05, 13.4, 15.1, v - 0.05, v + 0.05, '#6e2f2c');
+    { const Q = lados(alta, base)[0], V = 0.5, L = Q.L, h = 15.05, s0 = -V, s1 = L + V; m.con(MAT.metal, () => { for (const v of [0.02, -L - 0.02]) for (const s of [0.3, L - 0.3]) Q.caja(m, s - 0.05, s + 0.05, 13.4, 15.1, v - 0.05, v + 0.05, '#6e2f2c');
       for (const [a, b] of [[s0, L / 2], [s1, L / 2]]) { const n = 14; for (let k = 0; k < n; k++) for (const [o, w, z] of [[0, 0.5, 0], [0.5, 0.5, 0.035]]) { const v0 = V - ((k + o) * (L + 2 * V)) / n, v1 = V - ((k + o + w) * (L + 2 * V)) / n; m.quad(Q.en(a, h + z, v0), Q.en(b, h + 1.05 + z, v0), Q.en(b, h + 1.05 + z, v1), Q.en(a, h + z, v1), z ? '#8d3d42' : '#7b3338', [0, 1, 0]); m.quad(Q.en(a, h - 0.03, v0), Q.en(b, h + 1.02, v0), Q.en(b, h + 1.02, v1), Q.en(a, h - 0.03, v1), '#77736c', [0, -1, 0]); } }
       for (const v of [V, -L - V]) for (const [a, b] of [[s0, L / 2], [s1, L / 2]]) m.quad(Q.en(a, h - 0.06, v), Q.en(b, h + 0.99, v), Q.en(b, h + 1.09, v), Q.en(a, h + 0.04, v), '#5a2a2a', v > 0 ? Q.n : [-Q.n[0], 0, -Q.n[2]]); }); }
   }

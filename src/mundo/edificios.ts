@@ -586,7 +586,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
   cuelgaFarolas(m);
   // Lo grande de los monumentos va en la malla general, para verse desde lejos; lo menudo, en la de detalle.
   const menudo = new Malla();
-  segmentos.push(...CHOQUES, ...mallaMonumentos(m, menudo, suelo));
+  segmentos.push(...CHOQUES, ...mallaMonumentos(m, menudo, suelo, datos!));
   piezasArtal(menudo, suelo);
   return { malla: m, segmentos, detalles: [...trozos.values(), { malla: menudo }] };
 }

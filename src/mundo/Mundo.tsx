@@ -12,6 +12,7 @@ import { cargarCelda, cargarZona, malla, type Lejania, type Pieza, type Pueblo }
 import { Jugador } from './Jugador';
 import { comunes as matasComunes, Matas } from './verde/Matas';
 import { Jardin } from './Jardin';
+import { Mural } from './Mural';
 
 const matas = matasLetux(matasComunes);
 const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos })));
@@ -233,6 +234,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <Matas lista={pueblo.matas} traduce={matas} suelo={suelo} />
       {yerba && <Matas lista={yerba} traduce={matas} suelo={suelo} />}
       <Jardin suelo={suelo} />
+      <Mural suelo={suelo} />
       <AltaDefinicion datos={datos} />
       <Calidad />
       <Recupera />

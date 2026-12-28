@@ -148,7 +148,7 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
     tr(y + 0.35, 0.18, y + 0.39, 0.18, FORJA, MAT.metal); tr(y + 0.39, 0.18, y + 0.52, 0.05, FORJA, MAT.metal); tr(y + 0.52, 0.05, y + 0.6, 0.012, FORJA, MAT.metal);
   };
   FAROLAS_PARED.length = 0;
-  const farola = (P: Pared, s: number, g: number, alto = 3.9) => { FAROLAS_PARED.push({ P, s, pinta: (q, sv) => pintaFarola(q, P, sv, g, alto), y: g + alto }); };
+  const farola = (P: Pared, s: number, g: number, alto = 3.9) => { const [fx, , fz] = P.en(s, 0, 0); if (fx > 66.5 && fx < 89.3 && fz > 10.4 && fz < 14.3) return; /* la pared del mural no lleva farola */ FAROLAS_PARED.push({ P, s, pinta: (q, sv) => pintaFarola(q, P, sv, g, alto), y: g + alto }); };
   const puestos: [number, number][] = (d.mobiliario ?? []).filter((p) => FAROLAS.has(p.t)).map((p) => [p.x, p.z]);
   puestos.push([103.6, -0.8], [30.6, 99.1]); // las dos fernandinas de casas/detalle.ts
   const libreDe = (x: number, z: number, r: number) => puestos.every(([px, pz]) => Math.hypot(px - x, pz - z) > r);
