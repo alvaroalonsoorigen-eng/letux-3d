@@ -60,7 +60,7 @@ a{{color:{G['color']}}}img{{display:block;width:100%;height:auto;border-radius:1
 <h2>Fuentes</h2><ul>{''.join(f'<li><a href="{e(b)}">{e(a)}</a></li>' for a, b in G['fuentes'])}</ul>
 <p>Las imágenes son capturas del paseo en 3D, no fotografías. Datos del modelo: Catastro, Instituto Geográfico Nacional y OpenStreetMap.</p>
 </footer>
-</div></body></html>
+</div><script src="../c.js" defer></script></body></html>
 '''
 open(D + '/index.html', 'w').write(pag)
 im = ''.join(f"<image:image><image:loc>{P}{l['id']}.webp</image:loc></image:image>" for l in G['lugares'] if foto(l))
