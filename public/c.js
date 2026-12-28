@@ -1,7 +1,7 @@
 /* Contador de visitas anónimo: solo suma totales. Sin cookies, sin guardar nada en el dispositivo y sin identificar a nadie. */
 (function(){
 var l=location,m=l.pathname.match(/^\/([a-z-]+)-3d\//);
-if(l.hostname!=='alvaroalonsoorigen-eng.github.io'||!m||navigator.webdriver)return;
+if(l.hostname!=='alvaroalonsoorigen-eng.github.io'||!m||navigator.webdriver||/bot|crawl|spider|slurp|google-|inspection|lighthouse|headless|preview/i.test(navigator.userAgent))return;
 var p=m[1],r=(document.referrer||'').toLowerCase(),ua=navigator.userAgent,h='';
 try{h=r?new URL(r).hostname:''}catch(e){}
 function s(k){try{fetch('https://abacus.jasoncameron.dev/hit/pueblos3d-15551faa44/'+p+'_'+k,{credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(function(){})}catch(e){}}
