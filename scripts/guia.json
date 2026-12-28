@@ -17,7 +17,8 @@
     "Es el edificio más conocido de Letux y está declarado Bien de Interés Cultural, con categoría de monumento, desde 2006. La fachada de ladrillo da a la plaza de España. Arriba tiene una galería aragonesa de dieciocho arcos de medio punto y, sobre la puerta, el escudo de la familia Bardají, que el pueblo adoptó como propio.",
     "Se levantó sobre los restos de un castillo anterior. El inventario del patrimonio de Aragón (SIPCA) fecha el palacio en el siglo XVII; la Comarca sitúa la gran reforma del castillo a mediados del XVI. En 1761 la villa y el palacio pasaron a los marqueses de Lazán.",
     "En 2015 el Ayuntamiento retiró las partes más dañadas y consolidó la estructura, y en octubre de ese año el palacio salió de la Lista Roja del patrimonio en peligro. La ficha de la lista indicaba que la rehabilitación completa de la fachada posterior quedaba pendiente."
-   ]
+   ],
+   "corto": "Palacio"
   },
   {
    "id": "torre-del-castillo",
@@ -28,7 +29,8 @@
    "t": [
     "En el extremo sur del palacio queda la torre del antiguo castillo, con un tramo de muro. Es cuadrada, de unos seis metros de lado, con piedra abajo y ladrillo arriba. La Comarca la considera probablemente del siglo XV.",
     "Por su decoración de ladrillo se incluye en el arte mudéjar, y es una de las pocas construcciones militares de ese estilo que se conservan en Aragón."
-   ]
+   ],
+   "corto": "Torre"
   },
   {
    "id": "iglesia-de-nuestra-senora-de-las-nieves",
@@ -39,7 +41,8 @@
    "t": [
     "La iglesia parroquial es barroca, de finales del siglo XVII, y está adosada al palacio. Tiene planta de cruz latina, capillas laterales y una cúpula sobre el crucero. Hubo que restaurarla a finales del siglo XIX por los daños de las guerras.",
     "La torre tiene un cuerpo cuadrado y otro octogonal, con bandas de ladrillo que recuerdan la tradición mudéjar. En la portada, sobre el arco de entrada, hay una hornacina entre volutas."
-   ]
+   ],
+   "corto": "Iglesia"
   },
   {
    "id": "ayuntamiento-y-plaza-de-espana",
@@ -49,7 +52,8 @@
    "tipo": "CityHall",
    "t": [
     "La plaza de España es el centro del pueblo. Reúne el Ayuntamiento, la iglesia y el palacio, y en ella se juntan varias calles del casco antiguo."
-   ]
+   ],
+   "corto": "Plaza de España"
   },
   {
    "id": "calle-santiago-minguez",
@@ -59,7 +63,8 @@
    "tipo": "TouristAttraction",
    "t": [
     "Es una de las calles más trabajadas del paseo en 3D: está repasada casa a casa."
-   ]
+   ],
+   "corto": "Santiago Mínguez"
   },
   {
    "id": "el-corralaz",
@@ -69,7 +74,8 @@
    "tipo": "TouristAttraction",
    "t": [
     "El Corralaz está en la calle Fueros de Aragón, junto a la plaza del Mercado."
-   ]
+   ],
+   "corto": "El Corralaz"
   },
   {
    "id": "calle-huerta",
@@ -79,7 +85,8 @@
    "tipo": "TouristAttraction",
    "t": [
     "Baja por el borde del casco urbano, junto a las huertas."
-   ]
+   ],
+   "corto": "Calle Huerta"
   },
   {
    "id": "ermita-de-nuestra-senora-de-los-dolores",
@@ -90,7 +97,8 @@
    "t": [
     "Está a las afueras, en la carretera de Lagata, y llama la atención por su tamaño. Se construyó en el primer tercio del siglo XVIII con aportaciones de los vecinos.",
     "Es barroca, de una sola nave con capillas a los lados, y la preside una escultura de la Piedad. Según la Comarca, solo abre los días de celebración."
-   ]
+   ],
+   "corto": "Ermita"
   },
   {
    "id": "fronton",
@@ -100,7 +108,8 @@
    "tipo": "SportsActivityLocation",
    "t": [
     "El frontón está al norte del casco urbano, junto al camino de Belchite."
-   ]
+   ],
+   "corto": "Frontón"
   },
   {
    "id": "piscinas-municipales",
@@ -110,7 +119,8 @@
    "tipo": "SportsActivityLocation",
    "t": [
     "Están junto a la carretera A-1506, al lado del complejo hípico. Para la temporada de baño y los horarios, consulta con el Ayuntamiento."
-   ]
+   ],
+   "corto": "Piscinas"
   },
   {
    "id": "rutas-del-aguasvivas",
@@ -263,5 +273,24 @@
  "mismo": [
   "https://es.wikipedia.org/wiki/Letux",
   "https://www.wikidata.org/wiki/Q281208"
- ]
+ ],
+ "datos": [
+  [
+   "Habitantes",
+   "343"
+  ],
+  [
+   "Altitud",
+   "520 m"
+  ],
+  [
+   "Fiestas",
+   "2 de mayo y 31 de agosto"
+  ],
+  [
+   "Desde Zaragoza",
+   "60 km"
+  ]
+ ],
+ "comarca": "Campo de Belchite, Zaragoza"
 }
