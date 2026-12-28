@@ -9,6 +9,7 @@ import { barra, caja_, lamas, placa, puertaR, reja, ventanaR, type Hueco } from 
 import { MAT, type Malla } from '../malla';
 import type { Pared } from '../pared';
 import { artal39, artal44, artal47, artal52, artal56, muroArtal52, estructura22, naveCurva, naveUnAgua } from './fuera';
+import { forja18, fueros14, fueros16 } from './baturros';
 import { amarilla, amarillaLado, artal44alta } from './fotos';
 import { carniceria, cobertizoFrente, cobertizoOeste, fueros15, fueros4, fueros9, hastialLadrillo, muela34, muela8, nave24, parra, travesia, portonMorado } from './fueros';
 
@@ -259,65 +260,11 @@ function fueros10(k: Kit) {
   const y = k.c.ale - k.g; k.caja(L0, L1, y - 0.3, y - 0.16, 0, 0.14, '#d8cdb6', MAT.enfoscado); k.caja(L0, L1, y - 0.16, y - 0.05, 0, 0.26, '#d8cdb6', MAT.enfoscado);
 }
 
-/** Fueros de Aragón 12 y 14: una sola fachada blanca con un balcón centrado. */
-function fueros14(k: Kit) {
-  if (k.off === 0) {
-    const h = k.hueco(0.3, 2.0, 0.02, 2.14); caja_(k.mm, k.P, h, 0.85, new Color('#eeece6'), '#e2dfd6', MAT.enfoscado, '#a39c90');
-    const { m, P } = k, a = k.s(1.75), b = k.s(0.85);
-    m.con(MAT.tela, () => { const n = 14; for (let i = 0; i < n; i++) P.caja(m, a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, h.y0 + 0.05, h.y1 - 0.12, -0.8 + (i % 2) * 0.02, -0.77 + (i % 2) * 0.02, i % 3 ? '#7a5c44' : '#6c503b'); });
-    placa(m, P, [h], 14, k.g);
-    k.ventana(2.5, 3.24, 0.56, 1.94, { reja: HIERRO, carp: '#6a5648', prof: 0.24 });
-    k.ventana(1.74, 2.96, 3.0, 5.12, { persiana: '#eeece6', baja: 0.97, carp: '#e4e2da', prof: 0.24 });
-    k.baranda(1.05, 3.3, 3.0, 0.5, { losa: '#dcd9d0', alto: 1.0 });
-    k.ventana(0.28, 1.05, 6.65, 7.5, { persiana: '#e6e3da', baja: 0.6, carp: '#d9d6cc', prof: 0.28 });
-    k.caja(0.2, 0.42, 3.08, 3.29, 0, 0.09, '#d3d1c8', MAT.plastico); k.mazo(0, k.P.L, 2.72, 3); fernandina(k, 0.14, 4.25);
-  } else {
-    const h = k.puerta(3.5, 4.38, 2.14, 1, '#8a8078', '#a3a19c'); placa(k.m, k.P, [h], 12, k.g);
-    k.ventana(3.55, 4.33, 6.6, 7.45, { persiana: '#e6e3da', baja: 0.6, carp: '#d9d6cc', prof: 0.28 });
-    k.caja(3.94, 4.14, 2.98, 3.17, 0, 0.09, '#d3d1c8', MAT.plastico); k.mazo(k.off, 4.6, 2.72, 3);
-  }
-}
-
-/** Mural de azulejo con figura: jotero o jotera. */
-function mural(k: Kit, l: number, r: number, y0: number, y1: number, ella: boolean) {
-  k.caja(l, r, y0, y1, 0, 0.012, '#6b6a68', MAT.baldosa); k.caja(l + 0.025, r - 0.025, y0 + 0.025, y1 - 0.025, 0.012, 0.016, '#d5dde0', MAT.baldosa);
-  k.caja(l + 0.025, r - 0.025, y0 + 0.025, y0 + (y1 - y0) * 0.24, 0.016, 0.018, '#cdb596', MAT.baldosa);
-  const w = r - l, h = y1 - y0, f = (q: P2[], c: string, d = 0.022) => k.mancha(q.map(([x, y]): P2 => [l + x * w, y0 + y * h]), d, c);
-  const piel = '#c98f6c', cabeza = (cx: number, cy: number) => { f(Array.from({ length: 10 }, (_, i): P2 => [cx + Math.cos(i * 0.628) * 0.085, cy + Math.sin(i * 0.628) * 0.05]), piel); f([[cx - 0.09, cy + 0.01], [cx + 0.09, cy + 0.01], [cx + 0.07, cy + 0.06], [cx - 0.07, cy + 0.06]], ella ? '#3a2a22' : '#b9c4cc', 0.024); };
-  if (ella) {
-    f([[0.36, 0.52], [0.66, 0.52], [0.86, 0.17], [0.2, 0.17]], '#b23a3c'); f([[0.36, 0.52], [0.66, 0.52], [0.64, 0.76], [0.4, 0.76]], '#e8e2d4'); f([[0.62, 0.74], [0.74, 0.6], [0.66, 0.52], [0.58, 0.56]], '#ddd5c4', 0.023);
-    f([[0.1, 0.5], [0.36, 0.55], [0.38, 0.68], [0.12, 0.66]], '#8a5e36', 0.025); f([[0.34, 0.17], [0.42, 0.17], [0.42, 0.1], [0.32, 0.1]], '#e8e2d4'); f([[0.6, 0.17], [0.68, 0.17], [0.7, 0.1], [0.6, 0.1]], '#e8e2d4'); cabeza(0.52, 0.83);
-  } else {
-    f([[0.32, 0.55], [0.68, 0.55], [0.7, 0.8], [0.3, 0.8]], '#e9e6dc'); f([[0.34, 0.55], [0.46, 0.55], [0.44, 0.79], [0.34, 0.79]], '#25232a', 0.024); f([[0.54, 0.55], [0.66, 0.55], [0.66, 0.79], [0.56, 0.79]], '#25232a', 0.024);
-    f([[0.3, 0.78], [0.22, 0.6], [0.34, 0.52], [0.36, 0.6]], '#e9e6dc', 0.023); f([[0.7, 0.78], [0.8, 0.62], [0.74, 0.54], [0.66, 0.62]], '#e9e6dc', 0.023); f([[0.32, 0.49], [0.68, 0.49], [0.68, 0.55], [0.32, 0.55]], '#c9ced2');
-    f([[0.31, 0.3], [0.48, 0.3], [0.5, 0.5], [0.32, 0.5]], '#25232a'); f([[0.53, 0.3], [0.71, 0.3], [0.68, 0.5], [0.5, 0.5]], '#25232a'); f([[0.34, 0.11], [0.43, 0.11], [0.46, 0.3], [0.33, 0.3]], '#c4d0da'); f([[0.57, 0.11], [0.66, 0.11], [0.69, 0.3], [0.55, 0.3]], '#c4d0da');
-    f([[0.26, 0.08], [0.43, 0.08], [0.43, 0.12], [0.33, 0.13]], '#2a2628'); f([[0.57, 0.08], [0.74, 0.08], [0.67, 0.13], [0.57, 0.12]], '#2a2628'); f([[0.78, 0.6], [0.81, 0.6], [0.88, 0.2], [0.85, 0.2]], '#7a5433', 0.026); f([[0.8, 0.13], [0.95, 0.15], [0.93, 0.22], [0.82, 0.22]], '#5c5a58', 0.026); cabeza(0.5, 0.87);
-  }
-}
-
-/** Fueros de Aragón 16: blanco y azulete, balcón de panza y murales de azulejo. */
-function fueros16(k: Kit) {
-  const azul = '#2c4bb0';
-  for (const [l, q, y] of [[0, 0.63, 0.97], [0.63, 1.85, 0.68], [1.85, 2.86, 0.97], [3.98, 4.47, 0.97]]) k.aparejo(l, q, 0, y, 4, '#b79a76', 0.018);
-  k.ventana(0.63, 1.85, 0.7, 2.14, { persiana: '#5e3828', carp: '#5e3828', jamba: azul, prof: 0.3, alfeizar: '#b79a76' });
-  k.baranda(0.59, 1.89, 0.62, 0.14, { alto: 1.52, paso: 0.13, panza: true });
-  const h = k.puerta(2.86, 3.98, 2.14, 1, '#5e3828', '#77777a', azul); placa(k.m, k.P, [h], 16, k.g, undefined, { a: 0.11, sale: 0.02 });
-  k.caja(0.14, 0.44, 1.34, 1.7, 0, 0.02, '#b8a98c', MAT.metal); k.caja(0.55, 0.83, 0.05, 0.25, 0.018, 0.024, '#2a2624', MAT.perforada);
-  k.ventana(1.72, 2.92, 2.74, 4.68, { persiana: '#5e3828', carp: '#5e3828', jamba: azul, prof: 0.34 });
-  k.baranda(0.3, 4.38, 2.74, 0.5, { losa: '#3f55ac', alto: 0.95, paso: 0.13, panza: true });
-  k.ventana(1.72, 2.98, 6.02, 7.06, { persiana: '#5e3828', carp: '#5e3828', jamba: azul, prof: 0.34 });
-  mural(k, 0.34, 1.5, 3.72, 5.7, false); mural(k, 3.16, 4.2, 3.72, 5.66, true);
-  k.caja(3.6, 3.62, 6.3, 6.62, 0, 0.2, HIERRO, MAT.metal); k.caja(3.53, 3.69, 6.0, 6.28, 0.12, 0.28, '#7a5a34', MAT.vidrio); k.caja(3.51, 3.71, 6.28, 6.33, 0.1, 0.3, HIERRO, MAT.metal);
-  k.caja(2.62, 2.74, 1.62, 1.84, 0, 0.1, '#4a3a2c', MAT.metal);
-  k.mazo(0, 4.47, 2.46, 3);
-}
-
 /** Fueros de Aragón 18: bajos de lajas con puerta en arco y planta alta crema. */
 function fueros18(k: Kit) {
   const azul = '#7f97d2', { m, mm, P } = k;
-  const v = k.ventana(0.53, 2.05, 0.84, 2.28, { persiana: '#a89a74', carp: '#d9d6cc', prof: 0.24 });
-  reja(m, P, v.a - 0.06, v.b + 0.06, v.y0 - 0.04, v.y1 + 0.04, 0.09, HIERRO);
-  for (let i = 0; i < 5; i++) for (const y of [1.02, 1.42, 1.84, 2.12]) { const x = 0.68 + i * 0.31; k.trazo([[x - 0.1, y + 0.05], [x - 0.05, y + 0.09], [x, y + 0.03], [x + 0.05, y - 0.04], [x + 0.1, y]], 0.112, 0.014, HIERRO); }
+  k.ventana(0.53, 2.05, 0.84, 2.28, { persiana: '#a89a74', carp: '#d9d6cc', prof: 0.24 });
+  forja18(k);
   // Arco: el hueco es recto y las enjutas se tapan con la misma piedra.
   const h = k.hueco(2.9, 3.85, 0.03, 2.22), r = 0.475, cx = k.s(3.375), yr = h.y1 - r;
   caja_(mm, P, h, 0.3, new Color('#b89a68'), '#4a3a30', MAT.madera, '#8d867a');
@@ -326,8 +273,7 @@ function fueros18(k: Kit) {
   mm.marco = null;
   m.con(MAT.tela, () => { const n = 15; for (let i = 0; i < n; i++) { const a = h.a + 0.03 + ((h.b - h.a - 0.06) * i) / n, w = (h.b - h.a - 0.06) / n, o = Math.max(Math.abs(a - cx), Math.abs(a + w - cx)); P.caja(m, a, a + w, h.y0 + 0.06, yr + Math.sqrt(Math.max(0, r * r - o * o)), -0.12 + (i % 2) * 0.025, -0.1 + (i % 2) * 0.025, i % 3 ? '#8a6a52' : '#7a5c46'); } });
   k.ventana(1.57, 2.7, 3.32, 5.5, { persiana: '#dcd8cc', carp: '#d9d6cc', jamba: azul, prof: 0.3 });
-  k.baranda(1.36, 2.94, 3.32, 0.42, { losa: '#8798cc', alto: 0.98, paso: 0.13 });
-  for (let i = 0; i < 6; i++) k.aro(1.5 + i * 0.26, 3.5, 0.055, 0.405, 0.012, HIERRO, 8);
+  k.caja(1.3, 3.0, 3.21, 3.32, 0, 0.46, '#8798cc', MAT.enfoscado, k.mm); k.caja(1.38, 2.92, 3.15, 3.21, 0, 0.36, '#8798cc', MAT.enfoscado);
   k.ventana(1.57, 2.7, 7.15, 8.05, { persiana: '#dcd8cc', carp: '#d9d6cc', jamba: azul, prof: 0.3 });
   k.mazo(0, 4.24, 3.02, 3);
 }

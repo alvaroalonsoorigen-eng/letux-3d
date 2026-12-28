@@ -4,7 +4,7 @@
  "color": "#a5212b",
  "carpeta": "que-ver-en-letux",
  "titulo": "Qué ver en Letux (Zaragoza): guía y paseo en 3D",
- "descripcion": "Qué ver en Letux, en el Campo de Belchite (Zaragoza): palacio de los Marqueses de Lazán, iglesia, ermita, rutas, fiestas, cómo llegar y paseo en 3D.",
+ "descripcion": "Qué ver en Letux, en el Campo de Belchite (Zaragoza): palacio de los Marqueses de Lazán, iglesia, mural, ermita, rutas, fiestas, cómo llegar y paseo en 3D.",
  "entradilla": "Letux es un pueblo del Campo de Belchite, al sur de la provincia de Zaragoza, junto al río Aguasvivas. Sus calles estrechas y sinuosas recuerdan su pasado musulmán. Estos son sus lugares principales. Casi todos tienen un enlace que te deja delante, en el paseo en 3D, desde el móvil o el ordenador.",
  "lugares": [
   {
@@ -31,6 +31,18 @@
     "Por su decoración de ladrillo se incluye en el arte mudéjar, y es una de las pocas construcciones militares de ese estilo que se conservan en Aragón."
    ],
    "corto": "Torre"
+  },
+  {
+   "id": "ruina-del-palacio",
+   "h": "Muros en ruinas tras el palacio",
+   "pos": "-77.1,15.5,0&yaw=-80&pitch=12",
+   "alt": "Muros de piedra y ladrillo en ruinas detrás del palacio de Letux, con la ladera de tierra y matas, recreados en 3D",
+   "tipo": "TouristAttraction",
+   "t": [
+    "Por detrás, el palacio da a una ladera. Ahí siguen en pie muros de piedra y ladrillo a medio derruir, sin cubierta y con parte de la estructura apuntalada. Se ven bien desde el camino que pasa por debajo.",
+    "Es la parte más frágil del conjunto: lo prudente es mirarla desde el camino, sin acercarse a los muros."
+   ],
+   "corto": "Ruina"
   },
   {
    "id": "iglesia-de-nuestra-senora-de-las-nieves",
@@ -76,6 +88,29 @@
     "El Corralaz está en la calle Fueros de Aragón, junto a la plaza del Mercado."
    ],
    "corto": "El Corralaz"
+  },
+  {
+   "id": "mural-del-corralaz",
+   "h": "Mural de Román Linacero",
+   "pos": "79,22,0&yaw=20&pitch=8",
+   "alt": "Mural de gran formato de Román Linacero en la calle Frontón de Letux, recreado en 3D",
+   "tipo": "TouristAttraction",
+   "t": [
+    "Ocupa la pared larga de la calle Frontón, junto a la plaza del Mercado. Román Linacero lo pintó en la Semana Santa de 2026, dentro de «No hay barbecho», un proyecto de la Comarca con los ayuntamientos de Almochuel, Lagata, Letux y Plenas.",
+    "Es un homenaje al trabajo en el campo, con las vacas de labor, y a quienes tuvieron que dejar su tierra. La imagen del paseo es una recreación: el original se disfruta en el pueblo."
+   ],
+   "corto": "Mural"
+  },
+  {
+   "id": "casa-de-los-baturros",
+   "h": "Los baturros de la calle Fueros de Aragón",
+   "pos": "96.4,1.2,0&yaw=-60&pitch=17",
+   "alt": "Casa blanca y azul de la calle Fueros de Aragón, 16, de Letux, con dos paneles de azulejo de un baturro y una baturra, en 3D",
+   "tipo": "TouristAttraction",
+   "t": [
+    "El número 16 se reconoce por el azul de sus huecos, el balcón de forja curva y dos paneles de azulejo: un labrador con su azada y una mujer con un cesto de uvas, los dos con ropa tradicional aragonesa. Es una casa particular, así que se mira desde la calle."
+   ],
+   "corto": "Baturros"
   },
   {
    "id": "calle-huerta",
@@ -243,6 +278,10 @@
   [
    "Directorio ayuntamiento.es: Ayuntamiento de Letux (teléfono)",
    "https://www.ayuntamiento.es/letux/"
+  ],
+  [
+   "El Periódico de Aragón: el mural de Román Linacero en Letux (16 de abril de 2026)",
+   "https://www.elperiodicodearagon.com/zaragoza/campo-de-belchite/2026/04/16/hay-barbecho-reivindica-memoria-patrimonio-129160091.html"
   ],
   [
    "INE: población de los municipios de Zaragoza",

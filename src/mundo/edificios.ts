@@ -1230,14 +1230,14 @@ function mirador_(m: Malla, P: Pared, s: number, y: number, c: Ctx, ancho?: numb
 function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number, tapas = true, huecos: number[][] = [], muro?: { c: Color; a: number; b: number }) {
   const L = P.L;
   if (muro && tipo !== 'madera') { // de obra: del color de su pared y pegada al remate del muro, también cuando este sube
-    const lisa = tipo !== 'ladrillo' || t < 0.45, c = lisa ? muro.c.clone().lerp(new Color('#ffffff'), 0.1) : new Color(['#b78a62', '#a9775a', '#c2a27c'][Math.floor(t * 97) % 3]);
+    const lisa = tipo !== 'ladrillo' || t < 0.45, c = tipo === 'azul' ? new Color('#4660bd') : lisa ? muro.c.clone().lerp(new Color('#ffffff'), 0.1) : new Color(['#b78a62', '#a9775a', '#c2a27c'][Math.floor(t * 97) % 3]);
     const E = (s: number, y: number, d: number) => P.en(s, ale + muro.a + ((muro.b - muro.a) * s) / L + y, d), n: V3 = [P.nx, 0, P.nz];
     const lis = (s0: number, s1: number, y0: number, y1: number, d: number) => {
       m.quad(E(s0, y0, d), E(s1, y0, d), E(s1, y1, d), E(s0, y1, d), c, n); m.quad(E(s0, y0, 0), E(s1, y0, 0), E(s1, y0, d), E(s0, y0, d), c, [0, -1, 0]);
       for (const [s, k] of [[s0, -1], [s1, 1]]) m.quad(E(s, y0, 0), E(s, y0, d), E(s, y1, d), E(s, y1, 0), c, [P.ux * k, 0, P.uz * k]);
     };
     m.con(MAT.enfoscado, () => {
-      if (tipo !== 'ladrillo') { lis(0, L, -0.32, 0.02, 0.26); return; }
+      if (tipo !== 'ladrillo') { lis(0, L, tipo === 'azul' ? -0.2 : -0.32, 0.02, 0.26); return; }
       for (let i = 0; i < 3; i++) lis(0, L, -0.4 + i * 0.13, i === 2 ? 0.02 : -0.27 + i * 0.13, 0.06 * (i + 1));
       if (t > 0.5) for (let x = 0.12; x < L - 0.1; x += 0.24) lis(x - 0.06, x + 0.06, -0.53, -0.4, 0.09);
     });
