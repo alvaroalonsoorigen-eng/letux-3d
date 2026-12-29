@@ -12,6 +12,8 @@ _i = open(R + '/index.html', encoding='utf-8').read(); _n = re.sub(r'og\.jpg(\?v
 if _n != _i: open(R + '/index.html', 'w', encoding='utf-8').write(_n)
 os.makedirs(D, exist_ok=True); hoy = datetime.date.today().isoformat(); N = G['nombre']
 OTROS = [('Letux', 'letux-3d', 'Zaragoza'), ('Huerta de Arriba', 'huerta-de-arriba-3d', 'Burgos'), ('Moyuela', 'moyuela-3d', 'Zaragoza'), ('Almazul', 'almazul-3d', 'Soria'), ('Palo', 'palo-3d', 'Huesca'), ('Polaciones', 'polaciones-3d', 'Cantabria'), ('Villanueva de Oscos', 'villanueva-de-oscos-3d', 'Asturias')]
+OBRA = {'palo-3d', 'polaciones-3d', 'villanueva-de-oscos-3d'}  # pueblos en construcción
+obra = lambda s: ' (en construcción)' if s in OBRA else ''
 foto = lambda l: os.path.exists(f"{D}/{l['id']}.webp")
 src = lambda i: f"{i}.webp?v={huella(f'{D}/{i}.webp')}"
 sitios = [l for l in G['lugares'] if l['pos']]; resto = [l for l in G['lugares'] if not l['pos']]
@@ -38,7 +40,7 @@ for n, l in enumerate(sitios, 1):
         if c: t, b = min(c, key=lambda q: q[0]); l['edif'] = b['p']
     t = t + 4 if t else 14
     l['x'], l['z'] = x + d[0] * t, z + d[1] * t
-MA = 70; xs = [l['x'] for l in sitios]; zs = [l['z'] for l in sitios]
+xs = [l['x'] for l in sitios]; zs = [l['z'] for l in sitios]; MA = max(70, .08 * max(max(xs) - min(xs), max(zs) - min(zs)))
 V = [min(xs) - MA, min(zs) - MA, max(xs) - min(xs) + 2 * MA, max(zs) - min(zs) + 2 * MA]
 FUERA = 420; dentro = lambda x, z: V[0] - FUERA < x < V[0] + V[2] + FUERA and V[1] - FUERA < z < V[1] + V[3] + FUERA
 def camino(p, paso, cerrar):
@@ -211,8 +213,8 @@ pag = f'''<!doctype html>
 {proyecto}<section id="preguntas" class="dudas ancho"><h2>Preguntas frecuentes</h2><div>{''.join(f'<details{" open" if i == 0 else ""}><summary>{e(a)}</summary><p>{texto(b)}</p></details>' for i, (a, b) in enumerate(G['preguntas']))}</div></section>
 </main>
 <footer class="ancho">
-<h2>Otros pueblos en 3D</h2><div class="pueblos">{''.join(f'<a href="{W}{s}/que-ver-en-{s[:-3]}/"><img src="{W}{s}/og.jpg" width="1200" height="630" alt="" loading="lazy"><b>{a}</b><span>{b}</span></a>' for a, s, b in OTROS if s != G['clave'])}</div>
-<p>También puedes pasear por {', '.join(f'<a href="{W}{s}/">{a} en 3D</a>' for a, s, b in OTROS if s != G['clave'])}.</p>
+<h2>Otros pueblos en 3D</h2><div class="pueblos">{''.join(f'<a href="{W}{s}/que-ver-en-{s[:-3]}/"><img src="{W}{s}/og.jpg" width="1200" height="630" alt="" loading="lazy"><b>{a}{obra(s)}</b><span>{b}</span></a>' for a, s, b in OTROS if s != G['clave'])}</div>
+<p>También puedes pasear por {', '.join(f'<a href="{W}{s}/">{a} en 3D</a>{obra(s)}' for a, s, b in OTROS if s != G['clave'])}.</p>
 <details style="margin-top:48px"><summary>Fuentes de esta guía</summary><ul>{''.join(f'<li><a href="{e(b)}">{e(a)}</a></li>' for a, b in G['fuentes'])}</ul></details>
 <a class="autor" href="https://www.linkedin.com/in/alvaroalonso227" target="_blank" rel="noopener author"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M5 9.5h3V19H5zM6.5 5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4M10 9.5h2.9v1.3c.5-.9 1.5-1.6 3-1.6 2.6 0 3.6 1.6 3.6 4.3V19h-3v-5c0-1.3-.4-2.2-1.6-2.2-1.3 0-1.900.9-1.9 2.3V19h-3z"/></svg><span>Descubre más proyectos de Álvaro Alonso en LinkedIn</span></a>
 <p class="nota">Las imágenes son capturas del paseo en 3D, no fotografías. Datos del modelo y del plano: Catastro, Instituto Geográfico Nacional y OpenStreetMap.</p>
