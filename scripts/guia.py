@@ -214,7 +214,7 @@ pag = f'''<!doctype html>
 </main>
 <footer class="ancho">
 <h2>Otros pueblos en 3D</h2><div class="pueblos">{''.join(f'<a href="{W}{s}/que-ver-en-{s[:-3]}/"><img src="{W}{s}/og.jpg" width="1200" height="630" alt="" loading="lazy"><b>{a}{obra(s)}</b><span>{b}</span></a>' for a, s, b in OTROS if s != G['clave'])}</div>
-<p>También puedes pasear por {', '.join(f'<a href="{W}{s}/">{a} en 3D</a>{obra(s)}' for a, s, b in OTROS if s != G['clave'])}.</p>
+<p>También puedes pasear por {', '.join(f'<a href="{W}{s}/">{a} en 3D</a>{obra(s)}' for a, s, b in OTROS if s != G['clave'])}. También puedes recorrer la <a href="https://alvaroalonsoorigen-eng.github.io/cincomarzada-3d/">Cincomarzada en 3D</a>, la Zaragoza de 1838 (en construcción).</p>
 <details style="margin-top:48px"><summary>Fuentes de esta guía</summary><ul>{''.join(f'<li><a href="{e(b)}">{e(a)}</a></li>' for a, b in G['fuentes'])}</ul></details>
 <a class="autor" href="https://www.linkedin.com/in/alvaroalonso227" target="_blank" rel="noopener author"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M5 9.5h3V19H5zM6.5 5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4M10 9.5h2.9v1.3c.5-.9 1.5-1.6 3-1.6 2.6 0 3.6 1.6 3.6 4.3V19h-3v-5c0-1.3-.4-2.2-1.6-2.2-1.3 0-1.900.9-1.9 2.3V19h-3z"/></svg><span>Descubre más proyectos de Álvaro Alonso en LinkedIn</span></a>
 <p class="nota">Las imágenes son capturas del paseo en 3D, no fotografías. Datos del modelo y del plano: Catastro, Instituto Geográfico Nacional y OpenStreetMap.</p>
