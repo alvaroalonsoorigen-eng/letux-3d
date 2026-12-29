@@ -11,7 +11,7 @@ OG = U + 'og.jpg?v=' + huella(R + '/public/og.jpg')
 _i = open(R + '/index.html', encoding='utf-8').read(); _n = re.sub(r'og\.jpg(\?v=\w+)?(?=")', OG.rsplit('/', 1)[1], _i)
 if _n != _i: open(R + '/index.html', 'w', encoding='utf-8').write(_n)
 os.makedirs(D, exist_ok=True); hoy = datetime.date.today().isoformat(); N = G['nombre']
-OTROS = [('Letux', 'letux-3d', 'Zaragoza'), ('Huerta de Arriba', 'huerta-de-arriba-3d', 'Burgos'), ('Moyuela', 'moyuela-3d', 'Zaragoza'), ('Almazul', 'almazul-3d', 'Soria')]
+OTROS = [('Letux', 'letux-3d', 'Zaragoza'), ('Huerta de Arriba', 'huerta-de-arriba-3d', 'Burgos'), ('Moyuela', 'moyuela-3d', 'Zaragoza'), ('Almazul', 'almazul-3d', 'Soria'), ('Palo', 'palo-3d', 'Huesca'), ('Polaciones', 'polaciones-3d', 'Cantabria'), ('Villanueva de Oscos', 'villanueva-de-oscos-3d', 'Asturias')]
 foto = lambda l: os.path.exists(f"{D}/{l['id']}.webp")
 src = lambda i: f"{i}.webp?v={huella(f'{D}/{i}.webp')}"
 sitios = [l for l in G['lugares'] if l['pos']]; resto = [l for l in G['lugares'] if not l['pos']]
