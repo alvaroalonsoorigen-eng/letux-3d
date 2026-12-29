@@ -1,0 +1,55 @@
+# Letux 3D (Letux en 3D)
+
+> Paseo virtual gratuito en 3D por Letux (Campo de Belchite, Zaragoza, España). Se recorre a pie o se ve desde el aire, en el navegador del móvil o del ordenador, sin instalar nada.
+
+- Autor: Álvaro Alonso Candial. Proyecto personal, no oficial.
+- Publicado: 23 de diciembre de 2026. Última revisión: 29 de diciembre de 2026.
+- Datos: Catastro, Instituto Geográfico Nacional y OpenStreetMap. Las fachadas son orientativas.
+
+## Páginas
+- [Paseo en 3D](https://alvaroalonsoorigen-eng.github.io/letux-3d/): entrada al pueblo
+- [Qué ver en Letux](https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/): guía con plano, fichas, preguntas y fuentes
+
+## Lugares
+- Castillo palacio de los Marqueses de Lazán: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#palacio-de-los-marqueses-de-lazan
+- Torre del castillo: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#torre-del-castillo
+- Muros en ruinas tras el palacio: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#ruina-del-palacio
+- Iglesia de Nuestra Señora de las Nieves: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#iglesia-de-nuestra-senora-de-las-nieves
+- Ayuntamiento y plaza de España: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#ayuntamiento-y-plaza-de-espana
+- Calle Santiago Mínguez: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#calle-santiago-minguez
+- El Corralaz y la calle Fueros de Aragón: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#el-corralaz
+- Mural de Román Linacero: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#mural-del-corralaz
+- Los baturros de la calle Fueros de Aragón: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#casa-de-los-baturros
+- Calle Huerta: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#calle-huerta
+- Ermita de Nuestra Señora de los Dolores: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#ermita-de-nuestra-senora-de-los-dolores
+- Frontón: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#fronton
+- Piscinas municipales: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#piscinas-municipales
+- Rutas a pie por el río Aguasvivas: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#rutas-del-aguasvivas
+- El Rosario de la Aurora: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#rosario-de-la-aurora
+- Rosendo Tello, poeta de Letux: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#rosendo-tello
+- Cómo llegar a Letux: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#como-llegar
+
+## Preguntas frecuentes
+### ¿Dónde está Letux?
+Al sur de la provincia de Zaragoza (Aragón), en la comarca del Campo de Belchite, junto al río Aguasvivas. El código postal es 50136.
+
+### ¿Cuántos habitantes tiene Letux?
+343 habitantes a 1 de enero de 2026, según el INE (Instituto Nacional de Estadística).
+
+### ¿Cuándo son las fiestas de Letux?
+San Atanasio, el 2 de mayo, y San Ramón Nonato, el 31 de agosto, según Wikipedia y la ficha del Rosario de la Aurora de la Universitat Jaume I. En 2026, los avisos del Ayuntamiento anunciaron la procesión de San Ramón para el 31 de agosto. Consulta allí el programa de cada año.
+
+### ¿De qué siglo es el palacio de Letux?
+Del siglo XVII, según el inventario del patrimonio de Aragón (SIPCA). La Comarca sitúa a mediados del XVI la reforma que convirtió el castillo en palacio. La torre es anterior.
+
+### ¿Se puede entrar en la ermita?
+Según la Comarca, solo abre los días de celebración. Por fuera se puede ver siempre, también en el paseo en 3D.
+
+### ¿Cómo se ve Letux en 3D?
+Entra en Letux 3D desde el navegador y pulsa «Entrar en el pueblo». Puedes andar por las calles, mirar alrededor, ver el pueblo desde el aire y elegir dónde bajar. Es gratis y no hay que instalar nada.
+
+### ¿Qué se puede visitar en el paseo virtual?
+El castillo palacio de los Marqueses de Lazán y su torre, la iglesia de Nuestra Señora de las Nieves, el Ayuntamiento y la plaza de España, la calle Santiago Mínguez, el Corralaz con el mural de Román Linacero, la calle Huerta, la ermita de Nuestra Señora de los Dolores, el frontón y las piscinas.
+
+### ¿Es una web oficial?
+No. Es un proyecto personal hecho con datos abiertos. Las fachadas son una recreación orientativa. Para horarios y visitas, consulta con el Ayuntamiento.
