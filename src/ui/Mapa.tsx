@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Datos } from '../datos';
-import { abrirAyuda, abrirMenu, alternarAereo, alternarRapido, capturarRaton, entrada, setUi, useUi } from '../entrada';
+import { abrirAyuda, abrirMenu, alternarAereo, alternarRapido, mirarSinPulsar, entrada, setUi, soltarRaton, useUi } from '../entrada';
 import { colocar, encuadre, pintarRotulos, type Rotulo } from './rotulos';
 
 const ZONAS: Record<string, string> = {
@@ -94,7 +94,7 @@ export function Mapa({ datos }: { datos: Datos }) {
   return (
     <>
       <div className={grande ? 'mapa grande' : 'mapa'} role="button" tabIndex={0} aria-label={grande ? 'Cerrar el mapa' : 'Abrir el mapa'} onPointerDown={parar}
-        onClick={() => { setUi({ mapa: !grande, menu: false }); if (!grande) document.exitPointerLock?.(); else capturarRaton(); }}>
+        onClick={() => { setUi({ mapa: !grande, menu: false }); if (!grande) soltarRaton(); }}>
         <canvas ref={ref} />
         {!grande && <span className="norte">N</span>}
         {grande && <span className="cerrar">{tactil ? 'Toca para cerrar' : 'M o clic para cerrar'}</span>}
@@ -103,6 +103,7 @@ export function Mapa({ datos }: { datos: Datos }) {
         <button onClick={() => abrirMenu(true)}>Lugares{tactil ? '' : <kbd>L</kbd>}</button>
         <button aria-pressed={aereo} onClick={alternarAereo}>{aereo ? 'Bajar' : 'Vista aérea'}{tactil ? '' : <kbd>V</kbd>}</button>
         <button aria-pressed={rapido} onClick={alternarRapido}>{rapido ? 'Andar' : 'Ir rápido'}{tactil ? '' : <kbd>R</kbd>}</button>
+        {!tactil && <button onClick={(e) => { e.currentTarget.blur(); mirarSinPulsar(); }}>Mirar sin pulsar<kbd>Q</kbd></button>}
         <button onClick={() => abrirAyuda(true)}>Cómo jugar{tactil ? '' : <kbd>H</kbd>}</button>
       </nav>
     </>

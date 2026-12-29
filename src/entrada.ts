@@ -58,8 +58,8 @@ export function invertirGiro() {
   setUi({ invertido: v });
 }
 
-type Ui = { dentro: boolean; lugar: string; cargado: boolean; error: string | null; aereo: boolean; mapa: boolean; rapido: boolean; raton: boolean; menu: boolean; ayuda: boolean; invertido: boolean; tactil: boolean };
-let ui: Ui = { dentro: URL_.has('go'), lugar: '', cargado: false, error: null, aereo: false, mapa: false, rapido: false, raton: false, menu: false, ayuda: false, invertido: guardado('invertido'), tactil: TACTIL };
+type Ui = { dentro: boolean; lugar: string; cargado: boolean; error: string | null; aereo: boolean; mapa: boolean; rapido: boolean; raton: boolean; fijo: boolean; menu: boolean; ayuda: boolean; invertido: boolean; tactil: boolean };
+let ui: Ui = { dentro: URL_.has('go'), lugar: '', cargado: false, error: null, aereo: false, mapa: false, rapido: false, raton: false, fijo: false, menu: false, ayuda: false, invertido: guardado('invertido'), tactil: TACTIL };
 const oyentes = new Set<() => void>();
 export const getUi = () => ui;
 export function setUi(p: Partial<Ui>) {
@@ -75,7 +75,7 @@ export function useUi<T>(sel: (u: Ui) => T): T {
 // Red de seguridad: si un dedo toca la pantalla, salen los mandos aunque el aparato se haya presentado como ordenador.
 // En un portátil con pantalla táctil, al volver al ratón vuelven los de escritorio.
 addEventListener('pointerdown', (e) => {
-  if (e.pointerType !== 'mouse') { if (!ui.tactil) { setUi({ tactil: true }); document.exitPointerLock?.(); } }
+  if (e.pointerType !== 'mouse') { if (!ui.tactil) { setUi({ tactil: true }); soltarRaton(); } }
   else if (!TACTIL && ui.tactil) setUi({ tactil: false });
 }, true);
 addEventListener('touchstart', () => { if (!ui.tactil) setUi({ tactil: true }); }, { capture: true, passive: true });
@@ -101,29 +101,30 @@ addEventListener('keydown', (e) => {
   if (t?.tagName === 'TEXTAREA' || t?.tagName === 'INPUT') return;
   if (MOVIMIENTO.has(e.code)) { entrada.teclas.add(e.code); e.preventDefault(); }
   if (e.code === 'KeyV' && !e.repeat) alternarAereo();
-  if (e.code === 'KeyM' && !e.repeat) { const si = !ui.mapa; setUi({ mapa: si, menu: false }); if (si) document.exitPointerLock?.(); else capturarRaton(); }
+  if (e.code === 'KeyM' && !e.repeat) { const si = !ui.mapa; setUi({ mapa: si, menu: false }); if (si) soltarRaton(); }
+  if (e.code === 'KeyQ' && !e.repeat && ui.dentro) mirarSinPulsar();
   if (e.code === 'KeyR' && !e.repeat) alternarRapido();
   if (e.code === 'KeyL' && !e.repeat && ui.dentro) abrirMenu(!ui.menu);
   if (e.code === 'KeyH' && !e.repeat) abrirAyuda(!ui.ayuda);
-  if (e.code === 'Escape') setUi({ menu: false, mapa: false, ayuda: false });
+  if (e.code === 'Escape' && !document.pointerLockElement) { if (ventanaAbierta()) setUi({ menu: false, mapa: false, ayuda: false }); else if (ui.dentro && !ui.tactil) setUi({ dentro: false }); }
 });
-export function capturarRaton() {
-  if (ui.tactil || document.pointerLockElement) return;
-  const c = document.querySelector('canvas');
-  try {
-    const r = c?.requestPointerLock() as Promise<void> | undefined;
-    r?.catch?.(() => {});
-  } catch { }
+export function soltarRaton() { if (document.pointerLockElement) document.exitPointerLock(); }
+/** El cursor va siempre libre para poder pulsar los botones. Quien lo prefiera puede pedir que la vista siga al ratón; un clic o Esc lo devuelve. */
+export function mirarSinPulsar() {
+  if (document.pointerLockElement) { soltarRaton(); return; }
+  if (ui.tactil) return;
+  setUi({ menu: false, mapa: false, ayuda: false });
+  try { (document.querySelector('canvas')?.requestPointerLock() as Promise<void> | undefined)?.catch?.(() => {}); } catch { /* navegador sin captura */ }
 }
 export const ventanaAbierta = () => ui.menu || ui.mapa || ui.ayuda;
 export function abrirAyuda(si: boolean) {
   setUi({ ayuda: si, menu: false, mapa: false });
-  if (si) document.exitPointerLock?.(); else if (ui.dentro) capturarRaton();
+  if (si) soltarRaton();
 }
 /** Abre o cierra el panel de lugares; al abrirlo se suelta el ratón para poder pulsar. */
 export function abrirMenu(si: boolean) {
   setUi({ menu: si, mapa: false });
-  if (si) document.exitPointerLock?.(); else capturarRaton();
+  if (si) soltarRaton();
 }
 
 export function alternarRapido() {

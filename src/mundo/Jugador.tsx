@@ -119,7 +119,9 @@ export function Jugador({ datos, paredes, libre, sol }: {
     }
     if (getUi().dentro) {
       let fwd = (t.has('KeyW') || t.has('ArrowUp') ? 1 : 0) - (t.has('KeyS') || t.has('ArrowDown') ? 1 : 0);
-      let lado = (t.has('KeyD') || t.has('ArrowRight') ? 1 : 0) - (t.has('KeyA') || t.has('ArrowLeft') ? 1 : 0);
+      const giro = (t.has('ArrowLeft') ? 1 : 0) - (t.has('ArrowRight') ? 1 : 0);
+      if (giro) { entrada.yaw += giro * 1.7 * dt; entrada.movido = performance.now(); }
+      let lado = (t.has('KeyD') ? 1 : 0) - (t.has('KeyA') ? 1 : 0);
       fwd -= entrada.joyY; lado += entrada.joyX;
       const n = Math.hypot(fwd, lado);
       if (n > 1) { fwd /= n; lado /= n; }

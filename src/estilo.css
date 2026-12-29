@@ -147,3 +147,8 @@ a.como { display: inline-block; }
 
 /* Salto a un sitio que aún está bajando. */
 .llegando { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: #c3d0dc; color: #2a2623; font-size: 1.15rem; font-weight: 600; pointer-events: none; transition: opacity .25s; }
+
+/* cursor libre: se arrastra para mirar */
+.escena canvas, #root > div > canvas { cursor: grab; }
+.mirando, .mirando * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+#nueva { position: fixed; z-index: 50; left: 50%; top: 12px; transform: translateX(-50%); border: 0; border-radius: 8px; padding: 12px 18px; min-height: 46px; background: #fff; color: #1d1a16; font: 700 16px system-ui, sans-serif; box-shadow: 0 4px 20px rgba(0,0,0,.35); cursor: pointer; }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import type { Datos } from './datos';
 import { avance } from './baja';
-import { LUGARES, type Lugar, SENS_RATON, TACTIL, URL_, abrirAyuda, abrirMenu, arrastrar, capturarRaton, entrada, getUi, girar, invertirGiro, irA, setUi, useUi, ventanaAbierta } from './entrada';
+import { LUGARES, type Lugar, SENS_RATON, TACTIL, URL_, abrirAyuda, abrirMenu, arrastrar, entrada, getUi, girar, invertirGiro, irA, setUi, soltarRaton, useUi, ventanaAbierta } from './entrada';
 import { cargarPueblo, type Pueblo } from './mundo/cocido';
 import { Mundo } from './mundo/Mundo';
 import { cargarMateriales, type Materiales } from './mundo/aparejo';
@@ -62,7 +62,6 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
   const entrar = (l?: Lugar) => {
     if (!cargado) return;
     if (l) irA(l);
-    if (!getUi().tactil) capturarRaton();
     else document.documentElement.requestFullscreen?.().catch(() => {});
     setYaEntro(true);
     setUi({ dentro: true });
@@ -86,7 +85,7 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
         {!document.getElementById('datos-pueblo') && <a className="como" href="./que-ver-en-letux/">Qué ver en Letux</a>}
         <p className="nota">{tactil
           ? 'Mando de la derecha para andar. Arrastra el resto de la pantalla para mirar.'
-          : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para andar, ratón para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>
+          : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para andar, arrastra para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>
         <a className="autor" href="https://www.linkedin.com/in/alvaroalonso227" target="_blank" rel="noopener author"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M5 9.5h3V19H5zM6.5 5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4M10 9.5h2.9v1.3c.5-.9 1.5-1.6 3-1.6 2.6 0 3.6 1.6 3.6 4.3V19h-3v-5c0-1.3-.4-2.2-1.6-2.2-1.3 0-1.900.9-1.9 2.3V19h-3z"/></svg><span>Descubre más proyectos de Álvaro Alonso en LinkedIn</span></a>
       </div>
     </main>
@@ -109,7 +108,7 @@ function Menu() {
     <div className="velo" onClick={() => abrirMenu(false)}>
       <div className="panel" role="dialog" aria-modal="true" aria-label="Lugares de Letux" onClick={(e) => e.stopPropagation()}>
         <header><h2>¿Adónde vamos?</h2><button className="cierra" aria-label="Cerrar" autoFocus onClick={() => abrirMenu(false)}>×</button></header>
-        <ul>{LUGARES.map((l) => <li key={l.nombre}><button onClick={() => { irA(l); capturarRaton(); }}><b>{l.nombre}</b><span>{l.que}</span></button></li>)}</ul>
+        <ul>{LUGARES.map((l) => <li key={l.nombre}><button onClick={() => irA(l)}><b>{l.nombre}</b><span>{l.que}</span></button></li>)}</ul>
         <footer>
           <button onClick={compartir}>{copiado ? 'Enlace copiado' : 'Compartir'}</button>
           <button onClick={salir}>Volver a la portada</button>
@@ -131,8 +130,9 @@ function ComoJugar() {
     ['Ir rápido', 'Recorre el pueblo a más velocidad.'],
     ['Mapa', 'Toca el círculo para verlo entero.'],
   ] : [
-    ['Andar', 'Teclas W, A, S, D o flechas. Con Mayús, corres.'],
-    ['Mirar', 'Mueve el ratón. Con Esc lo sueltas.'],
+    ['Andar', 'Teclas W, A, S, D o flechas arriba y abajo. Con Mayús, corres.'],
+    ['Mirar', 'Mantén pulsado el ratón y arrastra. En un portátil, desliza dos dedos por el panel táctil. También giran las flechas izquierda y derecha.'],
+    ['Mirar sin pulsar', 'Tecla Q: la vista sigue al ratón. Haz clic o pulsa Esc para recuperar el cursor.'],
     ['Lugares', 'Tecla L: salta a la plaza, la iglesia, la ermita y otras calles.'],
     ['Vista aérea', 'Tecla V: sube por encima de los tejados y vuelve a bajar.'],
     ['Ir rápido', 'Tecla R: recorre el pueblo a más velocidad.'],
@@ -143,7 +143,7 @@ function ComoJugar() {
       <div className="panel" role="dialog" aria-modal="true" aria-label="Cómo jugar" onClick={(e) => e.stopPropagation()}>
         <header><h2>Cómo jugar</h2><button className="cierra" aria-label="Cerrar" autoFocus onClick={() => abrirAyuda(false)}>×</button></header>
         <dl className="pasos">{pasos.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-        {tactil && <button className="alterna" aria-pressed={invertido} onClick={invertirGiro}>Invertir el giro: {invertido ? 'sí' : 'no'}</button>}
+        {<button className="alterna" aria-pressed={invertido} onClick={invertirGiro}>Invertir el giro: {invertido ? 'sí' : 'no'}</button>}
         <button className="principal" onClick={() => abrirAyuda(false)}>Entendido</button>
       </div>
     </div>
@@ -151,24 +151,42 @@ function ComoJugar() {
 }
 
 function RatonEscritorio() {
-  const dentro = useUi((u) => u.dentro), raton = useUi((u) => u.raton), ventana = useUi((u) => u.menu || u.mapa || u.ayuda);
+  const dentro = useUi((u) => u.dentro), raton = useUi((u) => u.raton), fijo = useUi((u) => u.fijo), ventana = useUi((u) => u.menu || u.mapa || u.ayuda);
   useEffect(() => {
-    const mover = (e: MouseEvent) => { if (document.pointerLockElement) girar(e.movementX, e.movementY, SENS_RATON); };
-    const cambio = () => {
-      const capturado = !!document.pointerLockElement;
-      setUi({ raton: capturado });
-      if (!capturado && !ventanaAbierta() && !getUi().tactil) setUi({ dentro: false });
+    let arr: { id: number; x: number; y: number } | null = null;
+    const escena = (e: Event) => { const t = e.target as Element | null; return t?.tagName === 'CANVAS' && !t.closest('.mapa') && getUi().dentro && !ventanaAbierta(); };
+    const suelta = () => { arr = null; document.documentElement.classList.remove('mirando'); };
+    const baja = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button > 0) return;
+      if (document.pointerLockElement) { soltarRaton(); return; }
+      if (!escena(e)) return;
+      arr = { id: e.pointerId, x: e.clientX, y: e.clientY }; document.documentElement.classList.add('mirando');
+      try { (e.target as Element).setPointerCapture(e.pointerId); } catch { /* sin captura: gira igual */ }
     };
-    const clic = (e: MouseEvent) => {
-      if ((e.target as Element | null)?.tagName === 'CANVAS' && getUi().dentro && !ventanaAbierta()) capturarRaton();
+    const mueve = (e: PointerEvent) => {
+      if (document.pointerLockElement) { if (Math.abs(e.movementX) < 400) girar(e.movementX, e.movementY, SENS_RATON); return; }
+      if (!arr || e.pointerId !== arr.id) return;
+      if (!e.buttons) { suelta(); return; }
+      const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if (!dx && !dy) return;
+      arr.x = e.clientX; arr.y = e.clientY; arrastrar(dx, dy); setUi({ raton: true });
     };
-    addEventListener('mousemove', mover);
-    addEventListener('mousedown', clic);
-    document.addEventListener('pointerlockchange', cambio);
-    return () => { removeEventListener('mousemove', mover); removeEventListener('mousedown', clic); document.removeEventListener('pointerlockchange', cambio); };
+    // Dos dedos en el panel táctil o la rueda: giran la vista.
+    const rueda = (e: WheelEvent) => {
+      if (!escena(e)) return;
+      e.preventDefault(); if (e.ctrlKey) return;
+      const u = e.deltaMode ? 16 : 1, k = getUi().invertido ? -1 : 1, m = (v: number) => Math.max(-90, Math.min(90, v * u)) * k;
+      girar(m(e.deltaX), m(e.deltaY), SENS_RATON); setUi({ raton: true });
+    };
+    const cambio = () => { const f = !!document.pointerLockElement; suelta(); setUi(f ? { fijo: f, raton: true } : { fijo: f }); };
+    addEventListener('pointerdown', baja); addEventListener('pointermove', mueve); addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta); addEventListener('blur', suelta);
+    addEventListener('wheel', rueda, { passive: false }); document.addEventListener('pointerlockchange', cambio);
+    return () => { suelta(); removeEventListener('pointerdown', baja); removeEventListener('pointermove', mueve); removeEventListener('pointerup', suelta); removeEventListener('pointercancel', suelta); removeEventListener('blur', suelta); removeEventListener('wheel', rueda); document.removeEventListener('pointerlockchange', cambio); };
   }, []);
-  if (!dentro || raton || ventana) return null;
-  return <div className="aviso-raton">Haz clic para mirar con el ratón</div>;
+  useEffect(() => { if (!dentro) soltarRaton(); }, [dentro]);
+  if (!dentro || ventana) return null;
+  if (fijo) return <div className="aviso-raton">Haz clic para recuperar el cursor</div>;
+  if (raton) return null;
+  return <div className="aviso-raton">Arrastra para mirar, o desliza dos dedos en el panel táctil</div>;
 }
 
 function MandosTactiles() {
