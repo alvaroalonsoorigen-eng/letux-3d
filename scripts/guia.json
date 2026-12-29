@@ -222,8 +222,12 @@
    "Según la Comarca, solo abre los días de celebración. Por fuera se puede ver siempre, también en el paseo en 3D."
   ],
   [
-   "¿Se puede visitar Letux por internet?",
-   "Sí. Letux 3D permite recorrer sus calles a pie y verlas desde el aire, gratis y sin instalar nada."
+   "¿Cómo se ve Letux en 3D?",
+   "Entra en Letux 3D desde el navegador y pulsa «Entrar en el pueblo». Puedes andar por las calles, mirar alrededor, ver el pueblo desde el aire y elegir dónde bajar. Es gratis y no hay que instalar nada."
+  ],
+  [
+   "¿Qué se puede visitar en el paseo virtual?",
+   "El castillo palacio de los Marqueses de Lazán y su torre, la iglesia de Nuestra Señora de las Nieves, el Ayuntamiento y la plaza de España, la calle Santiago Mínguez, el Corralaz con el mural de Román Linacero, la calle Huerta, la ermita de Nuestra Señora de los Dolores, el frontón y las piscinas."
   ],
   [
    "¿Es una web oficial?",
@@ -331,5 +335,55 @@
    "60 km"
   ]
  ],
- "comarca": "Campo de Belchite, Zaragoza"
+ "comarca": "Campo de Belchite, Zaragoza",
+ "autor": {
+  "@type": "Person",
+  "@id": "https://alvaroalonsoorigen-eng.github.io/#alvaro-alonso",
+  "name": "Álvaro Alonso Candial",
+  "url": "https://www.linkedin.com/in/alvaroalonso227",
+  "sameAs": [
+   "https://www.linkedin.com/in/alvaroalonso227",
+   "https://github.com/alvaroalonsoorigen-eng"
+  ]
+ },
+ "seo": {
+  "titulo": "Letux en 3D: paseo virtual por el pueblo (Zaragoza)",
+  "h1": "Letux en 3D: un paseo virtual por el pueblo, en Zaragoza",
+  "descripcion": "Letux en 3D: pasea a pie por sus calles desde el móvil o el ordenador y visita la plaza de España, el palacio de Lazán y el Corralaz. Gratis y sin instalar.",
+  "publicado": "2026-12-23"
+ },
+ "proyecto": {
+  "id": "letux-en-3d",
+  "h": "Letux en 3D: así es el paseo virtual",
+  "t": [
+   "Letux 3D es un paseo virtual gratuito por Letux (Zaragoza). Se recorre a pie, a la altura de los ojos, o se ve desde el aire, en el navegador del móvil o del ordenador y sin instalar nada.",
+   "Las plantas de los edificios son las del Catastro, y las alturas y el relieve salen del Instituto Geográfico Nacional. Los materiales, colores, puertas y ventanas se han leído en fotos del Catastro y en vistas de calle. Los lados que no salen en ninguna imagen se dejan sin huecos."
+  ],
+  "ficha": [
+   [
+    "Qué es",
+    "Recreación en 3D del pueblo, para recorrer a pie"
+   ],
+   [
+    "Precio",
+    "Gratis, sin registro"
+   ],
+   [
+    "Funciona en",
+    "Navegador de móvil, tableta y ordenador"
+   ],
+   [
+    "Publicado",
+    "23 de diciembre de 2026"
+   ],
+   [
+    "Autor",
+    "Álvaro Alonso Candial"
+   ],
+   [
+    "Datos",
+    "Catastro, Instituto Geográfico Nacional y OpenStreetMap"
+   ]
+  ]
+ }
 }

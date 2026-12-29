@@ -1,8 +1,10 @@
-# Letux 3D
+# Letux en 3D (Letux 3D)
 
 Paseo virtual en 3D por Letux (Campo de Belchite, Zaragoza), desde el navegador del móvil o del ordenador.
 
 **Pruébalo:** https://alvaroalonsoorigen-eng.github.io/letux-3d/
+
+**Guía:** [qué ver en Letux](https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/)
 
 ![Plaza de España de Letux en 3D, con la iglesia y el palacio](public/og.jpg)
 
