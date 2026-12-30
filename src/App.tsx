@@ -55,6 +55,10 @@ function Fallo({ reintentar }: { reintentar: () => void }) {
   );
 }
 
+/** Fecha de la última actualización: la escribe scripts/fecha.py en cada publicación. */
+const DIA = document.querySelector<HTMLMetaElement>('meta[name="actualizado"]')?.content;
+const ACTUALIZADO = DIA && new Date(DIA + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
 function Entrada({ reintentar }: { reintentar: () => void }) {
   const tactil = useUi((u) => u.tactil);
   const dentro = useUi((u) => u.dentro), cargado = useUi((u) => u.cargado), error = useUi((u) => u.error);
@@ -92,6 +96,7 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
         <p className="nota">{tactil
           ? 'Mando de la derecha para andar. Arrastra el resto de la pantalla para mirar.'
           : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para andar, arrastra para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>
+        <p className="firma">Reconstrucción y creación de Álvaro Alonso, con la ayuda de la inteligencia artificial.{ACTUALIZADO && <> Actualizado el {ACTUALIZADO}.</>}</p>
         <a className="autor" href="https://www.linkedin.com/in/alvaroalonso227" target="_blank" rel="noopener author"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M5 9.5h3V19H5zM6.5 5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4M10 9.5h2.9v1.3c.5-.9 1.5-1.6 3-1.6 2.6 0 3.6 1.6 3.6 4.3V19h-3v-5c0-1.3-.4-2.2-1.6-2.2-1.3 0-1.900.9-1.9 2.3V19h-3z"/></svg><span>Descubre más proyectos de Álvaro Alonso en LinkedIn</span></a>
       </div>
     </main>
@@ -113,7 +118,7 @@ function Menu() {
   return (
     <div className="velo" onClick={() => abrirMenu(false)}>
       <div className="panel" role="dialog" aria-modal="true" aria-label="Lugares de Letux" onClick={(e) => e.stopPropagation()}>
-        <header><h2>¿Adónde vamos?</h2><button className="cierra" aria-label="Cerrar" autoFocus onClick={() => abrirMenu(false)}>×</button></header>
+        <header><h2>¿Adónde quieres ir?</h2><button className="cierra" aria-label="Cerrar" autoFocus onClick={() => abrirMenu(false)}>×</button></header>
         <ul>{LUGARES.map((l) => <li key={l.nombre}><button onClick={() => irA(l)}><b>{l.nombre}</b><span>{l.que}</span></button></li>)}</ul>
         <footer>
           <button onClick={compartir}>{copiado ? 'Enlace copiado' : 'Compartir'}</button>
@@ -279,6 +284,7 @@ function Creditos({ texto }: { texto: string }) {
     <div className={`creditos${abierto ? ' abierto' : ''}`}>
       <button aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>{abierto ? 'Cerrar créditos' : '© Catastro, IGN, OpenStreetMap'}</button>
       {abierto && <div>
+        <p>Reconstrucción y creación de Álvaro Alonso, con la ayuda de la inteligencia artificial.</p>
         <p>{texto}</p>
         <p>Hecho a partir de <a href="https://github.com/noentiendox/pueblo-3d" target="_blank" rel="noopener">pueblo-3d de noentiendox</a>, licencia PolyForm Noncommercial 1.0.0 (sin uso comercial).</p>
         <p>Texturas y cielo: Poly Haven (CC0). Escudo de Letux: Anenja, Wikimedia Commons (CC BY-SA 3.0).</p>

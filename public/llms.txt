@@ -56,4 +56,4 @@ El castillo palacio de los Marqueses de Lazán y su torre, la iglesia de Nuestra
 Sí. El escudo es oficial desde 1991 (Decreto 197/1991) y la bandera, desde 1993 (Decreto 2/1993). La bandera es blanca, con una banda diagonal amarilla y azul y el escudo en el centro.
 
 ### ¿Es una web oficial?
-No. Es un proyecto personal hecho con datos abiertos. Las fachadas son una recreación orientativa. Para horarios y visitas, consulta con el Ayuntamiento.
+No. Es un proyecto personal de Álvaro Alonso, hecho con datos abiertos y la ayuda de la inteligencia artificial. Las fachadas son una recreación orientativa. Para horarios y visitas, consulta con el Ayuntamiento.

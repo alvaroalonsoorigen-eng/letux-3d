@@ -84,10 +84,10 @@ def ficha(i, l):
     img = f'<img src="{src(l["id"])}" width="1200" height="675" alt="{e(l["alt"])}"{"" if i == 0 else " loading=lazy"} decoding="async">'
     return f'''<article id="{l["id"]}" data-n="{l["n"]}"{' class="corta"' if corta[i] else ''}><a class="foto" href="{ir}">{img}<span class="ir">Verlo en 3D<span class="oc">: {e(l["h"])}</span></span></a>
 <h3><span class="num">{l["n"]}</span>{e(l["h"])}</h3>{"".join(f"<p>{texto(t)}</p>" for t in l["t"])}</article>'''
-telas = lambda t: '' if not t else f'<div class="telas" id="{t["id"]}"><div class="par">' + ''.join(f'<figure><img src="{src(a)}" width="900" height="675" alt="{e(b)}" loading="lazy" decoding="async"><figcaption><b>{e(c)}</b>{e(d)}</figcaption></figure>' for a, b, c, d in t['figuras']) + f'</div><div class="cab"><h2>{e(t["h"])}</h2>' + ''.join(f'<p>{texto(x)}</p>' for x in t['t']) + '</div></div>'
+telas = lambda t: '' if not t else f'<div class="telas" id="{t["id"]}"><div class="par{" una" if len(t["figuras"])==1 else ""}">' + ''.join(f'<figure><img src="{src(a)}" width="900" height="675" alt="{e(b)}" loading="lazy" decoding="async"><figcaption><b>{e(c)}</b>{e(d)}</figcaption></figure>' for a, b, c, d in t['figuras']) + f'</div><div class="cab"><h2>{e(t["h"])}</h2>' + ''.join(f'<p>{texto(x)}</p>' for x in t['t']) + '</div></div>'
 banda = next((l for l in resto if l.get('figuras')), None); resto = [l for l in resto if l is not banda]
 sellos = '' if not banda else f'''<section id="{banda["id"]}" class="sellos"><div class="ancho"><div class="cab"><h2>{e(banda["h"])}</h2><p>{texto(banda["t"][0])}</p></div>
-<div class="par">{"".join(f'<figure><img src="{src(a)}" width="900" height="{h}" alt="{e(b)}" loading="lazy" decoding="async"><figcaption><b>{e(c)}</b>{e(d)}</figcaption></figure>' for a, h, b, c, d in banda["figuras"])}</div>
+<div class="par{" cuatro" if len(banda["figuras"])>2 else ""}">{"".join(f'<figure><img src="{src(a)}" width="900" height="{h}" alt="{e(b)}" loading="lazy" decoding="async"><figcaption><b>{e(c)}</b>{e(d)}</figcaption></figure>' for a, h, b, c, d in banda["figuras"])}</div>
 <div class="notas">{"".join(f"<div><h3>{e(a)}</h3><p>{texto(b)}</p></div>" for a, b in banda["notas"])}</div>{telas(banda.get("telas"))}</div></section>
 '''
 mas = ''.join(f'<section id="{l["id"]}"><h3>{e(l["h"])}</h3>{"".join(f"<p>{texto(t)}</p>" for t in l["t"])}</section>' for l in resto)
@@ -103,7 +103,10 @@ if G.get('proyecto'):  # sección que explica el paseo; las preguntas también v
     ld['@graph'][0]['mainEntity'] = {'@id': P + '#faq'}
     ld['@graph'].append({'@type': 'FAQPage', '@id': P + '#faq', 'inLanguage': 'es', 'mainEntity': [{'@type': 'Question', 'name': a, 'acceptedAnswer': {'@type': 'Answer', 'text': b}} for a, b in G['preguntas']]})
 pr = G.get('proyecto')
-proyecto = f'''<section id="{pr['id']}" class="proyecto ancho"><h2>{e(pr['h'])}</h2><div class="dos"><div>{''.join(f'<p>{e(t)}</p>' for t in pr['t'])}<a class="boton" href="../">Entrar en {N} en 3D</a></div><dl>{''.join(f'<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>' for a, b in pr['ficha'])}</dl></div></section>
+MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
+HOY = (lambda d: f'{d.day} de {MESES[d.month - 1]} de {d.year}')(datetime.date.today())
+fi = dict(pr['ficha']) if pr else {}
+proyecto = f'''<section id="{pr['id']}" class="proyecto ancho"><h2>{e(pr['h'])}</h2><div class="dos"><div>{''.join(f'<p>{e(t)}</p>' for t in pr['t'])}<a class="boton" href="../">Entrar en {N} en 3D</a></div><div class="ficha"><p class="act">Última actualización<time datetime="{hoy}">{HOY}</time><span>Publicado el {e(fi['Publicado'])}{'. ' + e(fi['Estado']) if fi.get('Estado') else ''}</span></p><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in (('Precio', e(fi['Precio'])), ('Funciona en', e(fi['Funciona en'])), ('Autor', 'Álvaro Alonso, con la ayuda de la inteligencia artificial'), ('Datos', e(fi['Datos']))))}</dl></div></div></section>
 ''' if pr else ''
 # Colores ya mezclados: los navegadores antiguos no entienden color-mix().
 mezcla = lambda b, t: '#' + ''.join(f'{round(int(G["color"][i:i + 2], 16) * (1 - t) + b * t):02x}' for i in (1, 3, 5))
@@ -145,17 +148,19 @@ article h3{margin-top:18px;padding-left:44px;position:relative}.num{position:abs
 .mas{background:#f4f6f1;padding:60px 0 64px}.mas .rejilla{margin-top:32px}.mas section{scroll-margin-top:66px;break-inside:avoid;padding-bottom:36px}.mas h3{font-size:24px}
 .sellos{padding:60px 0 64px;scroll-margin-top:51px}.sellos .par{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}.sellos figure{margin:0;text-align:center}.sellos figure img{max-width:330px;margin:0 auto;aspect-ratio:900/1016;object-fit:contain}
 .sellos figcaption{margin-top:16px;color:var(--suave);font-size:16px;line-height:1.4}.sellos figcaption b{display:block;color:var(--tinta);font-size:18px}.sellos .notas{display:grid;gap:28px;margin-top:40px}.sellos h3{font-size:22px}.sellos .notas p{margin-top:8px;font-size:17px}
-.telas{margin-top:56px;padding-top:44px;border-top:1px solid var(--raya);scroll-margin-top:51px;display:flex;flex-direction:column-reverse}.sellos .telas img{aspect-ratio:4/3;max-width:none;border-radius:3px}
+.sellos .cuatro{row-gap:32px}@media(min-width:880px){.sellos .cuatro figure img{max-width:250px}.sellos .cuatro{row-gap:36px}}
+.telas{margin-top:56px;padding-top:44px;border-top:1px solid var(--raya);scroll-margin-top:51px;display:flex;flex-direction:column-reverse}.telas .par.una{grid-template-columns:1fr}.sellos .telas img{aspect-ratio:4/3;max-width:none;border-radius:3px}
 @media(min-width:880px){.sellos{padding:88px 0}.telas{grid-column:1/-1;display:grid;grid-template-columns:7fr 5fr;column-gap:72px;align-items:center;margin-top:64px;padding-top:64px}.sellos .ancho{display:grid;grid-template-columns:5fr 7fr;column-gap:72px;align-items:center}.sellos .par{margin:0;gap:40px}.sellos .notas{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:56px;padding-top:32px;border-top:1px solid var(--raya);align-items:start}}
-.proyecto{padding-top:64px;scroll-margin-top:66px}.proyecto .boton{margin-top:24px}.proyecto dl{margin:28px 0 0}.proyecto dl div{padding:12px 0;border-bottom:1px solid var(--raya)}.proyecto dt{color:var(--suave);font-size:16px}.proyecto dd{margin:2px 0 0;font-weight:600}
-@media(min-width:880px){.proyecto{padding-top:88px}.proyecto .dos{display:grid;grid-template-columns:7fr 5fr;gap:64px;margin-top:8px}.proyecto dl{margin:8px 0 0}}
+.proyecto{padding-top:64px;scroll-margin-top:66px}.proyecto .boton{margin-top:24px}.ficha{margin-top:32px;padding:26px 24px 28px;background:#f4f6f1;border-radius:6px}.act{color:var(--suave);font-size:16px}.act time{display:block;margin:4px 0 6px;color:var(--tinta);font-family:Sansita,Georgia,serif;font-size:28px;font-weight:700;line-height:1.15}.act span{display:block}
+.ficha dl{display:grid;grid-template-columns:1fr 1fr;gap:22px 20px;margin:24px 0 0}.ficha dt{color:var(--suave);font-size:15px}.ficha dd{margin:3px 0 0;font-size:16px;font-weight:600;line-height:1.35}@media(max-width:360px){.ficha dl{grid-template-columns:1fr;gap:16px}}
+@media(min-width:880px){.proyecto{padding-top:88px}.proyecto .dos{display:grid;grid-template-columns:7fr 5fr;gap:64px;margin-top:8px}.ficha{margin-top:8px;padding:34px 36px 38px;align-self:start}.act time{font-size:34px}.ficha dl{gap:28px 32px;margin-top:30px}}
 .dudas{padding-top:64px;padding-bottom:64px}details{border-bottom:1px solid var(--raya)}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:60px;padding:12px 0;font-weight:600;font-size:19px;line-height:1.35}
 summary::-webkit-details-marker{display:none}summary::after{content:'';flex:none;margin-right:5px;width:11px;height:11px;border:solid var(--c);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
 details[open]>summary::after{transform:translateY(3px) rotate(225deg)}details p{margin:0 0 20px}
 .pueblos{display:grid;gap:24px;margin-top:28px}.pueblos a{color:var(--tinta);text-decoration:none;display:block}.pueblos img{border-radius:10px;aspect-ratio:1200/630;object-fit:cover;background:var(--plano)}
 .pueblos b{display:block;font:700 24px/1.2 Sansita,'Avenir Next',sans-serif;margin-top:12px}.pueblos span{color:var(--suave)}.pueblos a:hover b{color:var(--c);text-decoration:underline}
 .autor{display:inline-flex;align-items:center;gap:12px;min-height:52px;margin:36px 0 4px;color:var(--tinta);font-weight:600;text-decoration:none}.autor svg{flex:none;width:26px;height:26px}.autor span{text-decoration:underline;text-underline-offset:3px}
-footer{padding-top:56px;padding-bottom:56px}footer ul{margin:0 0 24px;padding-left:20px}footer li{margin:9px 0;overflow-wrap:anywhere}.nota{color:var(--suave);font-size:16px}
+footer{padding-top:56px;padding-bottom:56px}footer ul{margin:0 0 24px;padding-left:20px}footer li{margin:9px 0;overflow-wrap:anywhere}.nota{color:var(--suave);font-size:16px}.firma{margin-top:36px;font-size:18px;font-weight:600}
 @media(max-width:639px){.panel .boton{display:flex;justify-content:center;padding:0 12px;font-size:17px}}
 @media(min-width:640px){.datos{grid-template-columns:repeat(4,auto);justify-content:space-between}.pueblos{grid-template-columns:repeat(3,1fr)}.mas .rejilla{columns:2;column-gap:56px}
 .lista .fichas{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}article:not(.corta){grid-column:1/-1}.corta h3{font-size:23px}}
@@ -226,6 +231,7 @@ pag = f'''<!doctype html>
 <h2>Otros pueblos en 3D</h2><div class="pueblos">{''.join(f'<a href="{W}{s}/que-ver-en-{s[:-3]}/"><img src="{W}{s}/og.jpg" width="1200" height="630" alt="" loading="lazy"><b>{a}{obra(s)}</b><span>{b}</span></a>' for a, s, b in OTROS if s != G['clave'])}</div>
 <p>También puedes pasear por {', '.join(f'<a href="{W}{s}/">{a} en 3D</a>{obra(s)}' for a, s, b in OTROS if s != G['clave'])}. También puedes recorrer la <a href="https://alvaroalonsoorigen-eng.github.io/cincomarzada-3d/">Cincomarzada en 3D</a>, la Zaragoza de 1838 (en construcción).</p>
 <details style="margin-top:48px"><summary>Fuentes de esta guía</summary><ul>{''.join(f'<li><a href="{e(b)}">{e(a)}</a></li>' for a, b in G['fuentes'])}</ul></details>
+<p class="firma">Reconstrucción y creación de Álvaro Alonso, con la ayuda de la inteligencia artificial. Última actualización: {HOY}.</p>
 <a class="autor" href="https://www.linkedin.com/in/alvaroalonso227" target="_blank" rel="noopener author"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0a66c2"/><path fill="#fff" d="M5 9.5h3V19H5zM6.5 5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4M10 9.5h2.9v1.3c.5-.9 1.5-1.6 3-1.6 2.6 0 3.6 1.6 3.6 4.3V19h-3v-5c0-1.3-.4-2.2-1.6-2.2-1.3 0-1.900.9-1.9 2.3V19h-3z"/></svg><span>Descubre más proyectos de Álvaro Alonso en LinkedIn</span></a>
 <p class="nota">Las imágenes son capturas del paseo en 3D, no fotografías. Datos del modelo y del plano: Catastro, Instituto Geográfico Nacional y OpenStreetMap.</p>
 </footer>
