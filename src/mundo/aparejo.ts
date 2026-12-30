@@ -415,11 +415,11 @@ export function materialMuros(mats: Materiales, capa = 0) {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comunes); s.uniforms.uCapa = { value: capa * 0.0012 };
-    s.uniforms.tGrano = foto('tGrano', mats.grano);
-    s.uniforms.tRelieve = foto('tRelieve', mats.relieve);
-    s.uniforms.tOrto = foto('tOrto', mats.orto);
+    s.uniforms.tGrano = fotoInicial('tGrano', mats.grano);
+    s.uniforms.tRelieve = fotoInicial('tRelieve', mats.relieve);
+    s.uniforms.tOrto = fotoInicial('tOrto', mats.orto);
     s.uniforms.uOrto = { value: new Vector4(...(ORTO.casco as [number, number, number, number])) };
-    s.uniforms.tLejos = foto('tLejos', mats.lejos);
+    s.uniforms.tLejos = fotoInicial('tLejos', mats.lejos);
     s.uniforms.uLejos = { value: new Vector4(...(ORTO.lejos as [number, number, number, number])) };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float uCapa;\n' + GLSL_V)
@@ -485,6 +485,8 @@ function pila(talla: number, letra: string, anis: number, capas = Array.from({ l
 
 /** Fotos que comparten todos los materiales: se entra con las ligeras y las nítidas ocupan su sitio al llegar. */
 const FOTOS: Record<string, { value: Texture }> = {};
+/** Al preparar un material se usa la foto que haya puesta. Antes se volvía a poner la ligera del principio, ya vaciada de memoria, y paredes y suelos salían negros de repente. */
+const fotoInicial = (k: string, t: Texture) => (FOTOS[k] ??= { value: t });
 const foto = (k: string, t: Texture) => { if (FOTOS[k]) FOTOS[k].value = t; else FOTOS[k] = { value: t }; return FOTOS[k]; };
 /** Subir fotos a la tarjeta gráfica cuesta un tirón: se hace de una en una y mientras la persona está parada (como mucho 20 s de espera). */
 const parada = (quieto: () => boolean) => new Promise<void>((ok) => { const t0 = performance.now(); let n = 0; const mira = () => { n = quieto() ? n + 1 : 0; if (n >= 4 || performance.now() - t0 > 20000) ok(); else setTimeout(mira, 100); }; mira(); });
