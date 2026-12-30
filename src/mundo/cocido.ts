@@ -12,7 +12,7 @@ import { siHayVersionNueva } from '../version';
 export type Pieza = { capa: string; g: BufferGeometry; o: number[]; esc: number; r: number; grande: number; medio: number; total: number };
 /** Trozo que baja cuando ya se puede entrar. `r` son sus cuadros de LADO metros; `silueta`, lo que se ve mientras llega. */
 export type Lejania = { n: string; r: [number, number][]; silueta: Pieza[] };
-export type Pueblo = { datos: Datos; mallas: Pieza[]; segs: Float32Array; cables: Float32Array; matas: Float32Array; celdas: Map<string, string>; zonas: Lejania[]; /** Matas alejadas del comienzo: llegan justo después de entrar. */ yerba: (() => Promise<Float32Array>) | null };
+export type Pueblo = { datos: Datos; mallas: Pieza[]; /** El monte del horizonte: se levanta justo después de la primera imagen. */ tarde: () => Pieza[]; segs: Float32Array; cables: Float32Array; matas: Float32Array; celdas: Map<string, string>; zonas: Lejania[]; /** Matas alejadas del comienzo: llegan justo después de entrar. */ yerba: (() => Promise<Float32Array>) | null };
 
 let hilo: Worker | null = null, sinHilo = false;
 const esperan = new Map<string, { ok: (q: Abierto) => void; mal: (e: Error) => void; avisa?: (parte: number) => void }>();
@@ -33,7 +33,9 @@ async function trae(n: string, avisa?: (parte: number) => void): Promise<Abierto
     } catch { sinHilo = true; }
   }
   if (!hilo) return aqui();
-  return new Promise<Abierto>((ok, mal) => { esperan.set(n, { ok, mal, avisa }); hilo!.postMessage({ k: n, url, cuenta: !!avisa }); }).catch((e) => { if (sinHilo) return aqui(); throw e; });
+  return new Promise<Abierto>((ok, mal) => { esperan.set(n, { ok, mal, avisa }); if (!avisa) return hilo!.postMessage({ k: n, url, cuenta: false });
+    // El de inicio lo baja la página, que ya lo tiene pedido desde el principio, y se lo pasa al otro hilo.
+    baja(url, avisa).then((b) => { const u = URL.createObjectURL(new Blob([b])); setTimeout(() => URL.revokeObjectURL(u), 60000); hilo ? hilo.postMessage({ k: n, url: u, cuenta: false }) : mal(new Error('Sin hilo de carga')); }, mal); }).catch((e) => { if (sinHilo) return aqui(); throw e; });
 }
 
 function monta({ f, l }: { f: Ficha; l: Listas }): Pieza {
@@ -60,9 +62,9 @@ export async function cargarPueblo(): Promise<Pueblo> {
   }
   // Cada mata guarda cuánto se levanta del suelo; su cota se calcula aquí con el mismo suelo que se pisa.
   const enSuelo = (m: Float32Array) => { for (let k = 0; k < m.length; k += 4) { m[k + 1] = m[k + 1] / 2 + alturaSuelo(datos, m[k], m[k + 2]); m[k + 3] /= 20; } return m; }, matas = enSuelo(i.matas);
-  const piezas = q.mallas.map(monta); let s = piezas.length - i.zonas.reduce((a, z) => a + z.s, 0); const mallas = [...piezas.slice(0, s), ...monte(datos)];
+  const piezas = q.mallas.map(monta); let s = piezas.length - i.zonas.reduce((a, z) => a + z.s, 0); const mallas = piezas.slice(0, s);
   const zonas = i.zonas.map((z: Zona) => ({ n: z.n, r: z.r, silueta: [...piezas.slice(s, s += z.s), ...(z.t && i.tierra ? tierraLejana(datos, i.tierra, z.t) : [])] }));
-  return { datos, mallas, segs: i.segs, cables: i.cables, matas, celdas: nombres = new Map(Object.entries(i.celdas)), zonas, yerba: i.yerba ? () => pide(i.yerba).then((y) => enSuelo(y.matas!)) : null };
+  return { datos, mallas, tarde: () => monte(datos), segs: i.segs, cables: i.cables, matas, celdas: nombres = new Map(Object.entries(i.celdas)), zonas, yerba: i.yerba ? () => pide(i.yerba).then((y) => enSuelo(y.matas!)) : null };
 }
 export const cargarCelda = (k: string): Promise<Pieza> => pide(nombres.get(k)!).then((q) => monta(q.mallas[0]));
 export const cargarZona = (z: Lejania): Promise<Pieza[]> => pide(z.n).then((q) => q.mallas.map(monta));

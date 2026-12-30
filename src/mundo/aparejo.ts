@@ -461,7 +461,8 @@ function hoja(anis: number): Promise<[DataArrayTexture, DataArrayTexture]> {
   return new Promise((ok, mal) => {
     const w = new Apila(); w.onerror = (e) => { w.terminate(); mal(new Error(e.message)); };
     w.onmessage = ({ data }: MessageEvent<ArrayBuffer | string>) => { w.terminate(); if (typeof data === 'string') mal(new Error(data)); else ok([apilada(new Uint8Array(data, 0, n), T, CAPAS, anis), apilada(new Uint8Array(data, n, n), T, CAPAS, anis)]); };
-    w.postMessage({ talla: T, urls: [new URL(ruta('ini/hoja.webp'), location.href).href], hoja: CAPAS * 2 });
+    // La baja la página, que ya la tiene pedida desde el principio, y se la pasa al otro hilo.
+    baja(ruta('ini/hoja.webp')).then((b) => { const u = URL.createObjectURL(new Blob([b])); setTimeout(() => URL.revokeObjectURL(u), 60000); w.postMessage({ talla: T, urls: [u], hoja: CAPAS * 2 }); }, mal);
   });
 }
 function pila(talla: number, letra: string, anis: number, capas = Array.from({ length: CAPAS }, (_, i) => i)): Promise<DataArrayTexture> {

@@ -30,5 +30,5 @@ export const baja = (url: string, avisa?: (parte: number) => void, luego = false
 });
 
 /** Cuánto lleva bajado el pueblo, de 0 a 100: lo enseña el botón de la portada. */
-let oyente: ((n: number) => void) | null = null, llevo = 0;
-export const avance = { pon(n: number) { const e = Math.floor(n * 100); if (e !== llevo) { llevo = e; oyente?.(e); } }, oye(f: (n: number) => void) { oyente = f; f(llevo); return () => { oyente = null; }; } };
+const oyentes = new Set<(n: number) => void>(); let llevo = 0;
+export const avance = { pon(n: number) { const e = Math.floor(n * 100); if (e !== llevo) { llevo = e; oyentes.forEach((f) => f(e)); } }, oye(f: (n: number) => void) { oyentes.add(f); f(llevo); return () => { oyentes.delete(f); }; } };

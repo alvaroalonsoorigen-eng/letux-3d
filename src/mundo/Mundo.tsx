@@ -171,6 +171,8 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
     const cables = new BufferGeometry(); cables.setAttribute('position', new Float32BufferAttribute(pueblo.cables, 3));
     return { fijas, M, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
   }, [datos, mats, pueblo]);
+  // Con la primera imagen puesta se quita el aviso de carga y se levanta el monte del horizonte.
+  useEffect(() => { let r = requestAnimationFrame(() => { r = requestAnimationFrame(() => { dispatchEvent(new Event('pintado')); }); }), t = setTimeout(() => { const l = pueblo.tarde().map((p) => malla(p, M[p.capa] ?? M.base, false)); l.forEach((o) => fijas.add(o)); invalidate(); }, 120); return () => { cancelAnimationFrame(r); clearTimeout(t); }; }, [fijas, M, pueblo, invalidate]);
   // Las matas alejadas del comienzo, nada más entrar; si falla la red, se vuelve a pedir.
   useEffect(() => {
     let fin = false; const pide = (): unknown => fin ? 0 : pendiente < CEDE ? setTimeout(pide, 400) : pueblo.yerba?.().then((l) => { if (!fin) { setYerba(l); invalidate(); } }, () => { if (!fin) setTimeout(pide, 8000); });
