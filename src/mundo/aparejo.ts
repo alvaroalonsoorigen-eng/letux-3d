@@ -488,11 +488,24 @@ const FOTOS: Record<string, { value: Texture }> = {};
 const foto = (k: string, t: Texture) => { if (FOTOS[k]) FOTOS[k].value = t; else FOTOS[k] = { value: t }; return FOTOS[k]; };
 /** Subir fotos a la tarjeta gráfica cuesta un tirón: se hace de una en una y mientras la persona está parada (como mucho 20 s de espera). */
 const parada = (quieto: () => boolean) => new Promise<void>((ok) => { const t0 = performance.now(); let n = 0; const mira = () => { n = quieto() ? n + 1 : 0; if (n >= 4 || performance.now() - t0 > 20000) ok(); else setTimeout(mira, 100); }; mira(); });
+/** Con la tarjeta gráfica llena, una foto grande se queda vacía sin avisar y paredes y hierba salían negras. Se lee su nivel más pequeño: si no hay nada, se sigue con la ligera. */
+function llego(gl: WebGLRenderer, t: Texture): boolean {
+  const g = gl.getContext() as WebGL2RenderingContext, w = (gl.properties.get(t) as { __webglTexture?: WebGLTexture }).__webglTexture, im = t.image as { width: number; height: number; depth?: number };
+  if (!w || g.isContextLost()) return false;
+  const fb = g.createFramebuffer(), antes = gl.getRenderTarget(), px = new Uint8Array(4), nivel = Math.floor(Math.log2(Math.max(im.width, im.height))), pila = t instanceof DataArrayTexture; let bien = true;
+  g.bindFramebuffer(g.FRAMEBUFFER, fb);
+  for (let i = 0; i < (pila ? im.depth ?? 1 : 1) && bien; i++) {
+    if (pila) g.framebufferTextureLayer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, w, nivel, i); else g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, w, nivel);
+    if (g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) break; // no se puede mirar: se da por buena
+    g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); bien = px[0] + px[1] + px[2] > 6;
+  }
+  g.deleteFramebuffer(fb); gl.resetState(); gl.setRenderTarget(antes); return bien;
+}
 export async function cargarNitidas(gl: WebGLRenderer, quieto: () => boolean, pinta: () => void) {
   if (document.getElementById('datos-pueblo')) return;
   for (;;) try {
     const m = await plenas(TACTIL, gl);
-    for (const [k, t] of [['tGrano', m.grano], ['tRelieve', m.relieve], ['tOrto', m.orto], ['tLejos', m.lejos]] as const) { await parada(quieto); gl.initTexture(t); const vieja = FOTOS[k]?.value; foto(k, t); vieja?.dispose(); pinta(); }
+    for (const [k, t] of [['tGrano', m.grano], ['tRelieve', m.relieve], ['tOrto', m.orto], ['tLejos', m.lejos]] as const) { await parada(quieto); gl.initTexture(t); if (!llego(gl, t)) { t.dispose(); continue; } const vieja = FOTOS[k]?.value; foto(k, t); vieja?.dispose(); pinta(); }
     m.cielo.dispose(); return;
   } catch { await new Promise((ok) => setTimeout(ok, 15000)); }
 }
@@ -507,6 +520,7 @@ export function cargarFina(gl: WebGLRenderer, quieto: () => boolean) {
   fina = (async () => {
     const a = await pila(talla, 'c', 8, [2, 3, 8, 0]); await pausa(); gl.initTexture(a);
     const b = await pila(talla, 'n', 8, [2, 3, 8, 0]); await pausa(); gl.initTexture(b);
+    if (!llego(gl, a) || !llego(gl, b)) { a.dispose(); b.dispose(); return; }
     comunes.tGrano2.value = a; comunes.tRelieve2.value = b; comunes.u2k.value = 1;
   })().catch(() => { /* sin alta definición se sigue con la normal */ });
 }

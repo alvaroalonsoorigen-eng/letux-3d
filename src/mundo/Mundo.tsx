@@ -258,7 +258,11 @@ function Recupera() {
       location.replace(u);
     };
     c.addEventListener('webglcontextrestored', vuelve, true);
-    return () => c.removeEventListener('webglcontextrestored', vuelve, true);
+    // En el ordenador, una pestaña oculta más de un minuto suelta la memoria gráfica: con muchas abiertas se agotaba. Al volver se recarga en el mismo sitio.
+    let reloj = 0, suelta = false;
+    const mira = () => { clearTimeout(reloj); if (document.hidden) { if (!TACTIL) reloj = window.setTimeout(() => { suelta = true; gl.forceContextLoss(); }, 60000); } else if (suelta) { suelta = false; gl.forceContextRestore(); } };
+    document.addEventListener('visibilitychange', mira);
+    return () => { clearTimeout(reloj); document.removeEventListener('visibilitychange', mira); c.removeEventListener('webglcontextrestored', vuelve, true); };
   }, [gl]);
   return null;
 }
