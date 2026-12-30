@@ -89,10 +89,10 @@ export class Malla {
   }
 
   /** Triángulo con una normal por vértice, para superficies curvas (bolas, molduras, figuras). */
-  triS(a: V3, b: V3, c: V3, na: V3, nb: V3, nc: V3, color: Color | string) {
+  triS(a: V3, b: V3, c: V3, na: V3, nb: V3, nc: V3, color: Color | string, cs?: Color[]) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    if ((uy * vz - uz * vy) * (na[0] + nb[0] + nc[0]) + (uz * vx - ux * vz) * (na[1] + nb[1] + nc[1]) + (ux * vy - uy * vx) * (na[2] + nb[2] + nc[2]) < 0) { let t = b; b = c; c = t; t = nb; nb = nc; nc = t; }
-    const i = this.n; this.tri(a, b, c, color);
+    if ((uy * vz - uz * vy) * (na[0] + nb[0] + nc[0]) + (uz * vx - ux * vz) * (na[1] + nb[1] + nc[1]) + (ux * vy - uy * vx) * (na[2] + nb[2] + nc[2]) < 0) { let t = b; b = c; c = t; t = nb; nb = nc; nc = t; if (cs) cs = [cs[0], cs[2], cs[1]]; }
+    const i = this.n; this.tri(a, b, c, color); cs?.forEach((e, q) => { const k = (i + q) * 4; this.col[k] = byte(e.r); this.col[k + 1] = byte(e.g); this.col[k + 2] = byte(e.b); });
     [na, nb, nc].forEach((v, q) => { const l = 127 / (Math.hypot(v[0], v[1], v[2]) || 1), k = (i + q) * 4; this.nor[k] = v[0] * l; this.nor[k + 1] = v[1] * l; this.nor[k + 2] = v[2] * l; });
   }
 

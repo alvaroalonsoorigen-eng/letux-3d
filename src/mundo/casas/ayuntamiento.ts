@@ -133,7 +133,7 @@ export function fachadaAyuntamiento(m: Malla, d: Malla, P: Pared, g: number, ale
       for (const [w, z] of [[-r, -1], [r, 1]]) d.quad(e(a, -r, w), e(a, r, w), e(b, r, w), e(b, -r, w), FORJA, [P.ux * z, 0, P.uz * z]); d.quad(e(a, r, -r), e(a, r, r), e(b, r, r), e(b, r, -r), FORJA, n0(P)); }
   });
   // Faroles y aparato de aire.
-  { const F = P.en(L, 0, 0), I = P.en(0, 0, 0), Q = new Plano([F[0], F[2]], [I[0], I[2]], 0); for (const px of [441, 782]) farolBalcon(d, Q, L - S(px), yA - 0.34); }
+  { const F = P.en(L, 0, 0), I = P.en(0, 0, 0), Q = new Plano([F[0], F[2]], [I[0], I[2]], 0); for (const px of [434, 782]) farolBalcon(d, Q, L - S(px), yA - 0.34); }
   d.con(MAT.plastico, () => { const a = S(412), b = S(342); P.caja(d, a, b, suelo1 + 0.05, suelo1 + 0.72, 0.18, 0.46, '#dedcd4'); P.plano(d, a + 0.06, a + 0.5, suelo1 + 0.12, suelo1 + 0.64, 0.465, '#cfcec6'); P.arco(d, a + 0.3, 0.46, suelo1 + 0.15, suelo1 + 0.61, 0.47, '#4e5152'); for (const q of [0.05, 0.1, 0.15, 0.2]) for (let k = 0; k < 20; k++) { const e = (n: number, r: number): V3 => P.en(a + 0.3 + Math.cos((n * Math.PI) / 10) * r, suelo1 + 0.38 + Math.sin((n * Math.PI) / 10) * r, 0.476); d.quad(e(k, q), e(k + 1, q), e(k + 1, q + 0.012), e(k, q + 0.012), '#a9aaa6', n0(P)); } });
   // Placas solares sobre el faldón de la plaza: seis columnas por cuatro filas (foto de 2026 y foto aérea).
   // El faldón cae según el eje de la casa y la fachada va algo girada: la cota sale de la distancia a la esquina baja, no de la fachada.

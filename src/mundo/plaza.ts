@@ -1,6 +1,6 @@
 // Isleta de la plaza de España: pavimento, setos, farolas, bancos y fuente, situados sobre Street View (enero de 2025).
 import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../datos';
-import { ShapeUtils, Vector2 } from 'three';
+import { Color, ShapeUtils, Vector2 } from 'three';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { mata } from './maceteros';
@@ -138,10 +138,29 @@ export function desmochado(m: Malla, x: number, g: number, z: number, ux: number
     [[[258, 470, 0], [266, 420, -0.1], [268, 378, -0.14]], 0.05, 0.034],
     [[[262, 480, 0], [290, 418, 0.1], [328, 398, 0.2], [352, 366, 0.26], [348, 335, 0.28], [362, 306, 0.3]], 0.062, 0.03],
     [[[255, 500, 0], [290, 456, 0.04], [340, 424, 0.02], [385, 380, -0.02], [410, 362, -0.04], [446, 370, -0.05]], 0.07, 0.045]];
-  m.con(MAT.hormigon, () => { // la textura de corteza amarillea; esta es gris y lisa, como el tronco
-    tubo(m, [[x, g - 0.05, z], [x + ux * 0.01, g + 0.12, z], [x + ux * 0.03, g + 1.1, z + uz * 0.03], [x, g + 1.9, z], [x - ux * 0.02, g + 2.3, z]], 0.115, '#8f8880', 12, 0.095);
-    RAMAS.forEach(([l, a, b], k) => { const p = px(l); tubo(m, p, a * 1.25, k % 2 ? '#80796f' : '#8b847b', 8, b * 1.55); p.forEach((c, i) => { if (i) bola(m, c[0], c[1], c[2], (a * 1.25 + (b * 1.55 - a * 1.25) * (i / (p.length - 1))) * (1.1 + 0.14 * azar(k * 5 + i)), '#7c7469'); }); });
+  m.con(MAT.liso, () => { // las texturas de corteza y hormigón le hacen vetas de tabla: el dibujo lo ponen el relieve y el color de cada punto
+    corteza(m, [[x, g - 0.05, z], [x + ux * 0.01, g + 0.12, z], [x + ux * 0.02, g + 0.6, z], [x + ux * 0.03, g + 1.1, z + uz * 0.03], [x, g + 1.9, z], [x - ux * 0.01, g + 2.2, z], [x, g + 2.36, z]], 0.118, 0.122, 0.035, 1, 16, 0.05);
+    RAMAS.forEach(([l, a, b], k) => corteza(m, [[x, g + 2.02 + 0.02 * k, z], ...px(l)], a * 1.35, b * 1.6, 0.21, 7 + k * 3, 13, 0.034));
+    // Brotes cortados del año, como palitos verdosos.
+    for (const [q, w, e] of [[[104, 420, 0.13], [80, 398, 0.2], 0.013], [[205, 455, 0.05], [238, 428, 0.13], 0.012], [[300, 450, 0.08], [268, 432, 0.18], 0.011], [[385, 408, 0], [440, 398, 0.1], 0.011], [[355, 320, 0.29], [384, 284, 0.33], 0.02], [[152, 330, 0.02], [126, 316, 0.1], 0.014]] as [[number, number, number], [number, number, number], number][]) tubo(m, px([q, w]), e, '#8d8a72', 6, e * 0.8);
   });
+}
+/** Madera con corteza: sigue una línea suavizada, con grosor irregular, bultos de poda y punta redonda. */
+function corteza(m: Malla, l: V3[], r0: number, r1: number, bulto: number, sem: number, lados: number, paso: number) {
+  const C: V3[] = [], cr = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], un = (a: V3): V3 => { const q = Math.hypot(...a) || 1; return [a[0] / q, a[1] / q, a[2] / q]; };
+  for (let k = 0; k + 1 < l.length; k++) { const [a, b, c, d] = [l[Math.max(0, k - 1)], l[k], l[k + 1], l[Math.min(l.length - 1, k + 2)]], n = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]) / paso)); for (let i = 0; i < n; i++) { const t = i / n; C.push([0, 1, 2].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t)) as V3); } }
+  C.push(l[l.length - 1]);
+  const N = C.length, tg = C.map((_, k) => un([0, 1, 2].map((q) => C[Math.min(N - 1, k + 1)][q] - C[Math.max(0, k - 1)][q]) as V3)), fin = C[N - 1], tf = tg[N - 1];
+  for (const d of [0.5, 0.85, 1]) { C.push([0, 1, 2].map((q) => fin[q] + tf[q] * r1 * d * 0.7) as V3); tg.push(tf); }
+  const cap = [0.88, 0.55, 0.02], M = C.length, V: V3[][] = [], S: number[][] = []; let e = un(cr(tg[0], Math.abs(tg[0][1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+  for (let k = 0; k < M; k++) {
+    const t = tg[k], d = e[0] * t[0] + e[1] * t[1] + e[2] * t[2]; e = un([e[0] - t[0] * d, e[1] - t[1] * d, e[2] - t[2] * d]); const f = cr(t, e), w = Math.min(1, k / (N - 1)), base = (r0 + (r1 - r0) * w) * (k < N ? 1 : cap[k - N]);
+    V.push([]); S.push([]);
+    for (let i = 0; i < lados; i++) { const a = (i / lados) * 6.28319 + Math.PI / lados, s = k * paso * 13, b = 0.45 * Math.sin(s + sem + 1.7 * Math.sin(a + sem)) + 0.35 * Math.sin(s * 2.3 + 2 * a + sem * 2) + 0.3 * (azar(sem * 97 + k * 13 + i) - 0.5), R = base * (1 + bulto * b), c = Math.cos(a) * R, q = Math.sin(a) * R; V[k].push([C[k][0] + e[0] * c + f[0] * q, C[k][1] + e[1] * c + f[1] * q, C[k][2] + e[2] * c + f[2] * q]); S[k].push(b); }
+  }
+  const nor = (k: number, i: number): V3 => { const a = V[Math.max(0, k - 1)][i], b = V[Math.min(M - 1, k + 1)][i], c = V[k][(i + 1) % lados], d = V[k][(i + lados - 1) % lados], n = k === M - 1 ? tg[k] : un(cr([c[0] - d[0], c[1] - d[1], c[2] - d[2]], [b[0] - a[0], b[1] - a[1], b[2] - a[2]])), o = (V[k][i][0] - C[k][0]) * n[0] + (V[k][i][1] - C[k][1]) * n[1] + (V[k][i][2] - C[k][2]) * n[2]; return o < 0 ? [-n[0], -n[1], -n[2]] : n; };
+  const G = V.map((f, k) => f.map((_, i) => nor(k, i))), K = S.map((f, k) => f.map((b, i) => new Color(k > N ? '#a89a80' : '#857e74').multiplyScalar(Math.max(0.5, 0.95 + b * bulto * 1.9 + 0.3 * (azar(sem * 31 + k * 17 + i * 3) - 0.5)))));
+  for (let k = 0; k + 1 < M; k++) for (let i = 0; i < lados; i++) { const j = (i + 1) % lados; m.triS(V[k][i], V[k][j], V[k + 1][j], G[k][i], G[k][j], G[k + 1][j], K[k][i], [K[k][i], K[k][j], K[k + 1][j]]); m.triS(V[k][i], V[k + 1][j], V[k + 1][i], G[k][i], G[k + 1][j], G[k + 1][i], K[k][i], [K[k][i], K[k + 1][j], K[k + 1][i]]); }
 }
 /** Tapa de arqueta: marco y chapa estriada, o losa de cemento. */
 function arqueta(m: Malla, x: number, z: number, g: number, lado: number, giro: number, chapa: boolean, fondo = lado) {
