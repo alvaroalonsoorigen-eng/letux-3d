@@ -23,6 +23,7 @@ ${cocido}
 <script type="text/plain" id="mat-hojas-webp">${b64('public/mat/hojas.webp', 'image/webp')}</script>
 <script type="text/plain" id="mat-mural-m-webp">${b64('public/mat/mural-m.webp', 'image/webp')}</script>
 <script type="text/plain" id="mat-baturros-m-webp">${b64('public/mat/baturros-m.webp', 'image/webp')}</script>
+<script type="text/plain" id="mat-ayuntamiento-m-webp">${b64('public/mat/ayuntamiento-m.webp', 'image/webp')}</script>
 <script type="text/plain" id="escudo-letux">${b64('public/escudo.webp', 'image/webp')}</script>
 <script type="application/json" id="datos-pueblo">${datos}</script>
 <script type="text/plain" id="datos-terreno">${terreno}</script>

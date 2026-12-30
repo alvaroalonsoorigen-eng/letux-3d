@@ -172,7 +172,7 @@ function fichas(eds: Edificio[]): Fachada[] {
   });
 }
 
-const TIPO: Record<string, number> = { s: 1, m: 2, r: 3, l: 8, L: 4, b: 5, x: 3 };
+const TIPO: Record<string, number> = { s: 1, m: 2, r: 3, l: 8, L: 4, b: 5, x: 3, y: 46 };
 
 type Ctx = {
   /** Sube el umbral de una puerta a medida hasta el pavimento que tiene delante. */
@@ -285,7 +285,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     pintarForja(f.fj); elegirCochera(f.po);
     const t = azar(e.id);
     const rnd = (k: string) => azar(e.id + k);
-    const nave = esNave(e), chapa = nave || !!f.zn;
+    const nave = esNave(e) && !f.tj, chapa = nave || !!f.zn;
     const ruina = (e.estado === 'ruina' && f.e !== '') || f.e === 'ruina', fija = INTACTA.test(e.id), ref = fija ? e.id : e.id.split('_')[0]; // e: '' en la ficha = la foto la muestra entera
     const [cx, cz] = centro(ext);
     const dm = detalle(cx, cz);

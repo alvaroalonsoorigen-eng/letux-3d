@@ -13,7 +13,7 @@ export type Fachada = {
   /** c2, m2: color y aparejo de la planta alta. pt: tipo de puerta (0 a 3). pv: 1 si la carpintería es metálica. */
   c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
-  cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
+  cb?: number; /** Cochera con tejado de teja, no de nave. */ tj?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
  ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string; m?: string; z?: number; zc?: string; q?: number }[]; // z: alto del zócalo de esa cara (0, sin él); zc: su color; q: 0 sin cadenas de esquina
   /** cu: 1 si el tejado es a cuatro aguas; ej: 1 si la nave respeta el caballete de «eje»; kg: color del portón si no es el de las ventanas. */
   cu?: number; ej?: number; kg?: string;

@@ -8,7 +8,7 @@ import { farolCorona } from './cantera';
 import LETRAS from './letras.json';
 import { MAT, matiz, type Malla, type V3 } from './malla';
 import { bola } from './piezas';
-import { bordillo, pavimento } from './plaza';
+import { bordillo, desmochado, papelera, pavimento } from './plaza';
 import { Plano, tubo, type P2 } from './taller';
 
 type Suelo = (x: number, z: number) => number;
@@ -135,6 +135,7 @@ function aceraNorte(d: Datos, m: Malla, anotadas: Pegada[]) {
   for (const [x, z, g] of [[-20.76, -28.93, -0.21], [-14.4, -29.05, 0.27]]) { const u = Math.cos(g), v = Math.sin(g), q = (a: number, b: number, h: number): V3 => { const X = x + u * a - v * b, Z = z + v * a + u * b; return [X, y(X, Z) + h, Z]; };
     m.con(MAT.tierra, () => m.quad(q(-0.44, -0.44, 0.008), q(0.44, -0.44, 0.008), q(0.44, 0.44, 0.008), q(-0.44, 0.44, 0.008), '#7d6a52', ARRIBA));
     m.con(MAT.hormigon, () => { for (const [a0, a1, b0, b1] of [[-0.5, 0.5, -0.5, -0.43], [-0.5, 0.5, 0.43, 0.5], [-0.5, -0.43, -0.43, 0.43], [0.43, 0.5, -0.43, 0.43]]) m.quad(q(a0, b0, 0.014), q(a1, b0, 0.014), q(a1, b1, 0.014), q(a0, b1, 0.014), '#8d8576', ARRIBA); }); }
+  desmochado(m, -14.4, y(-14.4, -29.05), -29.05, 0.955, 0.296);
   tapa(m, y, -24.1, -26.75, 0.4, 0.6, 1.24); tapa(m, y, -23.35, -26.3, 0.4, 0.6, 1.24); redonda(m, y, -22.6, -26.45, 0.3);
   tapa(m, y, -22.1, -32.1, 0.4, 0.4, 1.28); tapa(m, y, -21.85, -32.9, 0.4, 0.4, 1.28); tapa(m, y, -18.2, -33.55, 0.5, 0.5, 0.27);
   tapa(m, y, -8, -31.75, 0.4, 0.4, 0.3); tapa(m, y, -7.3, -31.55, 0.4, 0.4, 0.3); tapa(m, y, 0.05, -29.2, 0.5, 0.4, 0.26); tapa(m, y, 1.95, -28.6, 0.4, 0.4, 0.26);
@@ -151,12 +152,10 @@ function casasNorte(d: Datos, m: Malla) {
     m.con(MAT.metal, () => { for (const s of [1.55, 3.58]) tubo(m, [P.en(s, 5.4, 0.01), P.en(s, 5.65, 0.42)], 0.012, '#3f7a58', 5); for (const v of [0.16, 0.28, 0.4]) tubo(m, [P.en(1.55, 5.42 + v * 0.56, v), P.en(3.58, 5.42 + v * 0.56, v)], 0.004, '#c9c9c4', 4); });
     for (const [s, h, x, z, k] of [[0.35, 2.05, 0.3, 0.42, 1], [2.5, 1.6, 0.55, 0.3, 2], [3.3, 3.4, 0.45, 0.5, 3], [1.7, 4.6, 0.4, 0.3, 4], [0.4, 1.15, 0.3, 0.16, 5]]) desconchado(m, P, s, h, x, z, k % 2 ? '#d3c7ae' : '#cbbd9f', k); }
   { const P = nuevo(d, F621, a); // cochera
-    gas(m, P, 2.34, 2.74, 0.55, 0.85, '#cfbcb2'); m.con(MAT.metal, () => { tubo(m, [P.en(7.18, 0.05, 0.06), P.en(7.18, 3.35, 0.06)], 0.045, '#cfc6b8', 8); }); caja(m, P, 5.33, 6.09, 1.88, 1.92, 0.03, '#c9ccc9', MAT.metal, -0.1); }
-  { const P = nuevo(d, AYTO, a); // papelera junto a la segunda reja y placa sobre la puerta derecha
-    caja(m, P, 4.78, 5.06, 3.1, 3.2, 0.03, '#d8d5cc');
-    m.con(MAT.metal, () => { for (const s of [6.24, 6.66]) P.caja(m, s - 0.018, s + 0.018, 0, 0.92, 0.18, 0.215, '#6f7376'); P.caja(m, 6.27, 6.63, 0.36, 0.84, 0.07, 0.33, '#7d8184', 0.02); P.caja(m, 6.25, 6.65, 0.84, 0.87, 0.05, 0.35, '#63676a', 0.008); P.rect(m, 6.3, 6.6, 0.76, 0.8, 0.332, '#3b3e40'); }); }
-  { const P = nuevo(d, F616, a); cable(m, P, [[0, 2.6], [P.L, 2.56]], 3); registro(m, P, 0.68, 0.99, 1.55, 1.9, 0.05, '#c2beb4'); }
-  { const P = nuevo(d, F615, a); cable(m, P, [[0, 2.56], [P.L, 2.52]], 3); numero(m, P, 0.8, 2.42, '3', 0.045); rejaClara(m, P, 1.96, 3.34, 0.95, 2.45, 0.16, 11, true); caja(m, P, 2.0, 3.3, 0.9, 0.95, 0.12, '#a5583f', MAT.barro); }
+    gas(m, P, 2.34, 2.74, 0.55, 0.85, '#cfbcb2'); m.con(MAT.metal, () => { tubo(m, [P.en(7.18, 0.05, 0.06), P.en(7.18, 3.35, 0.06)], 0.045, '#cfc6b8', 8); }); m.con(MAT.metal, () => tubo(m, [P.en(0, 3.31, 0.32), P.en(P.L - 0.06, 3.28, 0.32), P.en(P.L - 0.06, 3.22, 0.06)], 0.055, '#d9d2ca', 8)); } // canalón bajo la teja, hasta la bajante
+  { const P = nuevo(d, AYTO, a), [x, h, z] = P.en(6.45, 0, 0.32); papelera(m, x, z, h, P.u[0], P.u[2], '#878c8f'); } // papelera junto a la segunda reja; placas y carteles, en casas/ayuntamiento.ts
+  { const P = nuevo(d, F616, a); cable(m, P, [[0, 2.6], [0.5, 2.5], [P.L, 2.46]], 3); registro(m, P, 0.68, 0.99, 1.55, 1.9, 0.05, '#c2beb4'); }
+  { const P = nuevo(d, F615, a); cable(m, P, [[0, 2.46], [P.L, 2.5]], 3); numero(m, P, 0.8, 2.42, '3', 0.045); rejaClara(m, P, 1.96, 3.34, 0.95, 2.45, 0.16, 11, true); caja(m, P, 2.0, 3.3, 0.9, 0.95, 0.12, '#a5583f', MAT.barro); }
   { const P = nuevo(d, F614, a); // número 4
     cable(m, P, [[0, 2.55], [P.L, 2.55]], 2); numero(m, P, 2.95, 2.32, '4'); rejaClara(m, P, 0.36, 1.64, 0.76, 2.09, 0.1, 9, false); caja(m, P, 0.34, 1.66, 0.71, 0.76, 0.07, BLANCO, MAT.piedra); gas(m, P, 1.62, 2.02, 0.5, 0.85, '#e2e0da');
     registro(m, P, 1.75, 2.1, 1.2, 1.7, 0.1, '#eceae4'); m.con(MAT.plastico, () => P.rect(m, 1.82, 2.03, 1.56, 1.59, 0.104, '#2a2a2a'));

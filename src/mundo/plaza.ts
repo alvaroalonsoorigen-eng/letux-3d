@@ -5,6 +5,7 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { mata } from './maceteros';
 import { bola, hojas, prisma, type Suelo } from './piezas';
+import { tubo } from './taller';
 
 type P2 = [number, number];
 const ARRIBA: V3 = [0, 1, 0], FORJA = '#1d1c1b';
@@ -121,13 +122,27 @@ function arriate(m: Malla, y: Suelo, e: [P2, P2, P2, P2]) {
 }
 
 /** Papelera de chapa perforada entre dos postes. */
-function papelera(m: Malla, x: number, z: number, g: number, ux: number, uz: number) {
-  const C = '#4b5661';
+export function papelera(m: Malla, x: number, z: number, g: number, ux: number, uz: number, C = '#4b5661') {
   m.con(MAT.metal, () => { for (const s of [-1, 1]) { const px = x + ux * 0.245 * s, pz = z + uz * 0.245 * s; cilindro(m, px, pz, g, g + 0.012, 0.055, 0.055, C, 8); cilindro(m, px, pz, g + 0.01, g + 0.95, 0.021, 0.021, C, 8); varilla(m, [px, g + 0.62, pz], [x + ux * 0.18 * s, g + 0.62, z + uz * 0.18 * s], 0.012, C); }
     torno(m, x, z, g, [[0.9, 0.2], [0.93, 0.2], [0.93, 0.182], [0.9, 0.182]], C, 20); torno(m, x, z, g, [[0.4, 0.165], [0.43, 0.178]], C, 20); });
   m.con(MAT.perforada, () => { torno(m, x, z, g, [[0.42, 0.175], [0.91, 0.192]], C, 20); torno(m, x, z, g, [[0.91, 0.182], [0.45, 0.165], [0.45, 0.001]], '#23282d', 20); });
 }
 
+/** Árbol de tronco fino de la acera, desmochado: así estaba en las fotos del 5 de abril de 2026. El dibujo de las ramas sale de la foto; su fondo es estimado. */
+export function desmochado(m: Malla, x: number, g: number, z: number, ux: number, uz: number) {
+  const px = (l: [number, number, number][]): V3[] => l.map(([a, b, f]) => { const s = (a - 245) / 214, h = 2.2 + (490 - b) / 214; return [x + ux * s - uz * f, g + h, z + uz * s + ux * f]; });
+  const RAMAS: [[number, number, number][], number, number][] = [
+    [[[240, 500, 0], [215, 455, 0.03], [175, 420, 0.08], [140, 392, 0.12], [104, 358, 0.16], [76, 338, 0.18], [82, 288, 0.2]], 0.07, 0.05],
+    [[[146, 398, 0.1], [140, 365, 0.05], [152, 335, 0.02], [149, 300, -0.02], [156, 262, -0.04]], 0.06, 0.045],
+    [[[243, 480, 0], [232, 430, -0.08], [205, 396, -0.18], [166, 352, -0.28]], 0.06, 0.042],
+    [[[258, 470, 0], [266, 420, -0.1], [268, 378, -0.14]], 0.05, 0.034],
+    [[[262, 480, 0], [290, 418, 0.1], [328, 398, 0.2], [352, 366, 0.26], [348, 335, 0.28], [362, 306, 0.3]], 0.062, 0.03],
+    [[[255, 500, 0], [290, 456, 0.04], [340, 424, 0.02], [385, 380, -0.02], [410, 362, -0.04], [446, 370, -0.05]], 0.07, 0.045]];
+  m.con(MAT.hormigon, () => { // la textura de corteza amarillea; esta es gris y lisa, como el tronco
+    tubo(m, [[x, g - 0.05, z], [x + ux * 0.01, g + 0.12, z], [x + ux * 0.03, g + 1.1, z + uz * 0.03], [x, g + 1.9, z], [x - ux * 0.02, g + 2.3, z]], 0.115, '#8f8880', 12, 0.095);
+    RAMAS.forEach(([l, a, b], k) => { const p = px(l); tubo(m, p, a * 1.25, k % 2 ? '#80796f' : '#8b847b', 8, b * 1.55); p.forEach((c, i) => { if (i) bola(m, c[0], c[1], c[2], (a * 1.25 + (b * 1.55 - a * 1.25) * (i / (p.length - 1))) * (1.1 + 0.14 * azar(k * 5 + i)), '#7c7469'); }); });
+  });
+}
 /** Tapa de arqueta: marco y chapa estriada, o losa de cemento. */
 function arqueta(m: Malla, x: number, z: number, g: number, lado: number, giro: number, chapa: boolean, fondo = lado) {
   const u = Math.cos(giro), v = Math.sin(giro);

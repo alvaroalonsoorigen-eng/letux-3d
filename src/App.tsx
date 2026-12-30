@@ -287,7 +287,7 @@ function Creditos({ texto }: { texto: string }) {
         <p>Reconstrucción y creación de Álvaro Alonso Candial, con la ayuda de la inteligencia artificial.</p>
         <p>{texto}</p>
         <p>Hecho a partir de <a href="https://github.com/noentiendox/pueblo-3d" target="_blank" rel="noopener">pueblo-3d de noentiendox</a>, licencia PolyForm Noncommercial 1.0.0 (sin uso comercial).</p>
-        <p>Texturas y cielo: Poly Haven (CC0). Escudo de Letux: Anenja, Wikimedia Commons (CC BY-SA 3.0).</p>
+        <p>Texturas y cielo: Poly Haven (CC0). Escudo de Letux: Anenja, Wikimedia Commons (CC BY-SA 3.0). Banderas de Letux (Ecelan) y de Aragón (CarpetanoComplutense), adaptadas como tela: Wikimedia Commons (CC BY-SA 3.0).</p>
         <p>Las fachadas son una recreación orientativa: algunos detalles están estimados.</p>
       </div>}
     </div>

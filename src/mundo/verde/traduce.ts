@@ -19,12 +19,12 @@ const ROJIZO: [number, number, number] = [1.35, 0.7, 0.72], AZUL: [number, numbe
 const ALMAZUL: Regla[] = [['frutal'], ['generico'], ['chopo'], ['cipres'], ['pino'], ['generico'], ['cipres'], ['abeto', 0, AZUL]];
 export const deAlmazul = (l: Fila[]): Arbol[] => l.map(([x, z, r, t, h]) => ({ x, z, r, h, porte: ALMAZUL[t][0], tono: ALMAZUL[t][2] }));
 
-/** Letux: [x, z, radio, especie, altura en metros]; el 5 es olivo. */
+/** Letux: [x, z, radio, especie, altura en metros]; el 5 es olivo; el 9, un árbol desmochado que levanta plaza.ts. */
 const LETUX: Regla[] = [['frutal'], ['generico'], ['chopo'], ['cipres'], ['pino'], ['olivo'], ['podado'], ['abeto'], ['arbusto']];
 /** Los plátanos podados de la plaza de España no están en `arboles`: iban escritos en Arboles.tsx y quitan lo que haya a menos de 5 m. */
 const PLAZA_L: Fila[] = [[-15, -29.5], [-20.2, -27], [17.2, -4]];
 const sin = (l: Fila[], plaza: Fila[]) => l.filter((a) => !plaza.some(([x, z]) => Math.hypot(a[0] - x, a[1] - z) < 5));
-export const deLetux = (l: Fila[], plaza = PLAZA_L): Arbol[] => [...plaza.map(([x, z]): Arbol => ({ x, z, r: 1.7, h: 3.9, porte: 'podado' })), ...sin(l, plaza).map(([x, z, r, t, h]) => ({ x, z, r, h: h || r * 2.2, porte: LETUX[t][0] }) satisfies Arbol)];
+export const deLetux = (l: Fila[], plaza = PLAZA_L): Arbol[] => [...plaza.map(([x, z]): Arbol => ({ x, z, r: 1.7, h: 3.9, porte: 'podado' })), ...sin(l, plaza).filter((a) => LETUX[a[3]]).map(([x, z, r, t, h]) => ({ x, z, r, h: h || r * 2.2, porte: LETUX[t][0] }) satisfies Arbol)];
 
 /** Moyuela: [x, z, radio, especie, altura en metros (falta en 135), tono de la copa (0 a 3)]. Sin altura, la que daba el modelo de antes para ese radio. */
 const MOYUELA: Regla[] = [['frutal', 1.8], ['generico', 2.7], ['chopo', 7.5], ['cipres', 7.2], ['encina', 2.8], ['arbusto', 1], ['chopo', 7.4], ['frutal', 2.6]], TONO_M: [number, number, number][] = [nada, [1.02, 1.08, 1.32], [0.76, 0.82, 0.86], [1.14, 1.04, 0.8]];

@@ -14,6 +14,7 @@ import { comunes as matasComunes, Matas } from './verde/Matas';
 import { Jardin } from './Jardin';
 import { Baturros } from './Baturros';
 import { Mural } from './Mural';
+import { Ayuntamiento } from './Ayuntamiento';
 
 const matas = matasLetux(matasComunes);
 const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos })));
@@ -237,6 +238,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <Jardin suelo={suelo} />
       <Mural suelo={suelo} />
       <Baturros />
+      <Ayuntamiento suelo={suelo} />
       <AltaDefinicion datos={datos} />
       <Calidad />
       <Recupera />
