@@ -8,6 +8,8 @@ import { Mundo } from './mundo/Mundo';
 import { cargarMateriales, type Materiales } from './mundo/aparejo';
 import { Mapa } from './ui/Mapa';
 import escudo from './escudo.webp?inline';
+import simboloA from './simbolo-a.webp?inline';
+import simboloB from './simbolo-b.webp?inline';
 
 // Va dentro del código: así no puede aparecer roto si falla una descarga.
 const ESCUDO = escudo;
@@ -83,6 +85,10 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
         </>}
         <button className="como" onClick={() => abrirAyuda(true)}>Cómo jugar</button>
         {!document.getElementById('datos-pueblo') && <a className="como" href="./que-ver-en-letux/">Qué ver en Letux</a>}
+        {!document.getElementById('datos-pueblo') && <a className="sellos" href={'./que-ver-en-letux/#escudo-y-bandera'}>
+          <img src={simboloA} alt="" /><img src={simboloB} alt="" className="tela" />
+          <span><b>Escudo y bandera de Letux</b>Qué significan y de dónde salen</span>
+        </a>}
         <p className="nota">{tactil
           ? 'Mando de la derecha para andar. Arrastra el resto de la pantalla para mirar.'
           : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para andar, arrastra para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>

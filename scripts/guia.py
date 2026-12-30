@@ -84,6 +84,12 @@ def ficha(i, l):
     img = f'<img src="{src(l["id"])}" width="1200" height="675" alt="{e(l["alt"])}"{"" if i == 0 else " loading=lazy"} decoding="async">'
     return f'''<article id="{l["id"]}" data-n="{l["n"]}"{' class="corta"' if corta[i] else ''}><a class="foto" href="{ir}">{img}<span class="ir">Verlo en 3D<span class="oc">: {e(l["h"])}</span></span></a>
 <h3><span class="num">{l["n"]}</span>{e(l["h"])}</h3>{"".join(f"<p>{texto(t)}</p>" for t in l["t"])}</article>'''
+telas = lambda t: '' if not t else f'<div class="telas" id="{t["id"]}"><div class="par">' + ''.join(f'<figure><img src="{src(a)}" width="900" height="675" alt="{e(b)}" loading="lazy" decoding="async"><figcaption><b>{e(c)}</b>{e(d)}</figcaption></figure>' for a, b, c, d in t['figuras']) + f'</div><div class="cab"><h2>{e(t["h"])}</h2>' + ''.join(f'<p>{texto(x)}</p>' for x in t['t']) + '</div></div>'
+banda = next((l for l in resto if l.get('figuras')), None); resto = [l for l in resto if l is not banda]
+sellos = '' if not banda else f'''<section id="{banda["id"]}" class="sellos"><div class="ancho"><div class="cab"><h2>{e(banda["h"])}</h2><p>{texto(banda["t"][0])}</p></div>
+<div class="par">{"".join(f'<figure><img src="{src(a)}" width="900" height="{h}" alt="{e(b)}" loading="lazy" decoding="async"><figcaption><b>{e(c)}</b>{e(d)}</figcaption></figure>' for a, h, b, c, d in banda["figuras"])}</div>
+<div class="notas">{"".join(f"<div><h3>{e(a)}</h3><p>{texto(b)}</p></div>" for a, b in banda["notas"])}</div>{telas(banda.get("telas"))}</div></section>
+'''
 mas = ''.join(f'<section id="{l["id"]}"><h3>{e(l["h"])}</h3>{"".join(f"<p>{texto(t)}</p>" for t in l["t"])}</section>' for l in resto)
 presenta = G['entradilla'].split(' Estos son')[0]
 ld = {'@context': 'https://schema.org', '@graph': [
@@ -136,7 +142,11 @@ article{scroll-margin-top:66px;margin-top:44px}.foto{position:relative;display:b
 .ir{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;min-height:46px;padding:0 18px;border-radius:7px;background:#fff;color:var(--c);font-weight:600;font-size:17px}
 .foto:hover .ir{background:var(--c);color:#fff}
 article h3{margin-top:18px;padding-left:44px;position:relative}.num{position:absolute;left:0;top:-1px;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font:700 16px/32px 'Avenir Next','Segoe UI',system-ui,sans-serif;text-align:center}
-.mas{background:#f4f6f1;margin-top:72px;padding:60px 0 64px}.mas .rejilla{display:grid;gap:36px 56px;margin-top:32px}.mas section{scroll-margin-top:66px}
+.mas{background:#f4f6f1;padding:60px 0 64px}.mas .rejilla{margin-top:32px}.mas section{scroll-margin-top:66px;break-inside:avoid;padding-bottom:36px}.mas h3{font-size:24px}
+.sellos{padding:60px 0 64px;scroll-margin-top:51px}.sellos .par{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}.sellos figure{margin:0;text-align:center}.sellos figure img{max-width:330px;margin:0 auto;aspect-ratio:900/1016;object-fit:contain}
+.sellos figcaption{margin-top:16px;color:var(--suave);font-size:16px;line-height:1.4}.sellos figcaption b{display:block;color:var(--tinta);font-size:18px}.sellos .notas{display:grid;gap:28px;margin-top:40px}.sellos h3{font-size:22px}.sellos .notas p{margin-top:8px;font-size:17px}
+.telas{margin-top:56px;padding-top:44px;border-top:1px solid var(--raya);scroll-margin-top:51px;display:flex;flex-direction:column-reverse}.sellos .telas img{aspect-ratio:4/3;max-width:none;border-radius:3px}
+@media(min-width:880px){.sellos{padding:88px 0}.telas{grid-column:1/-1;display:grid;grid-template-columns:7fr 5fr;column-gap:72px;align-items:center;margin-top:64px;padding-top:64px}.sellos .ancho{display:grid;grid-template-columns:5fr 7fr;column-gap:72px;align-items:center}.sellos .par{margin:0;gap:40px}.sellos .notas{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:56px;padding-top:32px;border-top:1px solid var(--raya);align-items:start}}
 .proyecto{padding-top:64px;scroll-margin-top:66px}.proyecto .boton{margin-top:24px}.proyecto dl{margin:28px 0 0}.proyecto dl div{padding:12px 0;border-bottom:1px solid var(--raya)}.proyecto dt{color:var(--suave);font-size:16px}.proyecto dd{margin:2px 0 0;font-weight:600}
 @media(min-width:880px){.proyecto{padding-top:88px}.proyecto .dos{display:grid;grid-template-columns:7fr 5fr;gap:64px;margin-top:8px}.proyecto dl{margin:8px 0 0}}
 .dudas{padding-top:64px;padding-bottom:64px}details{border-bottom:1px solid var(--raya)}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:60px;padding:12px 0;font-weight:600;font-size:19px;line-height:1.35}
@@ -147,13 +157,13 @@ details[open]>summary::after{transform:translateY(3px) rotate(225deg)}details p{
 .autor{display:inline-flex;align-items:center;gap:12px;min-height:52px;margin:36px 0 4px;color:var(--tinta);font-weight:600;text-decoration:none}.autor svg{flex:none;width:26px;height:26px}.autor span{text-decoration:underline;text-underline-offset:3px}
 footer{padding-top:56px;padding-bottom:56px}footer ul{margin:0 0 24px;padding-left:20px}footer li{margin:9px 0;overflow-wrap:anywhere}.nota{color:var(--suave);font-size:16px}
 @media(max-width:639px){.panel .boton{display:flex;justify-content:center;padding:0 12px;font-size:17px}}
-@media(min-width:640px){.datos{grid-template-columns:repeat(4,auto);justify-content:space-between}.pueblos{grid-template-columns:repeat(3,1fr)}.mas .rejilla{grid-template-columns:1fr 1fr}
+@media(min-width:640px){.datos{grid-template-columns:repeat(4,auto);justify-content:space-between}.pueblos{grid-template-columns:repeat(3,1fr)}.mas .rejilla{columns:2;column-gap:56px}
 .lista .fichas{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}article:not(.corta){grid-column:1/-1}.corta h3{font-size:23px}}
 @media(min-width:880px){.portada{display:flex;align-items:flex-end;min-height:76vh;min-height:min(76vh,720px);padding:56px 20px 0;padding:56px 20px 0 max(20px,calc(50vw - 620px));background:var(--plano)}.portada picture img{position:absolute;top:0;left:0;height:100%;max-height:none;min-height:0}
 .panel{width:480px;margin:0 0 -1px;padding:28px 32px 14px;border-radius:0}
 .datos{padding-top:32px;padding-bottom:44px}.tira{display:none}.guia{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);border-top:1px solid var(--raya)}
 .plano{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column}#mapa{flex:1;height:0;min-height:0}.pie button{display:block;font:inherit;font-weight:600;color:var(--c);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline}
-.lista{padding:56px max(32px,calc(50vw - 640px)) 80px 32px}article{scroll-margin-top:40px;margin-top:64px}.fichas article:first-child{margin-top:36px}h3{font-size:30px}.mas{margin-top:0;padding:80px 0}
+.lista{padding:56px max(32px,calc(50vw - 640px)) 80px 32px}article{scroll-margin-top:40px;margin-top:64px}.fichas article:first-child{margin-top:36px}h3{font-size:30px}.mas{padding:80px 0 52px}.mas h3{font-size:26px}
 .dudas{display:grid;grid-template-columns:4fr 7fr;gap:56px;padding-top:88px;padding-bottom:88px}}
 @media(min-width:880px) and (max-width:1099px){.lista .fichas{display:block}.lista{padding-right:28px}}
 @media(min-width:1100px){.lista{padding-left:48px}}
@@ -209,7 +219,7 @@ pag = f'''<!doctype html>
 <div class="lista ancho"><h2>Los lugares, uno a uno</h2><p>Pulsa un número del plano para ir a ese lugar. Con «Verlo en 3D» entras en el paseo y apareces delante.</p>
 <div class="fichas">{chr(10).join(ficha(i, l) for i, l in enumerate(sitios))}</div></div>
 </div>
-<div class="mas"><div class="ancho"><h2>Más sobre {N}</h2><div class="rejilla">{mas}</div></div></div>
+{sellos}<div class="mas"><div class="ancho"><h2>Más sobre {N}</h2><div class="rejilla">{mas}</div></div></div>
 {proyecto}<section id="preguntas" class="dudas ancho"><h2>Preguntas frecuentes</h2><div>{''.join(f'<details{" open" if i == 0 else ""}><summary>{e(a)}</summary><p>{texto(b)}</p></details>' for i, (a, b) in enumerate(G['preguntas']))}</div></section>
 </main>
 <footer class="ancho">

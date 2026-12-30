@@ -198,6 +198,47 @@
     "En coche, desde Zaragoza, son unos 60 km: por la A-222 hasta Belchite y, desde allí, por la A-1506 hasta Letux. La A-1506 continúa hacia Azuara.",
     "En transporte público, confirma líneas, días y horarios antes de viajar."
    ]
+  },
+  {
+   "h": "Escudo y bandera de Letux",
+   "corto": "Escudo",
+   "t": [
+    "Letux tiene escudo oficial desde 1991 y bandera desde 1993. Los dos se publicaron en el Boletín Oficial de Aragón, que describe pieza a pieza cómo deben ser."
+   ],
+   "notas": [
+    [
+     "El escudo",
+     "Franjas azules sobre fondo dorado y, abajo, una flor de azafrán entre dos racimos de uvas. Encima lleva una corona de marqués."
+    ],
+    [
+     "La bandera",
+     "Blanca, con una banda diagonal amarilla de bordes azules que baja desde el asta. En el centro va el escudo, que ocupa la mitad del alto."
+    ],
+    [
+     "Sin sello antiguo",
+     "En 1876 los ayuntamientos enviaron muestras de sus sellos a Madrid, pero en el Archivo Histórico Nacional falta toda la provincia de Zaragoza. No hemos encontrado ninguno de Letux, así que no lo hemos inventado."
+    ]
+   ],
+   "id": "escudo-y-bandera",
+   "pos": "",
+   "alt": "",
+   "tipo": "",
+   "figuras": [
+    [
+     "escudo-de-letux",
+     900,
+     "Escudo de Letux",
+     "El escudo",
+     "Oficial desde 1991"
+    ],
+    [
+     "bandera-de-letux",
+     600,
+     "Bandera de Letux",
+     "La bandera",
+     "Oficial desde 1993"
+    ]
+   ]
   }
  ],
  "preguntas": [
@@ -228,6 +269,10 @@
   [
    "¿Qué se puede visitar en el paseo virtual?",
    "El castillo palacio de los Marqueses de Lazán y su torre, la iglesia de Nuestra Señora de las Nieves, el Ayuntamiento y la plaza de España, la calle Santiago Mínguez, el Corralaz con el mural de Román Linacero, la calle Huerta, la ermita de Nuestra Señora de los Dolores, el frontón y las piscinas."
+  ],
+  [
+   "¿Tiene Letux escudo y bandera?",
+   "Sí. El escudo es oficial desde 1991 (Decreto 197/1991) y la bandera, desde 1993 (Decreto 2/1993). La bandera es blanca, con una banda diagonal amarilla y azul y el escudo en el centro."
   ],
   [
    "¿Es una web oficial?",
@@ -306,6 +351,26 @@
   [
    "Wikipedia: Rosendo Tello",
    "https://es.wikipedia.org/wiki/Rosendo_Tello"
+  ],
+  [
+   "Boletín Oficial de Aragón n.º 146, 11 de diciembre de 1991: escudo de Letux, Decreto 197/1991",
+   "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERDOC&BASE=BOLE&PIECE=BOLE&DOCR=1&SEC=BUSQUEDA_AVANZADA&RNG=10&SORT=&SEPARADOR=&&TEXT-C=LETUX+ESCUDO"
+  ],
+  [
+   "Boletín Oficial de Aragón n.º 13, 3 de febrero de 1993: bandera de Letux, Decreto 2/1993",
+   "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERDOC&BASE=BOLE&PIECE=BOLE&DOCR=2&SEC=BUSQUEDA_AVANZADA&RNG=10&SORT=&SEPARADOR=&&TEXT-C=LETUX+ESCUDO"
+  ],
+  [
+   "Dibujo del escudo de Letux, de Anenja, Wikimedia Commons, CC BY-SA 3.0",
+   "https://commons.wikimedia.org/wiki/File:Escudo_de_Letux.svg"
+  ],
+  [
+   "Dibujo de la bandera de Letux, de Ecelan, a partir del escudo de Anenja, Wikimedia Commons, CC BY-SA 3.0",
+   "https://commons.wikimedia.org/wiki/File:Bandera_de_Letux.svg"
+  ],
+  [
+   "Archivo Histórico Nacional: colección de sellos municipales de 1876, sin la provincia de Zaragoza",
+   "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/2591077"
   ]
  ],
  "geo": [

@@ -3,7 +3,7 @@
 > Paseo virtual gratuito en 3D por Letux (Campo de Belchite, Zaragoza, España). Se recorre a pie o se ve desde el aire, en el navegador del móvil o del ordenador, sin instalar nada.
 
 - Autor: Álvaro Alonso Candial. Proyecto personal, no oficial.
-- Publicado: 23 de diciembre de 2026. Última revisión: 29 de diciembre de 2026.
+- Publicado: 23 de diciembre de 2026. Última revisión: 30 de diciembre de 2026.
 - Datos: Catastro, Instituto Geográfico Nacional y OpenStreetMap. Las fachadas son orientativas.
 
 ## Páginas
@@ -28,6 +28,7 @@
 - El Rosario de la Aurora: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#rosario-de-la-aurora
 - Rosendo Tello, poeta de Letux: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#rosendo-tello
 - Cómo llegar a Letux: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#como-llegar
+- Escudo y bandera de Letux: https://alvaroalonsoorigen-eng.github.io/letux-3d/que-ver-en-letux/#escudo-y-bandera
 
 ## Preguntas frecuentes
 ### ¿Dónde está Letux?
@@ -50,6 +51,9 @@ Entra en Letux 3D desde el navegador y pulsa «Entrar en el pueblo». Puedes and
 
 ### ¿Qué se puede visitar en el paseo virtual?
 El castillo palacio de los Marqueses de Lazán y su torre, la iglesia de Nuestra Señora de las Nieves, el Ayuntamiento y la plaza de España, la calle Santiago Mínguez, el Corralaz con el mural de Román Linacero, la calle Huerta, la ermita de Nuestra Señora de los Dolores, el frontón y las piscinas.
+
+### ¿Tiene Letux escudo y bandera?
+Sí. El escudo es oficial desde 1991 (Decreto 197/1991) y la bandera, desde 1993 (Decreto 2/1993). La bandera es blanca, con una banda diagonal amarilla y azul y el escudo en el centro.
 
 ### ¿Es una web oficial?
 No. Es un proyecto personal hecho con datos abiertos. Las fachadas son una recreación orientativa. Para horarios y visitas, consulta con el Ayuntamiento.
